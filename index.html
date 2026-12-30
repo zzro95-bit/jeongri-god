@@ -23,7 +23,7 @@
   :where(#panel button){font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
   #panel button:focus-visible{outline:4px solid #4d96ff;outline-offset:2px}
   #panel header{flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:3px solid var(--ink);background:#ffd43b}
-  #title{flex:1;margin:0;font-weight:400;font-size:25px}
+  #title{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1;margin:0;font-weight:400;font-size:25px}
   #close{display:grid;place-items:center;width:44px;height:44px;padding:0;border:3px solid var(--ink);border-radius:14px;background:var(--paper)} #close svg{width:20px;height:20px}
   .pill{display:flex;align-items:center;gap:6px;padding:5px 12px 6px 7px;border-radius:99px;background:var(--ink);color:#fff;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap} .pill svg{width:21px;height:21px}
   #wallet.bump{animation:bump .3s} @keyframes bump{50%{transform:scale(1.12)}}
@@ -52,7 +52,10 @@
   .tag{position:absolute;top:-9px;right:-6px;padding:1px 8px 2px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;color:var(--ink);font-size:12px}
   .grade{display:inline-block;padding:2px 11px 3px;border-radius:99px;background:var(--g);color:#fff;font-size:14px}
   .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none} .chips li{padding:6px 12px 7px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;font-size:15px}
-  #house{display:block;width:100%} #me{display:block;width:120px;height:92px;margin:-6px auto -7px}
+  .stage{display:flex;align-items:center;gap:12px;margin-bottom:26px;padding:10px 14px 0 6px;border:3px solid var(--ink);border-radius:22px;background:#6fe3bd} .stage #me{flex:none;width:168px;height:140px;margin:0} .stage>div{flex:1;min-width:0;padding-bottom:12px} .stage label{display:block;margin-bottom:4px;font-size:16px}
+  .stage input{box-sizing:border-box;width:100%;margin-bottom:10px;padding:9px 11px;border:3px solid var(--ink);border-radius:13px;background:#fff;color:var(--ink);font:inherit;font-size:18px} .stage input:focus{outline:4px solid #4d96ff;outline-offset:1px} .stage .btn{width:100%}
+  .look{padding:4px 2px 9px;border:3px solid #d8d1c2;border-radius:17px;background:#fff;font-size:15px} .look canvas{display:block;width:84px;height:76px;margin:0 auto 5px} .look[aria-pressed=true]{border-color:var(--ink);background:#ffd43b}
+  .dress{display:block;margin:14px auto 0} #house{display:block;width:100%} #me{display:block;width:120px;height:92px;margin:-6px auto -7px}
   .move{margin-top:16px;padding:14px;border:3px solid var(--ink);border-radius:20px;background:#bfe6ff;font-size:20px} .move>div:first-child{display:flex;align-items:center;gap:12px} .move p{flex:1;margin:0;line-height:1.3} .move small{display:block;font-size:14px;color:#3d3947}
   .gacha{padding:16px 14px 20px;border:3px solid var(--ink);border-radius:24px;background:#a27bff;text-align:center} .gacha svg{display:block;width:150px;height:168px;margin:0 auto 4px}
   .pulls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -255,18 +258,19 @@ const ITEMS = {};
 SERIES.forEach((s, si) => { s.items = s.items.map(([id, name, kind, price]) => (ITEMS[id] = { id, name, opt: [kind, BASE[kind] * (s.grade === undefined ? 1 : GRADES[s.grade].mul)], price, series: si, grade: s.grade })); });
 
 // ---- 저장: 지갑, 집, 가진 아이템 ----
-const NEW_SAVE = { v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
+const DEFAULT_ME = { sex: 0, hair: 0, color: 0, eye: 0, skin: 1, nose: 0, mouth: 0 }, NICK_MAX = 8;   // 내 캐릭터 생김새
+const NEW_SAVE = { nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
 const OLD_HOMES = [0, 1, 3, 5, 7];   // 집이 5단계이던 때의 저장을 지금 단계로 옮긴다. 살던 집은 그대로
 function loadSave() {
   try {
     const s = JSON.parse(localStorage.getItem('drawer-save'));
     if (s && Number.isFinite(s.wallet) && s.items) {
       const home = s.v === 2 ? s.home : OLD_HOMES[s.home];
-      if (HOMES[home]) return { ...NEW_SAVE, ...s, v: 2, home };
+      if (HOMES[home]) return { ...NEW_SAVE, ...s, v: 2, home, me: { ...DEFAULT_ME, ...s.me } };
     }
   } catch (e) {}
   // 더 예전 기록: 모은 돈은 지갑으로, 살던 집은 그대로
-  return { ...NEW_SAVE, wallet: total, home: OLD_HOMES[[0, 30000, 120000, 400000].filter(v => total >= v).length - 1], items: {} };
+  return { ...NEW_SAVE, me: { ...DEFAULT_ME }, wallet: total, home: OLD_HOMES[[0, 30000, 120000, 400000].filter(v => total >= v).length - 1], items: {} };
 }
 const SAVE = loadSave();
 const store = () => save('drawer-save', JSON.stringify(SAVE));
@@ -463,9 +467,14 @@ function confetti() {
 function throwCoins(x, y, n) {
   for (let i = 0; i < n; i++) S.coins.push({ x: x + (Math.random() - .5) * 60, y: y + (Math.random() - .5) * 20, t: -i * .05 });
 }
-// 진동: 안드로이드 크롬 등에서만 된다. 아이폰 사파리는 이 기능이 없어 조용히 넘어간다
-const canBuzz = typeof navigator.vibrate === 'function';
-function buzz(ms) { if (canBuzz && SAVE.buzz) try { navigator.vibrate(ms); } catch (e) {} }
+// 진동: 안드로이드는 vibrate로 울린다. 아이폰은 그 기능이 없어서, 숨긴 스위치를 눌러 톡 울리는 방법을 쓴다
+// (iOS 17.4~26.4에서만 되는 것으로 알려져 있다. 막힌 버전에서는 아무 일도 일어나지 않는다)
+const canVibrate = typeof navigator.vibrate === 'function', canSwitch = !canVibrate && 'switch' in HTMLInputElement.prototype, canBuzz = canVibrate || canSwitch;
+let tick;
+if (canSwitch) { tick = document.createElement('label'); tick.style.display = 'none'; tick.setAttribute('aria-hidden', 'true'); tick.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.append(tick); }
+function buzz(ms) { if (canBuzz && SAVE.buzz) try { if (canVibrate) navigator.vibrate(ms); else tick.click(); } catch (e) {} }
+function toggleBuzz() { if (!canBuzz) return; SAVE.buzz = !SAVE.buzz; store(); buzz(30); beep(SAVE.buzz ? 520 : 240, .06); }
+function buzzButton(x, y) { button(x, y, 88, 36, canBuzz && SAVE.buzz ? '#ffd43b' : PAPER, 0); txt(!canBuzz ? '진동 불가' : SAVE.buzz ? '진동 켬' : '진동 끔', x + 44, y + 19, 17, canBuzz ? INK : '#77717f'); }
 let ac;
 function beep(f, d, delay = 0) {
   try {
@@ -480,9 +489,9 @@ function beep(f, d, delay = 0) {
 
 // ---- 입력 ----
 function act(x, y) {
-  if (S.mode === 'title') { if (y > 556) openPanel(Object.keys(TABS)[Math.max(0, Math.min(4, Math.floor((x - 10) / 68)))]); else start(); return; }
-  if (S.mode === 'over') { if (performance.now() - S.overAt > 700) { if (y > 536) { if (x > 222) S.mode = 'title'; else openPanel('home'); } else start(S.ranked); } return; }
-  if (S.mode === 'pause') { if (canBuzz && x > 240 && y < 62) { SAVE.buzz = !SAVE.buzz; store(); buzz(30); } else if (y > 495 && y < 553) S.mode = 'play'; else if (y >= 556 && y < 614) quit(); return; }
+  if (S.mode === 'title') { if (y > 556) openPanel(Object.keys(TABS)[Math.max(0, Math.min(4, Math.floor((x - 10) / 68)))]); else if (x > 252 && y > 130 && y < 188) toggleBuzz(); else if (x < 108 && y > 130 && y < 188) openPanel('me'); else if (x > 36 && x < 324 && y > 482 && y < 550) start(); return; }
+  if (S.mode === 'over') { if (performance.now() - S.overAt > 700) { if (y > 536) { if (x > 222) S.mode = 'title'; else openPanel('home'); } else if (x > 40 && x < 320 && y > 458) start(S.ranked); } return; }
+  if (S.mode === 'pause') { if (x > 240 && y < 62) toggleBuzz(); else if (y > 495 && y < 553) S.mode = 'play'; else if (y >= 556 && y < 614) quit(); return; }
   if (x < 54 && y < 54) { S.mode = 'pause'; return; }
   if (y > FLOOR) return pullRow();
   if (y > TOP - 10) tapCol(Math.max(0, Math.min(2, Math.floor(x / (W / 3)))));
@@ -496,7 +505,7 @@ addEventListener('keydown', e => {
   if (panelOpen()) { if (e.key === 'Escape') ($('modal').hidden ? $('close') : $('modal').querySelector('.acts button:last-child') || $('modal')).click(); return; }
   if (e.repeat) return;
   const c = { '1': 0, '2': 1, '3': 2, ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 }[e.key];
-  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act(W / 2, S.mode === 'play' ? FLOOR + 40 : S.mode === 'pause' ? 520 : 300); }
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act(W / 2, S.mode === 'play' ? FLOOR + 40 : S.mode === 'title' ? 514 : S.mode === 'over' ? 487 : 520); }
   else if (e.key === 'Escape' && S.mode === 'play') S.mode = 'pause'; else if (e.key === 'Escape' && S.mode === 'pause') S.mode = 'play';
   else if (c !== undefined && S.mode === 'play') { e.preventDefault(); tapCol(c); }
 });
@@ -649,50 +658,114 @@ function house(n, x, y, s) {   // y는 바닥
 }
 
 // ---- 캐릭터 ----
-// 자취생: 뭉게구름 머리에 수면안대를 올려 쓴 잠옷 차림. x는 가운데, y는 발밑
-function tenant(x, y, mood, size = 1) {
-  const t = performance.now() / 1000, hop = mood === 'happy' ? Math.abs(Math.sin(t * 9)) : 0, br = Math.sin(t * 2.6) * .02, blink = t % 3.4 < .13;
+// 머리가 큰 2등신. 큰 눈에 반짝임을 넣고, 얼굴 안쪽 선은 가늘게 쓴다
+const EYE = '#38222f', MINT = '#3fd9b4';
+const SKINS = [['밝은', '#fff0e6', '#eeb3a2'], ['복숭아', '#ffe4d1', '#e0a08c'], ['살구', '#f8cfae', '#cf8f6c'], ['꿀', '#e3ab7c', '#b87848'], ['구릿빛', '#bd8056', '#8f5733'], ['초콜릿', '#8a573b', '#5f3724']];
+const HAIR_COLORS = [['밤색', '#8a4f3d', '#b9735a'], ['검정', '#33303f', '#5c5870'], ['금발', '#f2c14e', '#ffe08a'], ['오렌지', '#ee7b3c', '#ffa56e'], ['체리', '#c93b4f', '#ee6a7a'], ['핑크', '#ff8db5', '#ffc0d8'], ['라벤더', '#a58bea', '#cdbcff'], ['바다', '#4a86e0', '#86b5ff'], ['민트', '#4cc4a4', '#8fe8d0'], ['은색', '#b9bccb', '#e6e8f1']];
+const SHORT = 'M-31-44Q-34-79 0-79T31-44Q31-33 26-28H-26Q-31-33-31-44Z', PART = 'M-29-38Q-33-76 0-76T29-38Q24-44 22-55 10-56 3-66-5-55-21-54-23-44-29-38Z';
+const CURLS = [[-29, -34, 10], [-32, -48, 10], [-27, -63, 11], [-15, -75, 11], [1, -80, 11], [17, -75, 11], [28, -62, 11], [32, -47, 10], [29, -33, 10]];
+// back: 얼굴 뒤, front: 앞머리. front는 외곽선 없이 칠한다
+const HAIRS = [
+  { name: '똥머리', back(h, l, t, hop) { g.save(); g.translate(11, -80); g.rotate(Math.sin(t * 3) * .05 + hop * .15); oval(0, 0, 11, 9.5, h, 3); line('M-5 1Q0-6 6-1', 2.2, l); g.restore(); shape('M-32-44Q-34-79 0-79T32-44Q34-24 25-19 12-13 0-13T-25-19Q-34-24-32-44Z', h, 3); }, front: PART },
+  { name: '긴 생머리', back(h, l) { shape('M-32-44Q-34-79 0-79T32-44Q37-20 34-3 25 1 16-4H-16Q-25 1-34-3-37-20-32-44Z', h, 3); line('M-29-14V-7M29-14V-7', 2.2, l); }, front: PART },
+  { name: '일자 단발', back(h) { shape('M-33-44Q-34-79 0-79T33-44Q37-28 32-17 22-11 14-13H-14Q-22-11-32-17-37-28-33-44Z', h, 3); }, front(h, l) { shape('M-29-36Q-33-76 0-76T29-36Q25-43 24-53L15-51 8-54 0-51-8-54-15-51-24-53Q-25-43-29-36Z', h, 0); line('M-8-56V-62M8-56V-63', 1.8, l); } },
+  { name: '양갈래', back(h, l, t, hop) { for (const d of [-1, 1]) { g.save(); g.translate(d * 31, -32); g.rotate(-d * (.28 + hop * .3 + Math.sin(t * 3) * .04)); shape('M-7 0Q-12 20 0 29 12 20 7 0Z', h, 3); oval(0, 0, 4.5, 4, '#ffd43b', 2.4); g.restore(); } shape(SHORT, h, 3); }, front: 'M-29-40Q-33-76 0-76T29-40Q25-46 23-55 2-56-10-67-14-56-24-52-25-45-29-40Z' },
+  { name: '뽀글머리', back(h) { for (const [a, b, r] of CURLS) oval(a, b, r, r, h, 6); for (const [a, b, r] of CURLS) oval(a, b, r, r, h); shape(SHORT, h, 0); }, front(h) { for (const [a, b, r] of [[-23, -57, 7], [-13, -64, 8], [0, -66, 8], [13, -64, 8], [23, -57, 7]]) oval(a, b, r, r, h); shape('M-28-50Q-30-76 0-76T28-50L22-64H-22Z', h, 0); } },
+  { name: '숏컷', back(h) { shape(SHORT, h, 3); }, front: 'M-29-41Q-33-76 0-76T29-41L24-54 16-50 12-58 2-52-2-59-12-51-16-58-24-50Z' },
+  { name: '가르마', back(h) { shape(SHORT, h, 3); }, front: 'M-29-46Q-33-76 0-76T29-46L25-55Q13-54 6-66-1-50-15-48-10-54-11-60-19-53-25-54Z' },
+  { name: '뾰족머리', back(h) { shape('M-31-44Q-36-58-30-67L-36-75-24-75-23-88-10-81-1-92 7-81 20-88 21-75 34-74 29-64Q34-54 31-44 31-33 26-28H-26Q-31-33-31-44Z', h, 3); }, front: 'M-29-46Q-33-76 0-76T29-46L24-59 16-53 11-62 3-54-4-63-11-54-18-62-24-55Z' },
+];
+const EYES = ['반짝 눈', '동그란 눈', '고양이 눈', '졸린 눈', '웃는 눈', '콩알 눈'], NOSES = ['없음', '점 코', '동글 코', '세모 코', '오똑 코'], MOUTHS = ['냥 입', '미소', '활짝', '일자', '삐죽', '토끼 이빨'], SEXES = ['여자', '남자'];
+const PARTS = { sex: ['성별', SEXES], hair: ['머리', HAIRS.map(h => h.name)], color: ['머리색', HAIR_COLORS.map(c => c[0])], eye: ['눈', EYES], skin: ['피부', SKINS.map(c => c[0])], nose: ['코', NOSES], mouth: ['입', MOUTHS] };
+function eye(x, y, k = 1) { oval(x, y, 4.7 * k, 6.3 * k, EYE); oval(x - 1.5 * k, y - 2.5 * k, 1.9 * k, 2.2 * k, '#fff'); oval(x + 1.6 * k, y + 2.7 * k, 1 * k, 1 * k, '#fff'); }
+function face(mood, blink, me) {   // 눈 사이 가운데가 (0,-42)
+  const skin = SKINS[me.skin] || SKINS[1], shade = skin[2];
+  g.globalAlpha = .7; oval(-18, -33, 5, 3.2, '#ff8fa3'); oval(18, -33, 5, 3.2, '#ff8fa3'); g.globalAlpha = 1;
+  // 눈: 기쁠 때와 놀랐을 때는 표정이 먼저다
+  if (mood === 'happy') line('M-17-40Q-12-48-7-40M7-40Q12-48 17-40', 3.2, EYE);
+  else if (mood === 'panic') line('M-17-46-9-41-17-37M17-46 9-41 17-37', 3.2, EYE);
+  else if (blink && me.eye !== 4) line('M-17-40Q-12-37-7-40M7-40Q12-37 17-40', 2.8, EYE);
+  else for (const d of [-1, 1]) {
+    const x = 12 * d;
+    if (me.eye === 1) { oval(x, -41, 5.6, 5.8, EYE); oval(x - 1.8, -43.2, 2.2, 2.2, '#fff'); }
+    else if (me.eye === 2) { oval(x, -40.500, 4.3, 5.2, EYE); oval(x - 1.3, -42.300, 1.6, 1.8, '#fff'); line(`M${x - 5 * d}-43Q${x - d}-49 ${x + 4.5 * d}-44L${x + 8 * d}-45.500`, 2.4, EYE); }
+    else if (me.eye === 3) { eye(x, -40, .95); g.fillStyle = skin[1]; g.fillRect(x - 6.5, -48, 13, 6.5); line(`M${x - 6 * d}-42.500Q${x + d}-42.500 ${x + 6.5 * d}-39.500`, 2.6, EYE); }
+    else if (me.eye === 4) line(`M${x - 5}-39.500Q${x}-46.500 ${x + 5}-39.500`, 3, EYE);
+    else if (me.eye === 5) oval(x, -41, 2.7, 3.5, EYE);
+    else eye(x, -41);
+    if (me.sex === 0 && me.eye !== 2) line(`M${x + 4.2 * d}-42.500L${x + 7.6 * d}-43.500M${x + 4.4 * d}-39.500L${x + 7.4 * d}-39`, 1.7, EYE);   // 속눈썹
+  }
+  if (me.sex === 1 && mood !== 'panic') line('M-17-52Q-12-54.500-8-52.500M17-52Q12-54.500 8-52.500', 2.8, EYE);   // 눈썹
+  if (me.nose === 1) oval(0, -34.500, 1.5, 1.3, shade);
+  if (me.nose === 2) oval(0, -35, 3.2, 2.4, shade);
+  if (me.nose === 3) shape('M0-38.500-3-33.500H3Z', shade, 0);
+  if (me.nose === 4) line('M-.500-40Q2.500-36 1.500-34H-1.500', 2, shade);
+  const m = mood === 'happy' ? 2 : mood === 'panic' ? 'x' : mood === 'wow' ? 'o' : me.mouth, big = mood === 'happy' ? 1.15 : .85;
+  if (m === 'x') line('M-6-27.500Q-3-31 0-27.500T6-27.500', 2.8, EYE);
+  else if (m === 'o') oval(0, -27.500, 2.8, 3.6, '#e8455f', 2.2);
+  else if (m === 2) { g.save(); g.translate(0, -31); g.scale(big, big); shape('M-6 0Q0 1.500 6 0 5.500 9 0 9T-6 0Z', '#e8455f', 2.4); g.restore(); }
+  else if (m === 1) line('M-5.500-30Q0-24.500 5.500-30', 2.6, EYE);
+  else if (m === 3) line('M-4-28H4', 2.6, EYE);
+  else if (m === 4) line('M-4.500-26.500Q0-30.500 4.500-26.500', 2.6, EYE);
+  else if (m === 5) { rr(-2.6, -28.500, 5.2, 4.6, 1.2, '#fff', EYE, 1.8); line('M-5.500-30Q0-26.500 5.500-30', 2.6, EYE); }
+  else line('M-4-30Q-2-27 0-29.500Q2-27 4-30', 2.4, EYE);
+}
+// 주인공: 헤드폰에 큼직한 후드티. 생김새는 me에서 온다. x는 가운데, y는 발밑
+function tenant(x, y, mood, size = 1, me = SAVE.me) {
+  const t = me.still ? 1 : performance.now() / 1000, hop = mood === 'happy' && !me.still ? Math.abs(Math.sin(t * 9)) : 0, br = me.still ? 0 : Math.sin(t * 2.6) * .018;
+  const skin = (SKINS[me.skin] || SKINS[1])[1], [, HAIR, LIGHT] = HAIR_COLORS[me.color] || HAIR_COLORS[0], style = HAIRS[me.hair] || HAIRS[0], [HOOD, MARK] = me.sex === 1 ? ['#5b8def', '#ffd43b'] : ['#fff8e8', '#ff7d9c'];
   g.save(); g.translate(x + (mood === 'panic' ? Math.sin(t * 42) * 1.6 : 0), y - hop * 9); g.scale(size * (1 - hop * .05 - br), size * (1 + hop * .06 + br));
-  const arm = d => { line(d, 13); line(d, 7, '#ff6b6b'); };
-  if (mood === 'happy') { const w = Math.sin(t * 18) * 3; arm(`M-14-17Q-28-22-32-${40 + w}`); arm(`M14-17Q28-22 32-${40 - w}`); }
-  if (mood === 'normal') { arm('M-13-18Q-22-14-20-5'); arm('M13-18Q22-14 20-5'); }
-  shape('M-15 0Q-19-28 0-28T15 0Z', '#ff6b6b', 3.2); oval(0, -14, 1.8, 1.8, PAPER); oval(0, -6, 1.8, 1.8, PAPER);
-  // 뭉게구름 머리
-  const puffs = [[-24, -48, 11], [-23, -64, 12], [-9, -76, 13], [9, -77, 13], [23, -65, 12], [25, -49, 11]];
-  g.fillStyle = INK; puffs.forEach(([a, b, r], i) => { g.beginPath(); g.arc(a, b + Math.sin(t * 3 + i) * .7, r, 0, PI2); g.fill(); });
-  shape('M-26-47Q-26-72 0-72T26-47Q26-25 0-25T-26-47Z', '#ffe0c2', 3.2);
-  shape('M-27-55Q-20-68 0-69T27-55Q20-62 0-62T-27-55Z', INK, 0);
-  // 수면안대
-  g.save(); g.translate(0, -66); g.rotate(-.07); rr(-22, -8, 44, 15, 7.5, '#58e0b0', INK, 2.8); line('M-14-1Q-10 3-6-1M6-1Q10 3 14-1', 2.4); g.restore();
-  oval(-17, -36, 4.6, 3.4, '#ff9d9d'); oval(17, -36, 4.6, 3.4, '#ff9d9d');
-  if (mood === 'happy') { line('M-15-43Q-11-49-7-43M7-43Q11-49 15-43', 3.2); shape('M-7-38H7Q7-28 0-28T-7-38Z', '#ff4d4d', 2.8); }
-  else if (mood === 'panic') { oval(-11, -45, 6.5, 7, '#fff', 2.8); oval(11, -45, 6.5, 7, '#fff', 2.8); oval(-11, -45, 1.8, 1.8, INK); oval(11, -45, 1.8, 1.8, INK); line('M-7-33Q-3.500-37 0-33T7-33', 3); shape('M30-66Q37-55 30-53T30-66Z', '#6ec6ff', 2.4); }
-  else { if (blink) line('M-14-43H-8M8-43H14', 3); else { oval(-11, -43, 2.9, 3.7, INK); oval(11, -43, 2.9, 3.7, INK); } line('M-4-36Q0-32 4-36', 2.8); }
-  if (mood === 'panic') { arm('M-13-18Q-34-20-27-37'); arm('M13-18Q34-20 27-37'); }
+  const arm = (d, hx, hy) => { oval(hx, hy, 4.6, 4.6, skin, 2.8); line(d, 15); line(d, 9.5, HOOD); };
+  style.back(HAIR, LIGHT, t, hop);
+  if (mood === 'happy') { const w = Math.sin(t * 18) * 3; arm(`M-14-14Q-30-16-36-${32 + w}`, -38, -40 - w); arm(`M14-14Q30-16 36-${32 - w}`, 38, -40 + w); }
+  shape('M-18 0Q-23-24 0-24T18 0Z', HOOD, 3);
+  if (mood === 'normal') { arm('M-15-13Q-23-9-19-2', -17, 0); arm('M15-13Q23-9 19-2', 17, 0); }
+  star(0, -6, 5, MARK, 0, 0);
+  shape('M-27-45Q-27-71 0-71T27-45Q27-17 0-17T-27-45Z', skin, 2.8);
+  line('M-5-14V-9M5-14V-9', 2);
+  if (typeof style.front === 'string') shape(style.front, HAIR, 0); else style.front(HAIR, LIGHT);
+  line('M-19-65Q-13-71-6-72', 3, LIGHT);
+  face(mood, !me.still && t % 3.4 < .13, me);
+  // 헤드폰
+  line('M-31-46Q-33-79 0-79T31-46', 7.5); line('M-31-46Q-33-79 0-79T31-46', 2.8, MINT);
+  rr(-38, -54, 11, 21, 5.5, MINT, INK, 2.8); rr(27, -54, 11, 21, 5.5, MINT, INK, 2.8);
+  if (mood === 'panic') { arm('M-14-13Q-30-10-30-22', -29, -28); arm('M14-13Q30-10 30-22', 29, -28); shape('M36-76Q43-65 36-63T36-76Z', '#6ec6ff', 2.4); }
   g.restore();
 }
-// 식빵처럼 앉은 얼룩 고양이
+function nameTag(x, y) {   // 캐릭터 앞에 놓는 이름표
+  if (!SAVE.nick) return;
+  font(17, 'center'); const w = g.measureText(SAVE.nick).width + 26; rr(x - w / 2, y - 14, w, 28, 14, INK); txt(SAVE.nick, x, y + 1, 17, '#fff');
+}
+// 치즈냥이. 평소에는 식빵 자세로 졸고, 바빠지면 벌떡 앉는다
 function cat(x, y, mood, s = 1) {
-  const t = performance.now() / 1000, sit = mood !== 'normal', b = sit ? 0 : Math.sin(t * 2) * .8, w = Math.sin(t * (sit ? 9 : 2)) * 4;
+  const t = performance.now() / 1000, sit = mood !== 'normal', b = sit ? 0 : Math.sin(t * 2) * .8, w = Math.sin(t * (sit ? 9 : 2)) * 4, FUR = '#fff1dc', TAN = '#ffab57';
   g.save(); g.translate(x, y - (mood === 'happy' ? Math.abs(Math.sin(t * 9 + 1)) * 6 : 0)); g.scale(s, s);
-  const tail = `M18-5Q31-6 ${29 + w * .4}-${sit ? 24 : 14}`; line(tail, 9); line(tail, 3.6, '#fff');
-  shape(`M-22 0Q-25-${(sit ? 25 : 20) + b} 0-${(sit ? 25 : 20) + b}T22 0Z`, '#fff', 3); shape(`M7-${19 + b}Q19-18 20-5 9-5 7-${19 + b}Z`, INK, 0);
-  g.save(); g.translate(-6, (sit ? -26 : -17) + b);
-  shape('M-17 1-16-15-7-10H7L16-15 17 1Q16 13 0 13T-17 1Z', '#fff', 3); shape('M7-10 16-15 17 1Q8 1 3-10Z', INK, 0);
-  if (mood === 'panic') { oval(-7, 1, 4, 4.6, '#fff', 2.4); oval(8, 1, 4, 4.6, '#fff', 2.4); oval(-7, 1, 1.3, 1.3, INK); oval(8, 1, 1.3, 1.3, INK); }
-  else { const e = sit ? 'M-10 2Q-7-2-4 2' : 'M-10 0Q-7 3-4 0', f = sit ? 'M5 2Q8-2 11 2' : 'M5 0Q8 3 11 0'; line(e, 2.4); line(f, 2.4, '#fff'); }
-  oval(.5, 5, 2, 1.5, '#ff9d9d', 1.6); g.restore();
-  if (!sit) for (let i = 0; i < 2; i++) { const q = (t * .45 + i * .5) % 1; g.globalAlpha = Math.sin(q * Math.PI); txt('z', 6 + q * 14, -30 - q * 14, 11 + q * 8, INK); }
+  const tail = `M17-5Q31-5 ${29 + w * .4}-${sit ? 25 : 15}`; line(tail, 10.5); line(tail, 5, TAN);
+  shape(`M-21 0Q-25-${(sit ? 24 : 19) + b} 0-${(sit ? 24 : 19) + b}T21 0Z`, FUR, 2.8); line(`M12-${14 + b}Q17-13 18-9M14-7Q17-6 18-3`, 3, TAN);
+  if (sit) { line('M-5 0V-7M5 0V-7', 2.2); }
+  g.save(); g.translate(-4, (sit ? -27 : -16) + b);
+  if (sit) { line('M-12 13Q0 19 12 13', 7); line('M-12 13Q0 19 12 13', 3, '#3fd9b4'); }
+  const head = 'M-21 1Q-22-9-19-18-17-23-12-19L-6-14H6L12-19Q17-23 19-18 22-9 21 1 19 15 0 15T-21 1Z';
+  shape(head, FUR, 2.8); g.save(); g.clip(new Path2D(head)); oval(17, -13, 13, 14, TAN); oval(-19, -19, 8, 8, TAN); g.restore(); line(head + 'M0-13V-8M-5-12V-9M5-12V-9', 2.6);
+  g.globalAlpha = .7; oval(-13, 6, 3.4, 2.2, '#ff9fae'); oval(13, 6, 3.4, 2.2, '#ff9fae'); g.globalAlpha = 1;
+  if (mood === 'panic') { eye(-8, 0, .95); eye(8, 0, .95); } else line(sit ? 'M-12 1Q-8-5-4 1M4 1Q8-5 12 1' : 'M-12 0Q-8 4-4 0M4 0Q8 4 12 0', 2.5, EYE);
+  oval(0, 4, 1.8, 1.3, '#e8455f'); line('M-3.500 7Q-1.500 9.500 0 7Q1.500 9.500 3.500 7', 1.9, EYE); g.restore();
+  if (sit) { oval(-4, -10, 3, 3, '#ffd43b', 2); }
+  if (!sit) for (let i = 0; i < 2; i++) { const q = (t * .45 + i * .5) % 1; g.globalAlpha = Math.sin(q * Math.PI); txt('z', 8 + q * 14, -32 - q * 14, 11 + q * 8, INK); }
   g.restore();
 }
-// 놀러 온 손님: 단발에 선물 봉투
+// 놀러 온 손님: 벙거지 모자에 야구점퍼
 function guest(x, y, glad, s = 1) {
-  const t = performance.now() / 1000;
+  const t = performance.now() / 1000, HAIR = '#ff8db5', HAT = '#7d6bff';
   g.save(); g.translate(x, y - (glad ? Math.abs(Math.sin(t * 7 + .8)) * 6 : 0)); g.scale(s, s);
-  shape('M-30-22Q-34-76 0-76T30-22Q18-16 0-18T-30-22Z', '#a27bff', 3.2); shape('M-15 0Q-19-28 0-28T15 0Z', '#4d96ff', 3.2);
-  shape('M-23-46Q-23-68 0-68T23-46Q23-25 0-25T-23-46Z', '#ffe0c2', 3); shape('M-25-50Q-25-72 0-72T25-50Q8-52 4-62-6-50-25-50Z', '#a27bff', 0); star(21, -66, 8, '#ffd43b', .2, 2.4);
-  oval(-15, -36, 4.4, 3.2, '#ff9d9d'); oval(15, -36, 4.4, 3.2, '#ff9d9d');
-  if (glad) { line('M-13-42Q-9-48-5-42M5-42Q9-48 13-42', 3.1); shape('M-6-37H6Q6-28 0-28T-6-37Z', '#ff4d4d', 2.6); } else { oval(-9, -43, 2.8, 3.6, INK); oval(9, -43, 2.8, 3.6, INK); oval(0, -33, 3, 3.6, '#ff4d4d', 2.4); }
+  shape('M-31-46Q-33-20-27-12-20-6-15-14H15Q20-6 27-12 33-20 31-46Z', HAIR, 3);
+  const arm = d => { line(d, 14); line(d, 8.5, '#fff'); }; arm('M-15-13Q-23-9-19-2'); arm('M15-13Q23-9 19-2');
+  shape('M-17 0Q-21-24 0-24T17 0Z', '#4d96ff', 3); shape('M-5-22H5V0H-5Z', '#fff', 0); line('M-5-20V-1M5-20V-1', 2.2); line('M-14-3H-6M6-3H14', 2.6, '#ffd43b');
+  shape('M-27-45Q-27-71 0-71T27-45Q27-17 0-17T-27-45Z', SKINS[1][1], 2.8);
+  shape('M-28-38Q-30-60-24-62H24Q30-60 28-38 23-45 21-53 12-49 0-53-12-49-21-53-23-45-28-38Z', HAIR, 0);
+  face(glad ? 'happy' : 'wow', t % 3 < .12, { sex: 0, eye: 0, skin: 1, nose: 0, mouth: 0 });
+  shape('M-23-58Q-22-84 0-84T23-58Z', HAT, 3); shape('M-24-64Q0-72 24-64L35-51Q0-61-35-51Z', '#9b8cff', 3);
+  oval(0, -74, 5, 5, '#ffd43b', 2.2); line('M-2-75H-1.900M2-75H2.100', 1.8); line('M-2-72.500Q0-71 2-72.500', 1.4);
   g.restore();
 }
 
@@ -739,11 +812,11 @@ function renderTitle(t) {
   const h = SAVE.home, c = t % 2.4, yay = c > .5 && c < 1.7;
   g.fillStyle = HOMES[h].wall; g.fillRect(0, 0, W, H);
   oval(W / 2, 440, 188, 150, HOMES[h].dot);
-  logo(t);
+  logo(t); buzzButton(260, 140); button(12, 140, 88, 36, '#ff9ecb', 0); txt('꾸미기', 56, 159, 17, INK); if (!SAVE.nick) oval(97, 142, 7, 7, '#ff4d4d', 2.6);
   tenant(142, 424, yay ? 'happy' : 'normal', 1.75); cat(268, 424, yay ? 'happy' : 'normal', 1.5);
-  rr(-6, 420, W + 12, 260, 0, PAPER, INK, 4);
+  rr(-6, 420, W + 12, 260, 0, PAPER, INK, 4); nameTag(142, 418);
   const [a, b] = [['맨 아래 서랍을 골라 옆줄로!', '같은 서랍 3개면 착착착'], ['검은 서랍은 옆줄로 옮기면 펑!', '돈, 시간, 대청소가 들어 있어요'], ['콤보를 잇고 한 줄을 비우면', '남은 시간이 늘어나요']][Math.floor(t / 4) % 3];
-  txt(a, W / 2, 443, 18, INK); txt(b, W / 2, 467, 18, '#ff4d4d');
+  txt(a, W / 2, 448, 17, INK); txt(b, W / 2, 470, 17, '#ff4d4d');
   g.save(); g.translate(W / 2, 514); const s = 1 + Math.sin(t * 5) * .015; g.scale(s, s); button(-140, -29, 280, 56, '#ffd43b', 0); txt('정리 시작', 0, 0, 28, INK); g.restore();
   Object.values(TABS).forEach((n, i) => { const x = 12 + i * 68; button(x, 560, 64, 40, ['#58e0b0', '#ff9d9d', '#c3a8ff', '#7cc8ff', '#ffb86b'][i], 0); txt(n, x + 32, 581, 18, INK); if (i === 2 && (SAVE.tickets || QUESTS.some(claimable))) oval(x + 60, 562, 7, 7, '#ff4d4d', 2.6); });
   txt(`${HOMES[h].name} · ${SAVE.wallet.toLocaleString()}원${best ? ` · 최고 ${best.toLocaleString()}원` : ''}`, W / 2, 624, 15, INK);
@@ -806,7 +879,7 @@ function render() {
     tenant(148, 226, 'normal', 1.6); cat(252, 226, 'normal', 1.4); rr(24, 222, W - 48, 262, 24, INK); rr(24, 216, W - 48, 262, 24, PAPER, INK, 4);
     txt('잠깐 쉬는 중', W / 2, 254, 32, INK); clockIcon(112, 296, 11); txt('시간 늘리는 법', W / 2 + 14, 297, 18, '#ff4d4d');
     [['착착착 할 때마다', TIME_CLEAR], ['3콤보 만들기', TIME_COMBO3], ['5콤보마다', TIME_COMBO5], ['한 줄 싹 비우기', TIME_EMPTY], ['시계 서랍 옮기기', trim(TIME_CLOCK + B.clock)]].forEach(([a, n], i) => { txt(a, 52, 328 + i * 30, 20, INK, 'left'); txt(`+${n}초`, W - 52, 328 + i * 30, 22, '#1fa56b', 'right'); });
-    if (canBuzz) { button(254, 14, 92, 36, SAVE.buzz ? '#ffd43b' : PAPER, 0); txt(SAVE.buzz ? '진동 켬' : '진동 끔', 300, 33, 18, INK); }
+    buzzButton(258, 14);
     button(44, 500, W - 88, 48, '#ffd43b', 0); txt('이어하기', W / 2, 525, 25, INK);
     button(44, 561, W - 88, 46, PAPER, 0); txt('그만하고 홈으로', W / 2, 585, 21, INK);
     txt(`지금까지 번 ${S.score.toLocaleString()}원은 지갑에 들어가요`, W / 2, 626, 15, INK);
@@ -852,7 +925,7 @@ function houseView() {   // 집을 반으로 자른 단면. 가구가 있는 방
   return `<svg id="house" viewBox="0 0 360 ${64 + open.length / 2 * 100}" role="img" aria-label="${h.name}"><path d="M4 58 60 6H300L356 58Z" fill="${h.roof}" stroke="${K}" stroke-width="4.500" stroke-linejoin="round"/><text x="180" y="42" text-anchor="middle" font-size="25" fill="#fff" stroke="${K}" stroke-width="6" paint-order="stroke" stroke-linejoin="round">${h.name}</text>${rooms}</svg>${rest.length ? `<p class="note" style="text-align:center">아직 못 연 방이 ${rest.length}개 있어요</p>` : ''}`;
 }
 // 화면 상태와 작은 조각들
-let shopAt = 0, bookAt = 'all';
+let shopAt = 0, bookAt = 'all', partAt = 'sex', cheer = 0;
 const SHOP = SERIES.filter(s => s.grade === undefined), GACHA = SERIES.filter(s => s.grade !== undefined), TOTAL = Object.keys(ITEMS).length;
 const gradeOf = it => it.grade === undefined ? { name: '상점', color: '#1f9d68' } : GRADES[it.grade];
 const price = n => n >= 10000 && n % 1000 === 0 ? `${Math.floor(n / 10000).toLocaleString()}만${n % 10000 ? ' ' + (n % 10000 / 1000) + '천' : ''}원` : won(n);
@@ -864,15 +937,27 @@ const NAV = { home: P('M-21-1 0-20 21-1') + P('M-15-6 0-19 15-6V18H-15Z', '#58e0
 const card = (it, extra = '', i = 0) => { const lv = SAVE.items[it.id], g = gradeOf(it); return `<button class="card${lv ? '' : ' no'}" data-item="${it.id}" style="--c:${SERIES[it.series].color};--g:${it.grade ? g.color : 'var(--ink)'};--i:${i}">${art(it.id)}${it.name}${extra || (lv && !it.price ? `<span class="tag">Lv.${lv}</span>` : '')}</button>`; };
 const setBox = s => { const n = setCount(s), st = setStage(s); return `<div class="set" style="--c:${s.color}"><b>${s.name}<span>${n}/6</span></b>${[1, 2].map(k => `<div class="${st >= k ? 'on' : ''}"><i>${k === 1 ? SET_HALF : SET_FULL}개</i>${optText(setOpt(s, k))}${st === k ? ' 발동 중' : ''}</div>`).join('')}</div>`; };
 function drawPanel() {
-  $('title').textContent = TABS[tab]; $('wallet').innerHTML = coinIcon + Math.round(SAVE.wallet).toLocaleString(); $('tickets').innerHTML = ticketIcon + SAVE.tickets;
+  $('title').textContent = tab === 'me' ? '내 캐릭터' : tab === 'home' && SAVE.nick ? SAVE.nick + '의 집' : TABS[tab]; $('wallet').hidden = tab === 'me'; $('wallet').innerHTML = coinIcon + Math.round(SAVE.wallet).toLocaleString(); $('tickets').innerHTML = ticketIcon + SAVE.tickets;
   $('tickets').hidden = tab !== 'gacha';
   $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}" class="${k === 'gacha' && QUESTS.some(claimable) ? 'dot' : ''}"><svg viewBox="-25 -25 50 50" aria-hidden="true"><g stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">${NAV[k]}</g></svg>${n}</button>`).join('');
   const next = HOMES[SAVE.home + 1], owned = Object.keys(SAVE.items).filter(id => ITEMS[id]).length, page = $('page');
   if (tab === 'home') {
     const list = Object.entries(B).filter(([, v]) => v > 0).map(e => `<li>${optText(e)}</li>`).join(''), short = next && SAVE.wallet < next.price;
-    page.innerHTML = `<canvas id="me" width="360" height="276"></canvas>${houseView()}
+    page.innerHTML = `<canvas id="me" width="360" height="276"></canvas>${houseView()}<button class="btn white dress" data-act="dress">캐릭터 꾸미기</button>
       <div class="move">${next ? `<div><p>다음 집은 ${next.name}<small>정리 수익 ${pct(HOMES[SAVE.home].bonus)} → ${pct(next.bonus)}</small></p><button class="btn red" data-act="move" ${short ? 'disabled' : ''}>${short ? price(next.price) : '이사 가기'}</button></div>${bar(SAVE.wallet / next.price, '#ff6b6b')}` : '<div><p>더 이사 갈 곳이 없는 최고의 집이에요!</p></div>'}</div>
       <h3>지금 받는 효과</h3>${list ? `<ul class="chips">${list}</ul>` : '<p class="note">아직 없어요. 상점에서 첫 가구를 사보세요.</p>'}`;
+  }
+  if (tab === 'me') {
+    const old = $('nick'), typing = old && document.activeElement === old;
+    page.innerHTML = `<div class="stage"><canvas id="me" width="504" height="420"></canvas><div><label for="nick">닉네임</label><input id="nick" maxlength="${NICK_MAX}" placeholder="8글자까지" autocomplete="off" spellcheck="false" enterkeyhint="done"><button class="btn" data-act="dice">랜덤</button></div></div>
+      ${chips('part', Object.entries(PARTS).map(([k, [n]]) => [k, n]), partAt)}
+      <div class="grid looks">${PARTS[partAt][1].map((n, i) => `<button class="look" data-look="${i}" aria-pressed="${SAVE.me[partAt] === i}"><canvas width="252" height="228"></canvas>${n}</button>`).join('')}</div>`;
+    const box = $('nick'); box.value = SAVE.nick; if (typing) box.focus();
+    box.oninput = () => { SAVE.nick = [...box.value.trim()].slice(0, NICK_MAX).join(''); store(); };
+    box.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) box.blur(); };
+    const main = g;
+    page.querySelectorAll('.look canvas').forEach((c, i) => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(42, 80, 'still', .8, { ...SAVE.me, [partAt]: i, still: true }); });
+    g = main;
   }
   if (tab === 'shop') {
     const s = SHOP[shopAt];
@@ -936,6 +1021,10 @@ function doPull(n) {
 $('panel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.item) showItem(b.dataset.item);
+  else if (b.dataset.act === 'dress') { tab = 'me'; drawPanel(); $('page').scrollTop = 0; }
+  else if (b.dataset.act === 'dice') { for (const k in PARTS) SAVE.me[k] = Math.floor(Math.random() * PARTS[k][1].length); changedMe(); }
+  else if (b.dataset.part) { partAt = b.dataset.part; beep(300, .05); drawPanel(); }
+  else if (b.dataset.look) { SAVE.me[partAt] = Number(b.dataset.look); changedMe(); }
   else if (b.dataset.series) { shopAt = Number(b.dataset.series); beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
   else if (b.dataset.book) { bookAt = b.dataset.book; beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
   else if (b.dataset.tab) { tab = b.dataset.tab; beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
@@ -946,9 +1035,11 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.claim) { if (claim(b.dataset.claim)) { refresh(); fanfare(); } }
   else if (b.dataset.pull) doPull(Number(b.dataset.pull));
 });
+function changedMe() { store(); cheer = performance.now() + 700; beep(520, .07); beep(700, .09, .07); const y = $('page').scrollTop; drawPanel(); $('page').scrollTop = y; }
 function renderPanel() {   // 지붕 위로 고개를 내민 주인공
   const c = $('me'); if (!c) return;
-  const old = g; g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); g.clearRect(0, 0, 120, 92);
+  const old = g; g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); g.clearRect(0, 0, 168, 140);
+  if (tab === 'me') { tenant(84, 138, performance.now() < cheer ? 'happy' : 'normal', 1.32); g = old; return; }
   tenant(44, 96, 'normal', .95); cat(92, 94, 'normal', .9); g = old;
 }
 // 게임 모음 화면 안에서 열렸으면 최고 기록을 알려준다

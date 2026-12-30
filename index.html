@@ -255,7 +255,7 @@ const ITEMS = {};
 SERIES.forEach((s, si) => { s.items = s.items.map(([id, name, kind, price]) => (ITEMS[id] = { id, name, opt: [kind, BASE[kind] * (s.grade === undefined ? 1 : GRADES[s.grade].mul)], price, series: si, grade: s.grade })); });
 
 // ---- 저장: 지갑, 집, 가진 아이템 ----
-const NEW_SAVE = { v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null };   // 처음 선물로 뽑기권 3장
+const NEW_SAVE = { v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
 const OLD_HOMES = [0, 1, 3, 5, 7];   // 집이 5단계이던 때의 저장을 지금 단계로 옮긴다. 살던 집은 그대로
 function loadSave() {
   try {
@@ -463,6 +463,9 @@ function confetti() {
 function throwCoins(x, y, n) {
   for (let i = 0; i < n; i++) S.coins.push({ x: x + (Math.random() - .5) * 60, y: y + (Math.random() - .5) * 20, t: -i * .05 });
 }
+// 진동: 안드로이드 크롬 등에서만 된다. 아이폰 사파리는 이 기능이 없어 조용히 넘어간다
+const canBuzz = typeof navigator.vibrate === 'function';
+function buzz(ms) { if (canBuzz && SAVE.buzz) try { navigator.vibrate(ms); } catch (e) {} }
 let ac;
 function beep(f, d, delay = 0) {
   try {
@@ -479,7 +482,7 @@ function beep(f, d, delay = 0) {
 function act(x, y) {
   if (S.mode === 'title') { if (y > 556) openPanel(Object.keys(TABS)[Math.max(0, Math.min(4, Math.floor((x - 10) / 68)))]); else start(); return; }
   if (S.mode === 'over') { if (performance.now() - S.overAt > 700) { if (y > 536) { if (x > 222) S.mode = 'title'; else openPanel('home'); } else start(S.ranked); } return; }
-  if (S.mode === 'pause') { if (y > 495 && y < 553) S.mode = 'play'; else if (y >= 556 && y < 614) quit(); return; }
+  if (S.mode === 'pause') { if (canBuzz && x > 240 && y < 62) { SAVE.buzz = !SAVE.buzz; store(); buzz(30); } else if (y > 495 && y < 553) S.mode = 'play'; else if (y >= 556 && y < 614) quit(); return; }
   if (x < 54 && y < 54) { S.mode = 'pause'; return; }
   if (y > FLOOR) return pullRow();
   if (y > TOP - 10) tapCol(Math.max(0, Math.min(2, Math.floor(x / (W / 3)))));
@@ -512,7 +515,7 @@ function update(dt) {
     s.x += (s.tx - s.x) * k; s.y += (s.ty - s.y) * k;
     if ((s.wait -= dt) > 0) continue;
     if (!s.puffed) {
-      s.puffed = true; puff(s.tx + COLW / 2, s.ty + ROW / 2, typeof s.t === 'number' ? KINDS[s.t].c : '#ffd43b');
+      s.puffed = true; buzz(typeof s.t === 'number' ? 15 : 35); puff(s.tx + COLW / 2, s.ty + ROW / 2, typeof s.t === 'number' ? KINDS[s.t].c : '#ffd43b');
       if (s.word) pop('착!', s.tx + COLW / 2 + (Math.random() - .5) * 46, s.ty + 14, '#fff', 24);
     }
     s.life -= dt * 4.5;
@@ -803,6 +806,7 @@ function render() {
     tenant(148, 226, 'normal', 1.6); cat(252, 226, 'normal', 1.4); rr(24, 222, W - 48, 262, 24, INK); rr(24, 216, W - 48, 262, 24, PAPER, INK, 4);
     txt('잠깐 쉬는 중', W / 2, 254, 32, INK); clockIcon(112, 296, 11); txt('시간 늘리는 법', W / 2 + 14, 297, 18, '#ff4d4d');
     [['착착착 할 때마다', TIME_CLEAR], ['3콤보 만들기', TIME_COMBO3], ['5콤보마다', TIME_COMBO5], ['한 줄 싹 비우기', TIME_EMPTY], ['시계 서랍 옮기기', trim(TIME_CLOCK + B.clock)]].forEach(([a, n], i) => { txt(a, 52, 328 + i * 30, 20, INK, 'left'); txt(`+${n}초`, W - 52, 328 + i * 30, 22, '#1fa56b', 'right'); });
+    if (canBuzz) { button(254, 14, 92, 36, SAVE.buzz ? '#ffd43b' : PAPER, 0); txt(SAVE.buzz ? '진동 켬' : '진동 끔', 300, 33, 18, INK); }
     button(44, 500, W - 88, 48, '#ffd43b', 0); txt('이어하기', W / 2, 525, 25, INK);
     button(44, 561, W - 88, 46, PAPER, 0); txt('그만하고 홈으로', W / 2, 585, 21, INK);
     txt(`지금까지 번 ${S.score.toLocaleString()}원은 지갑에 들어가요`, W / 2, 626, 15, INK);

@@ -19,58 +19,63 @@
   canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
   /* 내 집 · 상점 · 뽑기 · 도감 */
   [hidden]{display:none!important}
-  #panel{--ink:#1d1b26;--paper:#fffdf5;position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;max-width:480px;margin:0 auto;background:#ffd43b;color:var(--ink);font-family:"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
-  #panel button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #panel{--ink:#1d1b26;--paper:#fffdf5;--mute:#6f6978;position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;max-width:480px;margin:0 auto;background:var(--paper);color:var(--ink);font-family:"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+  :where(#panel button){font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
   #panel button:focus-visible{outline:4px solid #4d96ff;outline-offset:2px}
-  #panel header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px}
-  .btn{padding:8px 14px 9px;border:3px solid var(--ink);border-radius:14px;background:#ffd43b;box-shadow:0 4px 0 var(--ink);font-size:17px;white-space:nowrap}
-  .btn:active{transform:translateY(4px);box-shadow:none}
-  .btn[disabled]{background:#e4dfd2;color:#77717f;box-shadow:none;transform:translateY(3px);cursor:default}
-  .btn.white{background:var(--paper)} .btn.red{background:#ff6b6b;color:#fff}
-  .btn.red[disabled]{background:#e4dfd2;color:#77717f} .card,.row p,.note,.set{word-break:keep-all;overflow-wrap:anywhere}
-  #wallet{padding:6px 16px 7px;border-radius:99px;background:var(--ink);color:#ffd43b;font-size:21px;font-variant-numeric:tabular-nums}
+  #panel header{flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:3px solid var(--ink);background:#ffd43b}
+  #title{flex:1;margin:0;font-weight:400;font-size:25px}
+  #close{display:grid;place-items:center;width:44px;height:44px;padding:0;border:3px solid var(--ink);border-radius:14px;background:var(--paper)} #close svg{width:20px;height:20px}
+  .pill{display:flex;align-items:center;gap:6px;padding:5px 12px 6px 7px;border-radius:99px;background:var(--ink);color:#fff;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap} .pill svg{width:21px;height:21px}
   #wallet.bump{animation:bump .3s} @keyframes bump{50%{transform:scale(1.12)}}
-  #tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:0 10px}
-  #tabs button{padding:9px 0 10px;border:3px solid var(--ink);border-bottom:0;border-radius:14px 14px 0 0;background:#ffe88f;font-size:18px}
-  #tabs button[aria-selected=true]{background:var(--paper);margin-bottom:-3px;padding-bottom:13px;z-index:1}
-  #page{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 14px 40px;border-top:3px solid var(--ink);background:var(--paper)}
-  #page h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:26px 2px 10px;font-weight:400;font-size:22px}
-  #page h3:first-child{margin-top:0} #page h3 small{font-size:15px;color:#77717f}
-  .set{margin:0 0 10px;padding:9px 13px 10px;border:2.5px dashed var(--ink);border-radius:14px;font-size:15px;line-height:1.35}
-  .set.on{border-style:solid;background:#58e0b0}
-  .row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:2px solid #ece6d8}
-  .pic{flex:none;width:66px;height:66px;border:3px solid var(--ink);border-radius:16px;background:var(--c)}
-  .pic svg,.card svg{display:block;width:100%;height:100%}
-  .row p{flex:1;min-width:0;margin:0;font-size:18px;line-height:1.3} .row p span{display:block;font-size:15px;color:#16805a}
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-  .card{position:relative;padding:6px 3px 7px;border:3px solid var(--ink);border-radius:15px;background:var(--c);text-align:center;font-size:14px;line-height:1.2}
-  .card svg{width:56px;height:56px;margin:0 auto 2px} .card em{display:block;margin-top:2px;font-style:normal;font-size:12px}
-  .card.no{background:#efeade;color:#77717f;border-color:#b9b3a6} .card.no svg{filter:brightness(0);opacity:.2}
-  .tag{position:absolute;top:-9px;right:-6px;padding:1px 7px 2px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;color:var(--ink);font-size:12px}
-  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none} .chips li{padding:5px 11px 6px;border-radius:99px;background:var(--ink);color:#fff;font-size:15px}
+  .btn{padding:9px 14px 10px;border:3px solid var(--ink);border-radius:14px;background:#ffd43b;box-shadow:0 4px 0 var(--ink);font-size:17px;white-space:nowrap}
+  .btn:active{transform:translateY(4px);box-shadow:none}
+  .btn.white{background:var(--paper)} .btn.red{background:#ff6b6b;color:#fff}
+  .btn[disabled]{background:#ebe6da;color:var(--mute);border-color:#b9b3a6;box-shadow:none;transform:translateY(2px);cursor:default}
+  #page{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 14px 28px}
+  #tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:3px solid var(--ink);background:#fff}
+  #tabs button{position:relative;padding:4px 0 5px;border:0;border-radius:14px;background:none;font-size:14px} #tabs svg{display:block;width:34px;height:34px;margin:0 auto 1px}
+  #tabs button[aria-selected=true]{background:#ffd43b} #tabs button.dot::after{content:"";position:absolute;top:5px;right:calc(50% - 21px);width:9px;height:9px;border:2.5px solid var(--ink);border-radius:50%;background:#ff4d4d}
+  #page h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:26px 2px 10px;font-weight:400;font-size:21px} #page h3 small{font-size:15px;color:var(--mute)}
+  .chipbar{position:sticky;top:-16px;z-index:1;display:flex;gap:7px;margin:-16px -14px 14px;padding:12px 14px;overflow-x:auto;scrollbar-width:none;background:var(--paper)} .chipbar::-webkit-scrollbar{display:none}
+  .chipbar button{flex:none;padding:7px 13px 8px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;font-size:16px} .chipbar button[aria-pressed=true]{background:var(--ink);color:#fff}
+  .set{margin:0 0 14px;padding:12px 14px 13px;border:3px solid var(--ink);border-radius:18px;background:var(--c,#fff);font-size:15px;line-height:1.4}
+  .set b{display:flex;justify-content:space-between;font-weight:400;font-size:19px} .set div{display:flex;align-items:center;gap:7px;margin-top:5px;color:#5b5665} .set div.on{color:var(--ink)}
+  .set i{flex:none;display:grid;place-items:center;width:34px;height:22px;border:2px solid currentColor;border-radius:99px;font-style:normal;font-size:12px} .set div.on i{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .bar{height:16px;margin-top:8px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden} .bar span{display:block;height:100%;border-radius:99px;background:var(--b,#ff6b6b)}
+  .goods{display:grid;grid-template-columns:1fr 1fr;gap:12px} .good{display:flex;flex-direction:column;border:3px solid var(--ink);border-radius:20px;background:#fff;text-align:center;overflow:hidden}
+  .good .art{padding:8px 0;background:var(--c)} .good svg.i{display:block;width:92px;height:92px;margin:0 auto} .good p{flex:1;margin:0;padding:9px 6px 8px;font-size:17px;line-height:1.3} .good p span,.row p span{display:block;font-size:14px;color:#14734f}
+  .good .btn{margin:0 9px 13px} .good .btn[disabled]{margin-bottom:11px}
+  .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:2px solid #ece6d8} .row>:first-child{flex:1;min-width:0;margin:0;font-size:18px;line-height:1.3}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .card{position:relative;padding:8px 3px 9px;border:3px solid var(--g,var(--ink));border-radius:17px;background:var(--c);text-align:center;font-size:15px;line-height:1.2} .card svg{display:block;width:64px;height:64px;margin:0 auto 3px}
+  .card.no{background:#f1ecdf;color:var(--mute);border:2.5px dashed #b9b3a6} .card.no svg{filter:brightness(0);opacity:.16}
+  .tag{position:absolute;top:-9px;right:-6px;padding:1px 8px 2px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;color:var(--ink);font-size:12px}
+  .grade{display:inline-block;padding:2px 11px 3px;border-radius:99px;background:var(--g);color:#fff;font-size:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none} .chips li{padding:6px 12px 7px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;font-size:15px}
   #house{display:block;width:100%} #me{display:block;width:120px;height:92px;margin:-6px auto -7px}
-  .move{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px;border:3px solid var(--ink);border-radius:18px;background:#bfe6ff;font-size:18px;line-height:1.3} .move p{flex:1;margin:0} .move small{display:block;font-size:14px}
-  .gacha{padding:16px 14px 18px;border:3px solid var(--ink);border-radius:22px;background:#a27bff;text-align:center} .gacha svg{width:170px;height:190px}
-  .count{display:inline-block;padding:5px 16px 6px;border-radius:99px;background:var(--ink);color:#ffd43b;font-size:19px} .gacha svg{display:block;margin:0 auto 6px} .score{margin:10px 0 14px;font-size:44px;line-height:1}
-  .pulls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px} .pulls .btn{white-space:normal;line-height:1.25}
-  .rates{width:100%;border-collapse:collapse;font-size:16px} .rates td{padding:7px 4px;border-bottom:2px solid #ece6d8} .rates td:last-child{text-align:right}
-  .note{margin:10px 2px 0;font-size:14px;line-height:1.45;color:#77717f}
+  .move{margin-top:16px;padding:14px;border:3px solid var(--ink);border-radius:20px;background:#bfe6ff;font-size:20px} .move>div:first-child{display:flex;align-items:center;gap:12px} .move p{flex:1;margin:0;line-height:1.3} .move small{display:block;font-size:14px;color:#3d3947}
+  .gacha{padding:16px 14px 20px;border:3px solid var(--ink);border-radius:24px;background:#a27bff;text-align:center} .gacha svg{display:block;width:150px;height:168px;margin:0 auto 4px}
+  .pulls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .count{display:inline-block;padding:5px 16px 6px;border-radius:99px;background:var(--ink);color:#ffd43b;font-size:18px} .score{margin:10px 0 14px;font-size:44px;line-height:1}
+  .rates{width:100%;border-collapse:collapse;font-size:16px} .rates td{padding:8px 4px;border-bottom:2px solid #ece6d8} .rates td:last-child{text-align:right}
+  .note{margin:10px 2px 0;font-size:14px;line-height:1.5;color:var(--mute)}
   #modal{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:20px;background:rgba(29,27,38,.82);overflow:auto}
-  #modal>div{width:100%;max-width:400px;padding:22px 16px 20px;border:3px solid var(--ink);border-radius:24px;background:var(--paper);text-align:center;animation:pop .25s} @keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.04)}}
-  #modal h4{margin:0 0 14px;font-weight:400;font-size:26px} #modal .big{width:150px;margin:0 auto 14px;font-size:20px} #modal .big svg{width:110px;height:110px}
-  #modal .grid{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))} #modal .grid .card{animation:flip .35s backwards;animation-delay:calc(var(--i)*90ms)} @keyframes flip{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.15)}}
-  #modal .acts{display:flex;justify-content:center;gap:10px;margin-top:20px}
+  #modal>div{width:100%;max-width:400px;padding:22px 16px 20px;border:3px solid var(--ink);border-radius:26px;background:var(--paper);text-align:center;line-height:1.5;animation:pop .25s} @keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.04)}}
+  #modal h4{margin:0 0 14px;font-weight:400;font-size:26px} #modal .big{width:156px;margin:0 auto 14px;font-size:18px} #modal .big svg{width:120px;height:120px}
+  #modal .grid .card{animation:flip .35s backwards;animation-delay:calc(var(--i)*90ms)} #modal .grid.ten{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))} @keyframes flip{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.15)}}
+  #modal .set{margin:16px 0 0;text-align:left} #modal .acts{display:flex;justify-content:center;gap:10px;margin-top:20px}
   .shake svg{animation:shake .12s infinite} @keyframes shake{0%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}100%{transform:rotate(-5deg)}}
   .truck{overflow:hidden;height:110px;margin-bottom:12px;border:3px solid var(--ink);border-radius:16px;background:linear-gradient(#bfe6ff 76%,#77717f 76%)} .truck svg{width:130px;height:108px;animation:drive 2s ease-in-out both} @keyframes drive{0%{transform:translateX(-240px)}100%{transform:translateX(40px)}}
+  @media(max-width:340px){.goods{gap:8px} .pill{font-size:15px} #title{font-size:21px}}
   @media(prefers-reduced-motion:reduce){#panel *{animation:none!important}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="정리의 신 게임"></canvas>
 <section id="panel" hidden aria-label="내 집">
-  <header><button class="btn white" id="close">닫기</button><span id="wallet"></span></header>
-  <nav id="tabs" role="tablist"></nav>
+  <header><button id="close" aria-label="닫기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7" fill="none" stroke="#1d1b26" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="title"></h2><span class="pill" id="tickets"></span><span class="pill" id="wallet"></span></header>
   <div id="page"></div>
+  <nav id="tabs" role="tablist"></nav>
   <div id="modal" hidden><div></div></div>
 </section>
 <script>
@@ -79,12 +84,13 @@
 // ---- 조절하기 쉬운 값들 ----
 const W = 360, H = 640;
 const MAX_ROWS = 11;                  // 한 줄이 이보다 길어지면 끝
-const START_TIME = 60, MAX_TIME = 90;  // 시작 시간과 모을 수 있는 최대 시간(초)
-const TIME_COMBO3 = 2, TIME_COMBO5 = 3; // 3콤보에 한 번, 5콤보마다 늘어나는 시간
-const TIME_EMPTY = 4, EMPTY_MONEY = 500; // 정리해서 한 줄을 싹 비웠을 때
+const START_TIME = 60, MAX_TIME = 120;  // 시작 시간과 모을 수 있는 최대 시간(초)
+const TIME_CLEAR = 1;                   // 착착착 한 번마다. 한꺼번에 4개 이상이면 1초씩 더
+const TIME_COMBO3 = 3, TIME_COMBO5 = 5; // 3콤보에 한 번, 5콤보마다 늘어나는 시간
+const TIME_EMPTY = 5, EMPTY_MONEY = 500; // 정리해서 한 줄을 싹 비웠을 때
 const TIME_CLOCK = 5, CLOCK_NEED = 10;  // 시계 서랍의 시간, 몇 번 정리하면 나오는지
-const TIME_HALF_AFTER = 120;            // 이만큼 버틴 뒤에는 늘어나는 시간이 절반
-const PUSH_START = 4.5, PUSH_MIN = 2.2, PUSH_SPEEDUP = 0.035;  // 새 서랍이 나오는 간격(초)
+const TIME_HALF_AFTER = 180;            // 이만큼 버틴 뒤에는 늘어나는 시간이 절반
+const PUSH_START = 4.5, PUSH_MIN = 2.2, PUSH_SPEEDUP = 0.02, PUSH_REST = 0.6, PUSH_LATE = 0.005, PUSH_LAST = 1.2;  // 새 서랍이 나오는 간격(초)
 const COMBO_WINDOW = 2.5, FEVER_AT = 5, FEVER_TIME = 6;
 const BROOM_NEED = 8;                 // 몇 번 정리하면 대청소가 나오는지
 const CASH_CHANCE = 0.05, CASH_MONEY = 1000;
@@ -98,11 +104,14 @@ const KINDS = [   // 서랍 색, 옷의 포인트 색
 ];
 // 번 돈을 내고 이사한다. bonus: 그 집에 사는 동안 늘어나는 정리 수익
 const HOMES = [
-  { name: '원룸', to: '원룸으로', price: 0, bonus: 0, wall: '#ffb86b', dot: '#ffa64a', roof: '#ff6b6b' },
-  { name: '투룸', to: '투룸으로', price: 30000, bonus: .03, wall: '#6fe3bd', dot: '#4fd3a8', roof: '#3ecf8e' },
-  { name: '아파트', to: '아파트로', price: 120000, bonus: .06, wall: '#7cc8ff', dot: '#5ab6f8', roof: '#4d96ff' },
-  { name: '펜트하우스', to: '펜트하우스로', price: 400000, bonus: .1, wall: '#c3a8ff', dot: '#ae8df8', roof: '#a27bff' },
-  { name: '神의 궁전', to: '神의 궁전으로', price: 1500000, bonus: .15, wall: '#ffe27a', dot: '#ffd43b', roof: '#ff9f1a' },
+  { name: '원룸', to: '원룸으로', price: 0, bonus: 0, look: 0, wall: '#ffb86b', dot: '#ffa64a', roof: '#ff6b6b' },
+  { name: '투룸', to: '투룸으로', price: 200000, bonus: .005, look: 1, wall: '#6fe3bd', dot: '#4fd3a8', roof: '#3ecf8e' },
+  { name: '빌라', to: '빌라로', price: 700000, bonus: .01, look: 5, wall: '#ffb3a0', dot: '#ff9c85', roof: '#e8623f' },
+  { name: '아파트', to: '아파트로', price: 2000000, bonus: .015, look: 2, wall: '#7cc8ff', dot: '#5ab6f8', roof: '#4d96ff' },
+  { name: '타운하우스', to: '타운하우스로', price: 5000000, bonus: .02, look: 6, wall: '#b9e27c', dot: '#a3d35f', roof: '#5fa83a' },
+  { name: '펜트하우스', to: '펜트하우스로', price: 12000000, bonus: .03, look: 3, wall: '#c3a8ff', dot: '#ae8df8', roof: '#a27bff' },
+  { name: '한옥 대저택', to: '한옥 대저택으로', price: 30000000, bonus: .04, look: 7, wall: '#ffa9c9', dot: '#ff93ba', roof: '#4a5568' },
+  { name: '神의 궁전', to: '神의 궁전으로', price: 80000000, bonus: .05, look: 4, wall: '#ffe27a', dot: '#ffd43b', roof: '#ff9f1a' },
 ];
 const TOP = 132, ROW = 38, COLW = 112, GAP = 6, LEFT = 6, FLOOR = TOP + MAX_ROWS * ROW + 6;
 
@@ -150,28 +159,91 @@ const ART = {
   cloudbed: P('M-15 14A8 8 0 0 1-18-1 10 10 0 0 1-4-8 11 11 0 0 1 14-3 9 9 0 0 1 15 14Z', '#fff') + R(-10, -5, 13, 8, GOLD, 4) + P('M-9 20H-8.900M0 19H.100M9 20H9.100'),
   remote: P('M4-22-14 3H-2L-6 21 15-6H3Z', GOLD) + C(1, -6, 2.2, '#ff4d4d'),
   golddrawer: R(-19, -20, 38, 38, GOLD, 5) + P('M-19-7H19M-19 5H19') + P('M-5-14A5 5 0 0 0 5-14ZM-5-1A5 5 0 0 0 5-1ZM-5 11A5 5 0 0 0 5 11Z', K),
+  // 자취 · 주방
+  ramen: P('M-9-13Q-13-17-9-21M0-13Q-4-17 0-21M9-13Q5-17 9-21') + P('M-18-6H18V6Q18 17 8 17H-8Q-18 17-18 6Z', '#ffd43b') + C(0, -6, 18, '#ff9f5a', 5) + P('M-10-6Q-6-9-2-6T6-6 11-7') + P('M-18 0H-23M18 0H23'),
+  fan: P('M0 6V17M-10 19H10') + C(0, -6, 15, '#fff') + P('M0-6Q-4-19 5-17 7-10 0-6ZM0-6Q13-4 9 4 2 4 0-6ZM0-6Q-9 4-12-3-9-9 0-6Z', '#7cc8ff') + C(0, -6, 2.6, '#ff6b6b'),
+  kettle: P('M-9-9Q0-24 9-9') + P('M12-2 21-9 22-6 14 8') + P('M-13 17Q-19-9 0-9T13 17Z', '#ff6b6b') + C(0, -11, 2.6, '#ffd43b'),
+  toaster: R(-11, -19, 9, 16, '#ffb86b', 4) + R(2, -19, 9, 16, '#ffb86b', 4) + R(-19, -8, 38, 25, '#7cc8ff', 8) + P('M12-1V8') + C(12, 1, 2.4, '#fff') + P('M-12 17V20M12 17V20'),
+  pan: R(9, -3, 15, 6, K, 3) + C(-6, 0, 16, '#77717f') + P('M-16 1Q-17-8-8-9T4-3 0 8-16 1Z', '#fff') + C(-6, 0, 4.5, '#ffc21a'),
+  cake: P('M-18 0H18V17H-18Z', '#ffe0c2') + P('M-18 0Q-18-8-10-8H10Q18-8 18 0V4Q14 9 9 4 4 9 0 4-5 9-9 4-14 9-18 4Z', '#ff9ecb') + P('M0-8V-15') + C(0, -18, 3, '#ffc21a'),
+  ricecooker: P('M-19-3Q-19-17 0-17T19-3Z', '#fff') + R(-19, -3, 38, 20, '#ff9d9d', 7) + R(-6, 2, 12, 8, '#fff', 3) + R(-5, -21, 10, 5, K, 2),
+  coffee: P('M-16-20H16V-9H-4V13H16V20H-16Z', '#a27bff') + P('M4-9V-5') + P('M-1 1H11V8Q11 12 5 12T-1 8Z', '#fff') + C(-10, -14, 2, '#ffd43b') + P('M11 3H14V7H11'),
+  // 거실 · 욕실
+  plant: P('M0 8Q-1-4-10-9M0 8Q1-6 9-12M0 8V-15') + P('M-10-8Q-22-8-20-19-8-19-10-8ZM8-11Q8-22 20-20 20-9 8-11ZM0-12Q-6-18 0-23 6-18 0-12Z', '#3ecf8e') + P('M-11 6H11L8 20H-8Z', '#ff9f5a'),
+  bookshelf: R(-18, -21, 36, 41, '#ffb86b', 3) + P('M-18 0H18') + R(-13, -15, 6, 15, '#ff6b6b', 1) + R(-7, -12, 6, 12, '#4d96ff', 1) + R(2, -14, 6, 14, '#3ecf8e', 1) + R(-12, 7, 6, 13, '#a27bff', 1) + R(3, 9, 11, 11, '#fff', 5),
+  duck: P('M-18 5Q-9 8-4 1-9-17 4-18T12-2Q21 1 19 9 16 18 0 18T-18 5Z', '#ffd43b') + P('M12-12 21-9 12-6Z', '#ff9f5a') + P('M6-11H6.100') + P('M2 7Q8 13 13 6'),
+  towel: P('M-21-14H21') + P('M-13-14H11V15H-13Z', '#7cc8ff') + P('M-13 6H11M-13 10H11') + C(-21, -14, 2.4, GOLD) + C(21, -14, 2.4, GOLD),
+  mirror: P('M-9 19H9M0 13V19') + C(0, -5, 15, '#ffd43b', 17) + C(0, -5, 10, '#d9f3ff', 12) + P('M-4-5 3-12M-1 0 5-6'),
+  dryer: P('M-1 3H9L7 19H0Z', '#a27bff') + P('M-16-13H7Q17-13 17-4T7 5H-16Z', '#ff9ecb') + C(6, -4, 4, '#fff') + P('M-21-10V2'),
+  washer: R(-17, -20, 34, 40, '#fff', 5) + P('M-17-10H17') + C(0, 4, 10, '#7cc8ff') + P('M-9 5Q-4 1 0 5T9 5') + C(10, -15, 2, '#ff6b6b') + P('M-12-15H-4'),
+  bathtub: C(-8, -4, 6, '#d9f3ff') + C(1, -7, 7, '#d9f3ff') + C(10, -3, 5, '#d9f3ff') + P('M-22-1H22Q22 14 10 15H-10Q-22 14-22-1Z', '#fff') + P('M-12 15-14 20M12 15 14 20') + P('M18-1V-16Q18-20 13-19'),
+  // 캠핑 · 차고
+  lantern: P('M-8-14Q0-25 8-14') + R(-10, -15, 20, 6, '#ff6b6b', 2) + R(-8, -9, 16, 20, '#fff3bf', 2) + P('M0 7Q-6 2 0-6 6 2 0 7Z', '#ff9f1a') + R(-12, 11, 24, 7, '#ff6b6b', 2),
+  chair: P('M-13-16 11 19M13-2-10 19M13-16V-2') + P('M-14-18H14L11 2H-11Z', '#3ecf8e') + P('M-13 2H13V8H-13Z', '#ffd43b'),
+  cooler: R(-19, -5, 38, 22, '#4d96ff', 4) + R(-21, -12, 42, 9, '#fff', 4) + P('M-9-12V-19H9V-12') + R(-5, 1, 10, 6, '#ffd43b', 2),
+  campfire: P('M-17 18 15 10M17 18-15 10') + P('M0 11Q-15 8-11-6-7-3-6-7-6-15 2-21 2-13 8-9 16 6 0 11Z', '#ff6b6b') + P('M0 9Q-7 5-2-4 7 2 0 9Z', '#ffd43b'),
+  guitar: P('M3-3 16-18') + P('M13-22 21-14') + P('M5-5Q9 0 5 4 7 14-3 18-15 20-18 10-18 0-8 0-7-6-2-7 3-8 5-5Z', '#ff9f5a') + C(-5, 6, 4, K),
+  tent: P('M-23 16 0-18 23 16Z', '#ff9f5a') + P('M-8 16 0-3 8 16Z', K) + P('M0-18V-23L8-21 0-19', '#ffd43b'),
+  bike: C(-13, 9, 9, 'none') + C(13, 9, 9, 'none') + P('M-13 9-6-5H8L13 9M-6-5 1 9 8-5M1 9H-13M-9-9H-3M6-10H12') + C(1, 9, 2.4, '#ff6b6b'),
+  camper: P('M-23 11V-10Q-23-16-17-16H10L22 0V11Z', '#fff') + P('M-23 3H22V11H-23Z', '#58e0b0') + R(-17, -10, 11, 8, '#7cc8ff') + P('M10-10V0H20', '#7cc8ff') + R(-2, -10, 7, 20, '#ffd43b', 1) + wheels(-13, 13, 12),
+  // 고양이 · 디저트
+  scratcher: R(-15, 14, 30, 6, '#a27bff') + R(-6, -15, 12, 29, '#ffe0c2') + P('M-6-9H6M-6-3H6M-6 3H6M-6 9H6') + R(-10, -20, 20, 6, '#a27bff', 3),
+  fishbowl: P('M-10-17H10Q24-6 16 10 10 18 0 18T-16 10Q-24-6-10-17Z', '#d9f3ff') + P('M-18-3Q-9-7 0-3T18-3Q21 14 0 18-21 14-18-3Z', '#7cc8ff') + P('M-7 7Q0 1 6 7L11 3V11L6 7Q0 13-7 7Z', '#ff9f5a'),
+  donut: C(0, 0, 19, '#ffb86b') + P('M-17-1Q-16-17 0-17T17-1Q14 6 9 2 4 11-1 5-8 11-11 3-15 5-17-1Z', '#ff7eb6') + C(0, 0, 6, '#fff') + P('M-9-9-6-11M8-10 10-7M-11-2-10 0'),
+  icecream: P('M-10 0 0 21 10 0Z', '#ffb86b') + C(-6, -4, 8, '#ff9ecb') + C(6, -4, 8, '#58e0b0') + C(0, -12, 8, '#fffdf5') + C(2, -20, 2.6, '#ff4d4d'),
+  macaron: P('M-17-3Q-17-16 0-16T17-3Z', '#a27bff') + R(-15, -3, 30, 7, '#fff', 3) + P('M-17 4H17Q17 16 0 16T-17 4Z', '#a27bff'),
+  pudding: C(0, 14, 20, '#fff', 5) + P('M-10-12H10L15 11Q0 17-15 11Z', '#ffd43b') + P('M-10-12Q0-17 10-12L12-3Q8 0 5-4 1 2-3-3-8 1-12-3Z', '#a8632a') + C(0, -17, 3, '#ff4d4d'),
+  lollipop: P('M0 6V22') + C(0, -6, 14, '#ff7eb6') + P('M0-6Q4-10 6-5T-1 1-9-6 0-15 10-10'),
+  bungeo: P('M-21 0Q-14-12 1-11 9-10 13-3L22-10V10L13 3Q9 11 0 11-14 12-21 0Z', '#e89a4a') + P('M-13-2H-12.900M-6-6Q-2 0-6 6M1-5Q5 0 1 5M8-3Q10 0 8 3'),
+  // 오락실 · 우주
+  camera: R(-9, -16, 16, 7, K, 2) + R(-21, -11, 42, 27, '#ffb86b', 5) + P('M-21-3H21') + C(0, 3, 10, '#fff') + C(0, 3, 5.500, '#4d96ff') + C(15, -7, 2, '#ff4d4d'),
+  gameboy: R(-13, -21, 26, 42, '#d6d1e6', 4) + R(-9, -16, 18, 14, '#58e0b0', 2) + P('M-6 4V12M-10 8H-2') + C(7, 5, 2.4, '#ff6b6b') + C(4, 11, 2.4, '#ff6b6b'),
+  rocket: P('M-5 14 0 23 5 14Z', '#ffc21a') + P('M-8 3-16 14-6 13M8 3 16 14 6 13', '#ff6b6b') + P('M-7 14Q-14-8 0-22 14-8 7 14Z', '#fff') + C(0, -4, 4.500, '#4d96ff'),
+  ufo: P('M-7 9-14 21H14L7 9Z', '#fff3bf') + P('M-10-2Q-10-16 0-16T10-2Z', '#7cc8ff') + C(0, 2, 22, '#a27bff', 8) + P('M-13 3H-12.900M0 5H.100M13 3H13.100'),
+  planet: C(0, 0, 13, '#ff9f5a') + P('M-9-5Q0-2 10-6M-12 4Q-2 8 9 7') + P('M-12-6Q-26 5-22 9T4 5 22-9 12-6'),
+  telescope: P('M0 4-10 20M0 4 10 20M0 4V19') + P('M-19 2 12-15 18-4-15 11Z', '#4d96ff') + P('M10-18 15-20 23-6 18-3Z', '#ffd43b'),
+  astronaut: C(0, -2, 18, '#fff') + R(-12, -11, 24, 17, K, 8) + P('M-6-6H-1') + R(-22, -6, 5, 10, '#ff6b6b') + R(17, -6, 5, 10, '#ff6b6b') + R(-11, 15, 22, 6, '#a27bff', 3),
+  moonlamp: P('M-9 20H9M0 13V20') + C(0, -3, 17, '#ffe88f') + C(-6, -8, 3.500, '#ffd43b') + C(6, 0, 4.500, '#ffd43b') + C(-5, 5, 2.400, '#ffd43b'),
+  // 전설
+  throne: P('M-15 20V-14L-9-8 0-21 9-8 15-14V20Z', GOLD) + R(-9, -5, 18, 13, '#ff4d4d', 4) + R(-19, 5, 38, 7, GOLD, 3) + P('M-14 12V20M14 12V20'),
+  crown: P('M-19 13-22-10-10-1 0-18 10-1 22-10 19 13Z', GOLD) + R(-19, 10, 38, 8, '#ff4d4d') + C(0, -19, 3, '#7cc8ff') + C(-22, -11, 2.600, '#7cc8ff') + C(22, -11, 2.600, '#7cc8ff'),
+  genie: P('M-7-6Q0-18 9-6') + P('M-23-6Q-12-8-8 1-6-6 1-6 14-6 14 1 22-4 19 6 12 13 5 13H-3Q-13 12-23-6Z', GOLD) + P('M-7 18H9') + P('M-19-12Q-24-17-17-21'),
+  treasure: P('M-19-3Q-19-17-8-17H8Q19-17 19-3Z', '#c9743a') + R(-19, -3, 38, 20, '#e08a48', 2) + P('M-11-16V17M11-16V17') + R(-5, -7, 10, 10, GOLD, 2) + P('M0-3V0'),
+  dragonegg: C(0, 0, 15, '#58e0b0', 20) + P('M-9-6-4-1 1-7 6-1 10-6M-11 6-5 11 0 5 6 11 11 5') + P('M-18 18Q0 26 18 18'),
+  crystal: P('M-13 19H13L9 11H-9Z', GOLD) + C(0, -5, 16, '#d9c8ff') + P('M-8-9Q-5-15 1-15') + P('M3-6 5-1 10 0 5 2 3 7 1 2-4 0 1-1Z', '#fff'),
+  carpet: P('M-20-4Q-10-14 0-4T20-6L15 9Q6 14-2 7T-22 11Z', '#ff4d4d') + P('M-14-3Q-7-8 0-1T14-1') + P('M-22 11-24 16M-18 12-19 17M15 9 17 14M10 11 11 16'),
+  goldcar: P('M-23-9H-13M-19-9V0') + P('M-23 9V0L-11-3-2-12H7L15-3 23 1V9Z', GOLD) + P('M-6-4 0-9H5L10-4Z', K) + P('M12 3H20') + wheels(-13, 13, 9),
 };
 const art = id => `<svg viewBox="-25 -25 50 50" aria-hidden="true"><g stroke="${K}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ART[id]}</g></svg>`;
 
 // ---- 아이템과 세트 ----
-// 옵션: [종류, 값]. 종류별 뜻은 OPT에 있다. 뽑기 아이템은 겹치면 레벨이 올라 옵션이 커진다
-const pct = v => `+${+(v * 100).toFixed(1)}%`, sec = v => `+${+v.toFixed(1)}초`, KIND_NAMES = ['양말', '셔츠', '장갑', '모자', '바지'];
+// 아이템 효과는 소박하게: BASE(기본값) x 등급 배수. 뽑기 아이템은 겹치면 레벨이 올라 조금씩 커진다
+const trim = v => +v.toFixed(2), pct = v => `+${trim(v * 100)}%`, sec = v => `+${trim(v)}초`, KIND_NAMES = ['양말', '셔츠', '장갑', '모자', '바지'];
 const OPT = {
   money: ['정리 수익', pct], combo: ['콤보당 추가 수익', pct], cash: ['비상금', pct], broom: ['대청소 수익', pct],
-  empty: ['한 줄 비우기', v => `+${Math.round(v)}원`], start: ['시작 시간', sec], fever: ['2배 시간', sec], clock: ['시계 서랍', sec], feverX: ['2배 보너스 배율', v => `+${v.toFixed(1)}배`],
+  empty: ['한 줄 비우기', v => `+${Math.round(v)}원`], start: ['시작 시간', sec], fever: ['2배 시간', sec], clock: ['시계 서랍', sec], feverX: ['2배 보너스 배율', v => `+${trim(v)}배`],
   ...Object.fromEntries(KIND_NAMES.map((n, i) => ['kind' + i, [n + ' 수익', pct]])),
 };
+const BASE = { money: .003, combo: .001, cash: .03, broom: .03, empty: 20, start: .2, fever: .2, clock: .2, kind0: .008, kind1: .008, kind2: .008, kind3: .008, kind4: .008 };
 const optText = ([k, v]) => `${OPT[k][0]} ${OPT[k][1](v)}`;
+const GRADES = [{ name: '희귀', rate: .8, back: 2000, mul: 1, color: '#4d96ff' }, { name: '영웅', rate: .17, back: 6000, mul: 2, color: '#a27bff' }, { name: '전설', rate: .03, back: 20000, mul: 3, color: '#ff8a00' }];
+// grade가 없는 시리즈는 상점에서 사고, 있는 시리즈는 뽑기로만 나온다. set: 6개를 다 모았을 때의 세트효과
 const SERIES = [
-  { name: '자취 필수템', color: '#bfe6ff', set: ['start', 3], items: [['mattress', '푹신 매트리스', ['start', 1], 3000], ['rack', '빨래 건조대', ['kind1', .05], 4000], ['microwave', '전자레인지', ['money', .01], 6000], ['fridge', '미니 냉장고', ['cash', .1], 9000]] },
-  { name: '포근한 거실', color: '#ffd0a8', set: ['money', .05], items: [['lamp', '달빛 스탠드', ['empty', 200], 10000], ['rug', '도넛 러그', ['kind0', .06], 12000], ['sofa', '말랑 소파', ['money', .02], 15000], ['tv', '벽걸이 TV', ['combo', .01], 25000]] },
-  { name: '두근두근 차고', color: '#c9f5e4', set: ['fever', 2], items: [['kick', '킥보드', ['money', .01], 20000], ['scooter', '민트 스쿠터', ['broom', .1], 50000], ['minicar', '병아리 경차', ['money', .03], 150000], ['sports', '빨간 스포츠카', ['money', .05], 500000]] },
-  { name: '고양이 왕국', color: '#ffd3e6', grade: 0, set: ['clock', 2], items: [['cattower', '전망 캣타워', ['kind2', .06]], ['cushion', '식빵 방석', ['money', .02]], ['tuna', '특급 참치캔', ['cash', .15]], ['wand', '깃털 낚싯대', ['kind3', .06]]] },
-  { name: '레트로 오락실', color: '#d9c8ff', grade: 1, set: ['combo', .03], items: [['arcade', '추억의 오락기', ['combo', .02]], ['neon', '하트 네온사인', ['fever', 1]], ['turntable', '턴테이블', ['money', .04]], ['jukebox', '주크박스', ['kind4', .12]]] },
-  { name: '神의 가구', color: '#ffe680', grade: 2, set: ['feverX', .5], items: [['toilet', '황금 변기', ['money', .08]], ['cloudbed', '구름 침대', ['start', 4]], ['remote', '번개 리모컨', ['fever', 2]], ['golddrawer', '황금 서랍장', ['money', .1]]] },
+  { name: '자취 필수템', color: '#bfe6ff', set: ['start', 1], items: [['mattress', '푹신 매트리스', 'start', 5000], ['rack', '빨래 건조대', 'kind1', 8000], ['ramen', '양은냄비 라면', 'cash', 12000], ['microwave', '전자레인지', 'money', 18000], ['fan', '회전 선풍기', 'empty', 25000], ['fridge', '미니 냉장고', 'cash', 40000]] },
+  { name: '보글보글 주방', color: '#ffe3a8', set: ['cash', .1], items: [['kettle', '빨간 주전자', 'kind0', 15000], ['toaster', '하늘 토스터', 'empty', 22000], ['pan', '계란 프라이팬', 'kind2', 30000], ['cake', '생일 케이크', 'fever', 45000], ['ricecooker', '분홍 밥솥', 'money', 60000], ['coffee', '커피 머신', 'start', 90000]] },
+  { name: '포근한 거실', color: '#ffd0a8', set: ['money', .01], items: [['lamp', '달빛 스탠드', 'empty', 30000], ['plant', '몬스테라 화분', 'kind3', 40000], ['rug', '도넛 러그', 'kind0', 55000], ['bookshelf', '알록달록 책장', 'broom', 80000], ['sofa', '말랑 소파', 'money', 120000], ['tv', '벽걸이 TV', 'combo', 180000]] },
+  { name: '뽀송뽀송 욕실', color: '#c4f0ff', set: ['broom', .1], items: [['duck', '러버덕', 'kind4', 50000], ['towel', '호텔 수건', 'broom', 70000], ['mirror', '공주 거울', 'kind1', 100000], ['dryer', '분홍 드라이기', 'clock', 140000], ['washer', '드럼 세탁기', 'money', 220000], ['bathtub', '거품 욕조', 'fever', 350000]] },
+  { name: '주말 캠핑', color: '#cdeeb0', set: ['empty', 100], items: [['lantern', '감성 랜턴', 'clock', 80000], ['chair', '캠핑 의자', 'kind3', 120000], ['cooler', '아이스박스', 'cash', 160000], ['campfire', '불멍 모닥불', 'combo', 220000], ['guitar', '통기타', 'kind2', 300000], ['tent', '오렌지 텐트', 'money', 450000]] },
+  { name: '두근두근 차고', color: '#c9f5e4', set: ['fever', 1], items: [['kick', '킥보드', 'kind4', 150000], ['bike', '동네 자전거', 'broom', 250000], ['scooter', '민트 스쿠터', 'start', 500000], ['minicar', '병아리 경차', 'money', 1200000], ['camper', '민트 캠핑카', 'clock', 2500000], ['sports', '빨간 스포츠카', 'money', 5000000]] },
+  { name: '고양이 왕국', color: '#ffd3e6', grade: 0, set: ['clock', 1], items: [['cattower', '전망 캣타워', 'kind2'], ['cushion', '식빵 방석', 'money'], ['tuna', '특급 참치캔', 'cash'], ['wand', '깃털 낚싯대', 'kind3'], ['scratcher', '스크래처', 'broom'], ['fishbowl', '구경용 어항', 'clock']] },
+  { name: '달콤 디저트', color: '#ffe0ee', grade: 0, set: ['money', .01], items: [['donut', '딸기 도넛', 'kind0'], ['icecream', '3단 아이스크림', 'fever'], ['macaron', '보라 마카롱', 'kind4'], ['pudding', '탱글 푸딩', 'empty'], ['lollipop', '회오리 사탕', 'kind1'], ['bungeo', '팥 붕어빵', 'start']] },
+  { name: '레트로 오락실', color: '#d9c8ff', grade: 1, set: ['combo', .005], items: [['arcade', '추억의 오락기', 'combo'], ['neon', '하트 네온사인', 'fever'], ['turntable', '턴테이블', 'money'], ['jukebox', '주크박스', 'kind4'], ['camera', '필름 카메라', 'cash'], ['gameboy', '벽돌 게임기', 'clock']] },
+  { name: '우주 탐험대', color: '#c5cbff', grade: 1, set: ['start', 1.5], items: [['rocket', '꼬마 로켓', 'start'], ['ufo', '길 잃은 UFO', 'broom'], ['planet', '고리 행성', 'kind3'], ['telescope', '별 망원경', 'kind0'], ['astronaut', '우주 헬멧', 'kind2'], ['moonlamp', '진짜 달 조명', 'money']] },
+  { name: '神의 가구', color: '#ffe680', grade: 2, set: ['feverX', .1], items: [['toilet', '황금 변기', 'money'], ['cloudbed', '구름 침대', 'start'], ['remote', '번개 리모컨', 'fever'], ['golddrawer', '황금 서랍장', 'money'], ['throne', '황금 왕좌', 'combo'], ['crown', '정리왕의 왕관', 'kind1']] },
+  { name: '전설의 보물', color: '#ffc9a0', grade: 2, set: ['money', .03], items: [['genie', '요술 램프', 'clock'], ['treasure', '해적 보물상자', 'cash'], ['dragonegg', '용의 알', 'empty'], ['crystal', '수정 구슬', 'combo'], ['carpet', '마법 양탄자', 'broom'], ['goldcar', '황금 슈퍼카', 'money']] },
 ];
-const GRADES = [{ name: '희귀', rate: .8, back: 2000 }, { name: '영웅', rate: .17, back: 6000 }, { name: '전설', rate: .03, back: 20000 }];
-const PITY = 30, MAX_LV = 5;                      // 전설 확정까지의 횟수, 최대 레벨
+const SET_HALF = 3, SET_FULL = 6, HALF_RATE = .4;   // 3개 모으면 세트효과의 일부, 6개면 전부
+const PITY = 50, MAX_LV = 5;                      // 전설 확정까지의 횟수, 최대 레벨
 const TICKET_PRICE = 5000, TICKET_DAILY = 3;      // 번 돈으로 사는 뽑기권: 값, 하루 한도
 // 일일 퀘스트. 하나 끝낼 때마다 뽑기권을 준다
 const QUESTS = [
@@ -180,23 +252,32 @@ const QUESTS = [
   { key: 'combo', name: '한 판에서 5콤보 하기', need: 5, gift: 1 },
 ];
 const ITEMS = {};
-SERIES.forEach((s, si) => { s.items = s.items.map(([id, name, opt, price]) => (ITEMS[id] = { id, name, opt, price, series: si, grade: s.grade })); });
+SERIES.forEach((s, si) => { s.items = s.items.map(([id, name, kind, price]) => (ITEMS[id] = { id, name, opt: [kind, BASE[kind] * (s.grade === undefined ? 1 : GRADES[s.grade].mul)], price, series: si, grade: s.grade })); });
 
 // ---- 저장: 지갑, 집, 가진 아이템 ----
-const NEW_SAVE = { items: {}, pity: 0, tickets: 3, rank: 0, day: null };   // 처음 선물로 뽑기권 3장
+const NEW_SAVE = { v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null };   // 처음 선물로 뽑기권 3장
+const OLD_HOMES = [0, 1, 3, 5, 7];   // 집이 5단계이던 때의 저장을 지금 단계로 옮긴다. 살던 집은 그대로
 function loadSave() {
-  try { const s = JSON.parse(localStorage.getItem('drawer-save')); if (s && Number.isFinite(s.wallet) && HOMES[s.home] && s.items) return { ...NEW_SAVE, ...s }; } catch (e) {}
-  // 예전 기록은 그대로 이어받는다: 모은 돈은 지갑으로, 살던 집은 그대로
-  return { ...NEW_SAVE, wallet: total, home: [0, 30000, 120000, 400000].filter(v => total >= v).length - 1, items: {} };
+  try {
+    const s = JSON.parse(localStorage.getItem('drawer-save'));
+    if (s && Number.isFinite(s.wallet) && s.items) {
+      const home = s.v === 2 ? s.home : OLD_HOMES[s.home];
+      if (HOMES[home]) return { ...NEW_SAVE, ...s, v: 2, home };
+    }
+  } catch (e) {}
+  // 더 예전 기록: 모은 돈은 지갑으로, 살던 집은 그대로
+  return { ...NEW_SAVE, wallet: total, home: OLD_HOMES[[0, 30000, 120000, 400000].filter(v => total >= v).length - 1], items: {} };
 }
 const SAVE = loadSave();
 const store = () => save('drawer-save', JSON.stringify(SAVE));
 const optOf = (it, lv = SAVE.items[it.id] || 1) => [it.opt[0], it.opt[1] * (1 + (lv - 1) * .25)];
-const setDone = s => s.items.every(it => SAVE.items[it.id]);
+const setCount = s => s.items.filter(it => SAVE.items[it.id]).length;
+const setStage = s => { const n = setCount(s); return n >= SET_FULL ? 2 : n >= SET_HALF ? 1 : 0; };
+const setOpt = (s, stage) => [s.set[0], s.set[1] * (stage === 2 ? 1 : stage === 1 ? HALF_RATE : 0)];
 function bonuses() {   // 집 + 아이템 + 세트효과를 모두 더한다
   const b = Object.fromEntries(Object.keys(OPT).map(k => [k, 0])); b.money += HOMES[SAVE.home].bonus;
   for (const id in SAVE.items) if (ITEMS[id]) { const [k, v] = optOf(ITEMS[id]); b[k] += v; }
-  for (const s of SERIES) if (setDone(s)) b[s.set[0]] += s.set[1];
+  for (const s of SERIES) { const [k, v] = setOpt(s, setStage(s)); b[k] += v; }
   return b;
 }
 let B = bonuses();
@@ -233,7 +314,7 @@ function pull(times) {
   for (let i = 0; i < times; i++) {
     const r = Math.random(), grade = ++SAVE.pity >= PITY ? 2 : r < GRADES[2].rate ? 2 : r < GRADES[2].rate + GRADES[1].rate ? 1 : 0;
     if (grade === 2) SAVE.pity = 0;
-    const pool = SERIES.find(s => s.grade === grade).items, it = pool[Math.floor(Math.random() * pool.length)], lv = SAVE.items[it.id] || 0;
+    const pool = SERIES.filter(s => s.grade === grade).flatMap(s => s.items), it = pool[Math.floor(Math.random() * pool.length)], lv = SAVE.items[it.id] || 0;
     if (lv >= MAX_LV) { SAVE.wallet += GRADES[grade].back; got.push({ it, back: GRADES[grade].back }); }
     else { SAVE.items[it.id] = lv + 1; got.push({ it, lv: lv + 1 }); }
   }
@@ -253,8 +334,9 @@ function start(ranked = false) {   // ranked: 순위전. 아이템과 집 효과
   for (let i = 0; i < 4; i++) pushRow();
   pop(ranked ? '순위전 시작!' : '정리 시작!', W / 2, 380, '#ffd43b', 44); beep(520, .1); beep(780, .18, .12);
 }
-const kindCount = () => S.elapsed < 20 ? 3 : S.elapsed < 40 ? 4 : 5;
-const pushEvery = () => Math.max(PUSH_MIN, PUSH_START - S.elapsed * PUSH_SPEEDUP);
+const kindCount = () => S.elapsed < 25 ? 3 : S.elapsed < 70 ? 4 : 5;
+// 시간을 많이 벌어 오래 버티면(2분부터) 서랍이 조금씩 더 빨리 나온다
+const pushEvery = () => Math.max(PUSH_MIN, PUSH_START - S.elapsed * PUSH_SPEEDUP) - Math.min(PUSH_MIN - PUSH_LAST, Math.max(0, S.elapsed - 120) * PUSH_LATE);
 
 function pushRow() {
   const broomCol = S.broomReady ? Math.floor(Math.random() * 3) : -1;
@@ -288,9 +370,10 @@ function runLength(col) {
 }
 // 시간을 늘린다. 여러 개가 겹치면 글자를 아래로 쌓아 보여 준다
 function addTime(sec, why) {
-  const n = S.elapsed > TIME_HALF_AFTER ? Math.ceil(sec / 2) : sec;
+  const n = S.elapsed > TIME_HALF_AFTER ? sec / 2 : sec;
   S.time = Math.min(MAX_TIME, S.time + n); S.gained += n; S.timeUp = 1;
-  S.pops.push({ text: `${why} +${n}초`, x: W / 2, y: 168 + S.pops.filter(p => p.time).length * 34, color: '#7dffb2', size: 27, life: 1.15, time: true });
+  if (!why) { S.pops.push({ text: `+${n}초`, x: 318, y: 66, color: '#7dffb2', size: 20, life: .8 }); return; }   // 자주 뜨는 건 시계 옆에 작게
+  S.pops.push({ text: `${why} +${+n.toFixed(1)}초`, x: W / 2, y: 168 + S.pops.filter(p => p.time).length * 34, color: '#7dffb2', size: 27, life: 1.15, time: true });
   beep(660, .1, .12); beep(990, .16, .22);
 }
 function earn(base, x, y, kind) {   // kind: 정리한 서랍 종류. 아이템 옵션은 여기서 더해진다
@@ -320,6 +403,7 @@ function resolve(c) {
     shutBottom(c, n);
     earn(100 * n + (n - 3) * 100, colX(c) + COLW / 2, y + 10, kind);
     if (++S.broom >= BROOM_NEED) { S.broom = 0; S.broomReady = true; }
+    addTime(TIME_CLEAR + n - 3); S.pushT = Math.min(pushEvery(), S.pushT + PUSH_REST);   // 정리하면 다음 서랍도 조금 늦게 나온다
     if (++S.clears % CLOCK_NEED === 0) S.clockReady = true;
     if (!S.cols[c].length) { S.score += Math.round(EMPTY_MONEY + B.empty); addTime(TIME_EMPTY, '한 줄 싹!'); puff(colX(c) + COLW / 2, TOP + 40, '#ffd43b', 16); }
   }
@@ -352,13 +436,16 @@ function tapCol(c) {
   from.pop(); b.dx = colX(S.sel) - colX(c); b.sq = 1; col.push(b); S.sel = null;  // 옆줄로 휙 날아간다
   beep(300, .05); if (special) openSpecial(c); else resolve(c);
 }
+function quit() {   // 중간에 그만두고 홈으로. 그때까지 번 돈은 지갑에 들어간다
+  S.mode = 'play'; end(''); S.mode = 'title';
+}
 function end(reason) {
   if (S.mode !== 'play') return;
   S.mode = 'over'; S.reason = reason; S.overAt = performance.now(); S.sel = null;
   S.newBest = S.score > best;
   if (S.newBest) { best = S.score; save('drawer-best', best); }
   total += S.score; save('drawer-total', total); SAVE.wallet += S.score;
-  const d = today(); d.plays++; d.clears += S.clears; d.combo = Math.max(d.combo, S.maxCombo);
+  const d = today(); if (S.elapsed >= 20) d.plays++; d.clears += S.clears; d.combo = Math.max(d.combo, S.maxCombo);
   if (S.ranked) SAVE.rank = Math.max(SAVE.rank, S.score);
   store(); report();
   if (S.newBest) confetti();
@@ -391,8 +478,8 @@ function beep(f, d, delay = 0) {
 // ---- 입력 ----
 function act(x, y) {
   if (S.mode === 'title') { if (y > 556) openPanel(Object.keys(TABS)[Math.max(0, Math.min(4, Math.floor((x - 10) / 68)))]); else start(); return; }
-  if (S.mode === 'over') { if (performance.now() - S.overAt > 700) { if (y > 536) openPanel('home'); else start(S.ranked); } return; }
-  if (S.mode === 'pause') { S.mode = 'play'; return; }
+  if (S.mode === 'over') { if (performance.now() - S.overAt > 700) { if (y > 536) { if (x > 222) S.mode = 'title'; else openPanel('home'); } else start(S.ranked); } return; }
+  if (S.mode === 'pause') { if (y > 495 && y < 553) S.mode = 'play'; else if (y >= 556 && y < 614) quit(); return; }
   if (x < 54 && y < 54) { S.mode = 'pause'; return; }
   if (y > FLOOR) return pullRow();
   if (y > TOP - 10) tapCol(Math.max(0, Math.min(2, Math.floor(x / (W / 3)))));
@@ -406,8 +493,8 @@ addEventListener('keydown', e => {
   if (panelOpen()) { if (e.key === 'Escape') ($('modal').hidden ? $('close') : $('modal').querySelector('.acts button:last-child') || $('modal')).click(); return; }
   if (e.repeat) return;
   const c = { '1': 0, '2': 1, '3': 2, ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 }[e.key];
-  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act(W / 2, S.mode === 'play' ? FLOOR + 40 : 300); }
-  else if (e.key === 'Escape' && S.mode === 'play') S.mode = 'pause';
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act(W / 2, S.mode === 'play' ? FLOOR + 40 : S.mode === 'pause' ? 520 : 300); }
+  else if (e.key === 'Escape' && S.mode === 'play') S.mode = 'pause'; else if (e.key === 'Escape' && S.mode === 'pause') S.mode = 'play';
   else if (c !== undefined && S.mode === 'play') { e.preventDefault(); tapCol(c); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'play') S.mode = 'pause'; });
@@ -530,7 +617,7 @@ const PAD = 5;
 function paintDrawer(t, home, shut) {
   g.translate(PAD, PAD);
   if (typeof t !== 'number') {
-    const [name, color] = { cash: ['비상금', '#ffd43b'], clock: [`+${TIME_CLOCK + B.clock}초`, '#ff8f8f'], broom: ['대청소', '#58e0b0'] }[t];
+    const [name, color] = { cash: ['비상금', '#ffd43b'], clock: [`+${+(TIME_CLOCK + B.clock).toFixed(1)}초`, '#ff8f8f'], broom: ['대청소', '#58e0b0'] }[t];
     rr(0, 1, COLW, 34, 11, INK, INK, 2.8); rr(4.5, 5.5, COLW - 9, 25, 7, null, color, 2);
     g.save(); g.translate(25, 18); g.scale(.86, .86); oval(0, 0, 15, 15, '#fff'); if (t === 'cash') coin(0, 0, 12); else if (t === 'clock') clockIcon(0, 1, 10); else { g.scale(.85, .85); broom(); } g.restore();
     txt(name, 70, 19, 20, color); return;
@@ -543,13 +630,17 @@ function paintDrawer(t, home, shut) {
 function drawer(t, x, y, home, shut) {
   g.drawImage(sprite(`d${t}|${shut ? 1 : 0}`, COLW + PAD * 2, ROW + PAD * 2, () => paintDrawer(t, home, shut)), x - PAD, y - PAD, COLW + PAD * 2, ROW + PAD * 2);
 }
-function house(i, x, y, s) {   // y는 바닥
+function house(n, x, y, s) {   // y는 바닥
+  const i = HOMES[n].look;
   g.save(); g.translate(x, y); g.scale(s, s);
   const win = (a, b) => rr(a, b, 7, 7, 1, INK);
   if (i === 0) { rr(-14, -20, 28, 20, 1, PAPER, INK, 3); shape('M-19-18 0-35 19-18Z', '#ff6b6b', 3); win(-3.5, -13); }
   if (i === 1) { rr(-15, -30, 30, 30, 1, PAPER, INK, 3); shape('M-20-28 0-43 20-28Z', '#3ecf8e', 3); win(-10, -23); win(3, -23); rr(-4, -11, 8, 11, 1, INK); }
   if (i === 2) { rr(-16, -48, 32, 48, 2, '#4d96ff', INK, 3); for (const b of [-41, -30, -19]) { win(-11, b); win(4, b); } }
   if (i === 4) { rr(-20, -5, 40, 5, 1, '#ffd43b', INK, 3); for (const a of [-16, -4, 8]) rr(a, -28, 8, 23, 1, PAPER, INK, 2.8); shape('M-23-28 0-47 23-28Z', '#ffd43b', 3); oval(0, -34, 3, 3, '#ff6b6b', 2); }
+  if (i === 5) { rr(-19, -36, 38, 36, 1, '#ffb3a0', INK, 3); rr(-22, -41, 44, 7, 2, '#e8623f', INK, 3); for (const b of [-29, -17]) { win(-13, b); win(-3.5, b); win(6, b); } }
+  if (i === 6) { for (const [a, c] of [[-23, '#ff6b6b'], [0, '#4d96ff']]) { rr(a, -24, 23, 24, 1, PAPER, INK, 3); shape(`M${a - 2}-23 ${a + 11.5}-39 ${a + 25}-23Z`, c, 3); win(a + 8, -18); } }
+  if (i === 7) { rr(-20, -18, 40, 18, 1, PAPER, INK, 3); line('M-9-18V0M9-18V0', 2.6); shape('M-28-17Q-18-20-14-32H14Q18-20 28-17Z', '#4a5568', 3); rr(-5, -11, 10, 11, 1, '#ffb86b', INK, 2.4); }
   if (i === 3) { rr(-17, -44, 34, 44, 2, '#a27bff', INK, 3); for (const b of [-37, -25, -13]) { win(-11, b); win(4, b); } star(0, -54, 11, '#ffd43b', 0, 2.6); }
   g.restore();
 }
@@ -711,8 +802,10 @@ function render() {
     g.fillStyle = home.wall; g.fillRect(-10, -10, W + 20, H + 20);
     tenant(148, 226, 'normal', 1.6); cat(252, 226, 'normal', 1.4); rr(24, 222, W - 48, 262, 24, INK); rr(24, 216, W - 48, 262, 24, PAPER, INK, 4);
     txt('잠깐 쉬는 중', W / 2, 254, 32, INK); clockIcon(112, 296, 11); txt('시간 늘리는 법', W / 2 + 14, 297, 18, '#ff4d4d');
-    [['3콤보 만들기', TIME_COMBO3], ['5콤보마다', TIME_COMBO5], ['한 줄 싹 비우기', TIME_EMPTY], ['시계 서랍 옮기기', TIME_CLOCK + B.clock]].forEach(([a, n], i) => { txt(a, 52, 332 + i * 33, 20, INK, 'left'); txt(`+${n}초`, W - 52, 332 + i * 33, 22, '#1fa56b', 'right'); });
-    txt('아무 데나 탭하면 이어서 해요', W / 2, 518, 19, INK);
+    [['착착착 할 때마다', TIME_CLEAR], ['3콤보 만들기', TIME_COMBO3], ['5콤보마다', TIME_COMBO5], ['한 줄 싹 비우기', TIME_EMPTY], ['시계 서랍 옮기기', trim(TIME_CLOCK + B.clock)]].forEach(([a, n], i) => { txt(a, 52, 328 + i * 30, 20, INK, 'left'); txt(`+${n}초`, W - 52, 328 + i * 30, 22, '#1fa56b', 'right'); });
+    button(44, 500, W - 88, 48, '#ffd43b', 0); txt('이어하기', W / 2, 525, 25, INK);
+    button(44, 561, W - 88, 46, PAPER, 0); txt('그만하고 홈으로', W / 2, 585, 21, INK);
+    txt(`지금까지 번 ${S.score.toLocaleString()}원은 지갑에 들어가요`, W / 2, 626, 15, INK);
   } else if (S.mode === 'over') renderResult(t);
   if (S.mode !== 'pause') drawFx();
   g.restore();
@@ -729,10 +822,10 @@ function renderResult(t) {
   const n = [2000, 5000, 9000].filter(v => S.score >= v).length;
   for (let i = 0; i < 3; i++) { const k = Math.max(0, Math.min(1, (since - 350 - i * 180) / 200)), x = W / 2 + (i - 1) * 62; star(x, 256, 25, '#ece6d8', 0, 3.2); if (i < n && k > 0) star(x, 256, 25 * (k + Math.sin(k * Math.PI) * .4), '#ffd43b', (1 - k) * 2, 3.2); }
   txt(Math.round(S.shown).toLocaleString() + '원', W / 2, 314, 50, INK);
-  txt(`${S.ranked ? '순위전 최고 ' + SAVE.rank.toLocaleString() : '최고 ' + best.toLocaleString()}원 · 최대 ${S.maxCombo}콤보`, W / 2, 351, 16, '#77717f'); txt(`${Math.floor(S.elapsed)}초 정리 · 늘린 시간 ${S.gained}초`, W / 2, 374, 16, '#1fa56b');
+  txt(`${S.ranked ? '순위전 최고 ' + SAVE.rank.toLocaleString() : '최고 ' + best.toLocaleString()}원 · 최대 ${S.maxCombo}콤보`, W / 2, 351, 16, '#77717f'); txt(`${Math.floor(S.elapsed)}초 정리 · 늘린 시간 ${Math.round(S.gained)}초`, W / 2, 374, 16, '#1fa56b');
   homeProgress(410);
   button(44, 463, W - 88, 48, '#ffd43b', 0); txt('한 판 더!', W / 2, 487, 25, INK);
-  button(44, 550, W - 88, 46, '#58e0b0', 0); txt('돈 쓰러 가기', W / 2, 574, 23, INK);
+  button(44, 550, 172, 46, '#58e0b0', 0); txt('돈 쓰러 가기', 130, 574, 22, INK); button(228, 550, 88, 46, PAPER, 0); txt('홈으로', 272, 574, 20, INK);
   g.restore();
 }
 // ---- 내 집 · 상점 · 뽑기 · 도감 화면 ----
@@ -745,41 +838,60 @@ $('close').onclick = () => { $('panel').hidden = true; beep(200, .05); };
 const TRUCK = `<svg viewBox="0 0 130 108" aria-hidden="true"><g stroke="${K}" stroke-width="4" stroke-linejoin="round"><path d="M84 46H106L122 64V84H84Z" fill="#ff6b6b"/><path d="M92 53H103L112 64H92Z" fill="#fff"/><rect x="8" y="30" width="78" height="54" rx="4" fill="#fffdf5"/><path d="M47 40 66 56H60V72H34V56H28Z" fill="#ffd43b"/><circle cx="30" cy="86" r="10" fill="${K}"/><circle cx="102" cy="86" r="10" fill="${K}"/></g></svg>`;
 const MACHINE = `<svg viewBox="0 0 170 190" aria-hidden="true"><g stroke="${K}" stroke-width="4.500" stroke-linejoin="round"><rect x="28" y="92" width="114" height="88" rx="14" fill="#ff6b6b"/><circle cx="85" cy="62" r="54" fill="#fffdf5"/>${[[58, 82, '#4d96ff'], [84, 92, '#ffd43b'], [111, 80, '#3ecf8e'], [70, 57, '#ff7eb6'], [99, 53, '#a27bff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="14" fill="${c}"/><path d="M${x - 14} ${y}H${x + 14}"/>`).join('')}<rect x="24" y="106" width="122" height="14" rx="7" fill="#ffd43b"/><circle cx="62" cy="146" r="14" fill="#fffdf5"/><path d="M53 146H71"/><rect x="92" y="134" width="36" height="32" rx="8" fill="${K}"/></g></svg>`;
 
-function houseView() {   // 집을 반으로 자른 단면: 시리즈마다 방 하나
-  const h = HOMES[SAVE.home];
-  const rooms = SERIES.map((s, i) => {
-    const x = 12 + (i % 2) * 168, y = 58 + (i >> 1) * 88, done = setDone(s);
-    return `<g transform="translate(${x} ${y})"><rect width="168" height="88" fill="${s.color}" stroke="${K}" stroke-width="4"/><path d="M2 73H166V86H2Z" fill="${h.wall}"/><path d="M2 73H166" stroke="${K}" stroke-width="3"/><text x="9" y="19" font-size="13" fill="${K}">${s.name}${done ? ' ★' : ''}</text>${s.items.map((it, j) => `<svg x="${4 + j * 40}" y="33" width="42" height="42" viewBox="-25 -25 50 50" ${SAVE.items[it.id] ? '' : 'opacity=".13"'}><g stroke="${K}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round">${ART[it.id]}</g></svg>`).join('')}</g>`;
+function houseView() {   // 집을 반으로 자른 단면. 가구가 있는 방만 층층이 쌓여서, 모을수록 집이 높아진다
+  const h = HOMES[SAVE.home], open = SERIES.filter(s => setCount(s)), rest = SERIES.filter(s => !setCount(s));
+  while (rest.length && (open.length < 4 || open.length % 2)) open.push(rest.shift());
+  const rooms = open.map((s, i) => {
+    const x = 12 + (i % 2) * 168, y = 58 + (i >> 1) * 100, n = setCount(s);
+    return `<g transform="translate(${x} ${y})"><rect width="168" height="100" fill="${n ? s.color : '#e9e4d8'}" stroke="${K}" stroke-width="4"/><path d="M2 85H166V98H2Z" fill="${h.wall}"/><path d="M2 85H166" stroke="${K}" stroke-width="3"/><text x="9" y="19" font-size="13" fill="${K}">${s.name}</text><text x="160" y="19" text-anchor="end" font-size="13" fill="${K}">${n === SET_FULL ? '★' : n + '/6'}</text>${s.items.map((it, j) => `<svg x="${j < 3 ? 17 + j * 46 : 6 + (j - 3) * 54}" y="${j < 3 ? 22 : 49}" width="${j < 3 ? 32 : 42}" height="${j < 3 ? 32 : 42}" viewBox="-25 -25 50 50" ${SAVE.items[it.id] ? '' : 'opacity=".1"'}><g stroke="${K}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round">${ART[it.id]}</g></svg>`).join('')}</g>`;
   }).join('');
-  return `<svg id="house" viewBox="0 0 360 328" role="img" aria-label="${h.name}"><path d="M4 58 60 6H300L356 58Z" fill="${h.roof}" stroke="${K}" stroke-width="4.500" stroke-linejoin="round"/><text x="180" y="42" text-anchor="middle" font-size="25" fill="#fff" stroke="${K}" stroke-width="6" paint-order="stroke" stroke-linejoin="round">${h.name}</text>${rooms}</svg>`;
+  return `<svg id="house" viewBox="0 0 360 ${64 + open.length / 2 * 100}" role="img" aria-label="${h.name}"><path d="M4 58 60 6H300L356 58Z" fill="${h.roof}" stroke="${K}" stroke-width="4.500" stroke-linejoin="round"/><text x="180" y="42" text-anchor="middle" font-size="25" fill="#fff" stroke="${K}" stroke-width="6" paint-order="stroke" stroke-linejoin="round">${h.name}</text>${rooms}</svg>${rest.length ? `<p class="note" style="text-align:center">아직 못 연 방이 ${rest.length}개 있어요</p>` : ''}`;
 }
-const card = (it, extra = '', i = 0) => { const lv = SAVE.items[it.id]; return `<div class="card${lv ? '' : ' no'}" style="--c:${SERIES[it.series].color};--i:${i}">${art(it.id)}${it.name}<em>${optText(optOf(it))}</em>${extra || (lv && !it.price ? `<span class="tag">Lv.${lv}</span>` : '')}</div>`; };
-const setBox = s => { const n = s.items.filter(it => SAVE.items[it.id]).length; return `<p class="set${n === 4 ? ' on' : ''}">${n === 4 ? '세트효과 발동 중!' : `4개를 다 모으면 (${n}/4)`} ${optText(s.set)}</p>`; };
+// 화면 상태와 작은 조각들
+let shopAt = 0, bookAt = 'all';
+const SHOP = SERIES.filter(s => s.grade === undefined), GACHA = SERIES.filter(s => s.grade !== undefined), TOTAL = Object.keys(ITEMS).length;
+const gradeOf = it => it.grade === undefined ? { name: '상점', color: '#1f9d68' } : GRADES[it.grade];
+const price = n => n >= 10000 && n % 1000 === 0 ? `${Math.floor(n / 10000).toLocaleString()}만${n % 10000 ? ' ' + (n % 10000 / 1000) + '천' : ''}원` : won(n);
+const bar = (p, color) => `<div class="bar"><span style="width:${Math.min(100, p * 100)}%;--b:${color}"></span></div>`;
+const chips = (key, list, now) => `<div class="chipbar">${list.map(([v, n]) => `<button data-${key}="${v}" aria-pressed="${v === now}">${n}</button>`).join('')}</div>`;
+const coinIcon = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10" fill="#ffd43b"/><path d="M-6-4-3 5 0-3 3 5 6-4M-7 0H7" fill="none" stroke="${K}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+const ticketIcon = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-10-6H10V-2A2 2 0 0 0 10 2V6H-10V2A2 2 0 0 0-10-2Z" fill="#ff9ecb"/><path d="M3-5V5" stroke="${K}" stroke-width="2" stroke-dasharray="2 2"/></svg>`;
+const NAV = { home: P('M-21-1 0-20 21-1') + P('M-15-6 0-19 15-6V18H-15Z', '#58e0b0') + R(-5, 3, 10, 15, '#fff', 1), shop: P('M-17-3H17V18H-17Z', '#fff') + P('M-20-3-15-17H15L20-3Q15 3 10-3 5 3 0-3-5 3-10-3-15 3-20-3Z', '#ff6b6b') + R(-5, 6, 10, 12, '#7cc8ff', 1), gacha: C(0, 0, 18, '#fff') + P('M-18 0A18 18 0 0 1 18 0Z', '#a27bff') + C(0, 0, 5, '#ffd43b'), book: R(-17, -19, 34, 38, '#4d96ff', 4) + P('M-10-19V19') + P('M4-9 6-4 11-3 7 1 8 6 4 3 0 6 1 1-3-3 2-4Z', '#ffd43b'), rank: P('M-11-16Q-20-16-18-8T-8 0M11-16Q20-16 18-8T8 0M0 6V15M-9 18H9') + P('M-11-19H11V-6Q11 6 0 6T-11-6Z', GOLD) };
+const card = (it, extra = '', i = 0) => { const lv = SAVE.items[it.id], g = gradeOf(it); return `<button class="card${lv ? '' : ' no'}" data-item="${it.id}" style="--c:${SERIES[it.series].color};--g:${it.grade ? g.color : 'var(--ink)'};--i:${i}">${art(it.id)}${it.name}${extra || (lv && !it.price ? `<span class="tag">Lv.${lv}</span>` : '')}</button>`; };
+const setBox = s => { const n = setCount(s), st = setStage(s); return `<div class="set" style="--c:${s.color}"><b>${s.name}<span>${n}/6</span></b>${[1, 2].map(k => `<div class="${st >= k ? 'on' : ''}"><i>${k === 1 ? SET_HALF : SET_FULL}개</i>${optText(setOpt(s, k))}${st === k ? ' 발동 중' : ''}</div>`).join('')}</div>`; };
 function drawPanel() {
-  $('wallet').textContent = won(SAVE.wallet);
-  $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join('');
-  const next = HOMES[SAVE.home + 1], owned = Object.keys(SAVE.items).length;
+  $('title').textContent = TABS[tab]; $('wallet').innerHTML = coinIcon + Math.round(SAVE.wallet).toLocaleString(); $('tickets').innerHTML = ticketIcon + SAVE.tickets;
+  $('tickets').hidden = tab !== 'gacha';
+  $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}" class="${k === 'gacha' && QUESTS.some(claimable) ? 'dot' : ''}"><svg viewBox="-25 -25 50 50" aria-hidden="true"><g stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">${NAV[k]}</g></svg>${n}</button>`).join('');
+  const next = HOMES[SAVE.home + 1], owned = Object.keys(SAVE.items).filter(id => ITEMS[id]).length, page = $('page');
   if (tab === 'home') {
-    const list = Object.entries(B).filter(([, v]) => v > 0).map(e => `<li>${optText(e)}</li>`).join('');
-    $('page').innerHTML = `<canvas id="me" width="360" height="276"></canvas>${houseView()}
-      <div class="move">${next ? `<p>${next.name}<small>정리 수익 ${pct(next.bonus)} (지금 ${pct(HOMES[SAVE.home].bonus)})</small></p><button class="btn red" data-act="move" ${SAVE.wallet < next.price ? 'disabled' : ''}>${SAVE.wallet < next.price ? won(next.price - SAVE.wallet) + ' 부족' : won(next.price) + ' 이사'}</button>` : '<p>더 이사 갈 곳이 없는 최고의 집이에요!</p>'}</div>
+    const list = Object.entries(B).filter(([, v]) => v > 0).map(e => `<li>${optText(e)}</li>`).join(''), short = next && SAVE.wallet < next.price;
+    page.innerHTML = `<canvas id="me" width="360" height="276"></canvas>${houseView()}
+      <div class="move">${next ? `<div><p>다음 집은 ${next.name}<small>정리 수익 ${pct(HOMES[SAVE.home].bonus)} → ${pct(next.bonus)}</small></p><button class="btn red" data-act="move" ${short ? 'disabled' : ''}>${short ? price(next.price) : '이사 가기'}</button></div>${bar(SAVE.wallet / next.price, '#ff6b6b')}` : '<div><p>더 이사 갈 곳이 없는 최고의 집이에요!</p></div>'}</div>
       <h3>지금 받는 효과</h3>${list ? `<ul class="chips">${list}</ul>` : '<p class="note">아직 없어요. 상점에서 첫 가구를 사보세요.</p>'}`;
   }
-  if (tab === 'shop') $('page').innerHTML = SERIES.filter(s => s.grade === undefined).map(s => `<h3>${s.name}</h3>${setBox(s)}${s.items.map(it => `<div class="row"><div class="pic" style="--c:${s.color}">${art(it.id)}</div><p>${it.name}<span>${optText(it.opt)}</span></p>${SAVE.items[it.id] ? '<button class="btn" disabled>보유 중</button>' : `<button class="btn" data-buy="${it.id}" ${SAVE.wallet < it.price ? 'disabled' : ''}>${won(it.price)}</button>`}</div>`).join('')}`).join('');
+  if (tab === 'shop') {
+    const s = SHOP[shopAt];
+    page.innerHTML = chips('series', SHOP.map((x, i) => [i, `${x.name.split(' ').pop()} ${setCount(x)}/6`]), shopAt) + setBox(s) + `<div class="goods">${s.items.map(it => { const got = SAVE.items[it.id], short = SAVE.wallet < it.price; return `<div class="good${got ? ' got' : ''}" style="--c:${s.color}"><div class="art">${art(it.id).replace('<svg', '<svg class="i"')}</div><p>${it.name}<span>${optText(it.opt)}</span></p>${got ? '<button class="btn" disabled>보유 중</button>' : `<button class="btn" data-buy="${it.id}" ${short ? 'disabled' : ''}>${price(it.price)}</button>`}</div>`; }).join('')}</div>`;
+  }
   if (tab === 'gacha') {
     const d = today(), left = TICKET_DAILY - d.bought;
-    $('page').innerHTML = `<div class="gacha">${MACHINE}<div class="count">뽑기권 ${SAVE.tickets}장</div><div class="pulls"><button class="btn" data-pull="1" ${SAVE.tickets < 1 ? 'disabled' : ''}>1번 뽑기</button><button class="btn" data-pull="10" ${SAVE.tickets < 10 ? 'disabled' : ''}>10번 뽑기</button></div></div>
-      <p class="note">${PITY - SAVE.pity}번 안에 전설이 꼭 나와요.</p>
-      <h3>오늘의 퀘스트<small>매일 새로 바뀌어요</small></h3>${QUESTS.map(q => `<div class="row"><p>${q.name}<span>${Math.min(d[q.key], q.need)} / ${q.need} · 뽑기권 ${q.gift}장</span></p><button class="btn" data-claim="${q.key}" ${claimable(q) ? '' : 'disabled'}>${d.claimed.includes(q.key) ? '받았어요' : claimable(q) ? '받기' : '진행 중'}</button></div>`).join('')}
+    page.innerHTML = `<div class="gacha">${MACHINE}<div class="count">${PITY - SAVE.pity}번 안에 전설 확정</div><div class="pulls"><button class="btn" data-pull="1" ${SAVE.tickets < 1 ? 'disabled' : ''}>1번 뽑기</button><button class="btn" data-pull="10" ${SAVE.tickets < 10 ? 'disabled' : ''}>10번 뽑기</button></div></div>
+      <h3>오늘의 퀘스트<small>하나마다 뽑기권 1장</small></h3>${QUESTS.map(q => `<div class="row"><div>${q.name} <small>${Math.min(d[q.key], q.need)}/${q.need}</small>${bar(d[q.key] / q.need, '#3ecf8e')}</div><button class="btn" data-claim="${q.key}" ${claimable(q) ? '' : 'disabled'}>${d.claimed.includes(q.key) ? '받았어요' : claimable(q) ? '받기' : '진행 중'}</button></div>`).join('')}
       <h3>뽑기권 구하기</h3><div class="row"><p>번 돈으로 사기<span>오늘 ${left}장 남음</span></p><button class="btn" data-act="ticket" ${left && SAVE.wallet >= TICKET_PRICE ? '' : 'disabled'}>${won(TICKET_PRICE)}</button></div><div class="row"><p>뽑기권 충전<span>나중에 열려요</span></p><button class="btn" disabled>준비 중</button></div>
-      <h3>나올 확률</h3><table class="rates">${SERIES.filter(s => s.grade !== undefined).map(s => `<tr><td>${GRADES[s.grade].name}</td><td>${s.name} 4종</td><td>${pct(GRADES[s.grade].rate).slice(1)} (각 ${+(GRADES[s.grade].rate * 25).toFixed(2)}%)</td></tr>`).join('')}</table>
+      <h3>나올 확률</h3><table class="rates">${GRADES.map((x, i) => { const pool = GACHA.filter(s => s.grade === i), n = pool.length * 6; return `<tr><td><span class="grade" style="--g:${x.color}">${x.name}</span></td><td>${pool.map(s => s.name).join(', ')}</td><td>${trim(x.rate * 100)}%<br><small>각 ${+(x.rate * 100 / n).toFixed(3)}%</small></td></tr>`; }).join('')}</table>
       <p class="note">같은 아이템이 또 나오면 레벨이 올라 효과가 커져요. Lv.${MAX_LV}를 넘으면 ${GRADES.map(x => `${x.name} ${won(x.back)}`).join(', ')}을 돌려받아요.</p>`;
   }
-  if (tab === 'rank') $('page').innerHTML = `<div class="gacha" style="background:#ffb86b"><div class="count">내 순위전 최고</div><p class="score">${won(SAVE.rank)}</p><button class="btn red" data-act="ranked">순위전 시작</button></div>
+  if (tab === 'rank') page.innerHTML = `<div class="gacha" style="background:#ffb86b"><div class="count">내 순위전 최고</div><p class="score">${won(SAVE.rank)}</p><button class="btn red" data-act="ranked">순위전 시작</button></div>
       <p class="note">순위전에서는 아이템과 집 효과가 모두 꺼져요. 누구나 같은 조건에서 실력으로만 겨뤄요. 번 돈은 그대로 지갑에 들어와요.</p>
       <h3>전국 순위<small>준비 중</small></h3><p class="set">다른 사람의 점수를 모으는 서버를 연결하면 열려요.</p>
       <h3>친구 순위<small>준비 중</small></h3><p class="set">로그인과 친구 추가가 생기면 열려요.</p>`;
-  if (tab === 'book') $('page').innerHTML = `<h3>도감 <small>${owned} / ${Object.keys(ITEMS).length}</small></h3>` + SERIES.map((s, i) => `<h3>${s.name}<small>${s.grade === undefined ? '상점' : '뽑기 · ' + GRADES[s.grade].name}</small></h3>${setBox(s)}<div class="grid">${s.items.map(it => card(it)).join('')}</div>`).join('');
+  if (tab === 'book') page.innerHTML = chips('book', [['all', '전체'], ['shop', '상점'], ...GRADES.map((g, i) => [String(i), g.name])], bookAt) + `<div class="set" style="--c:#fff"><b>모은 아이템<span>${owned} / ${TOTAL}</span></b>${bar(owned / TOTAL, '#ffd43b')}</div>` + SERIES.filter(s => bookAt === 'all' || (bookAt === 'shop' ? s.grade === undefined : String(s.grade) === bookAt)).map(s => { const g = gradeOf(s); return `<h3><span>${s.name} <span class="grade" style="--g:${g.color}">${g.name}</span></span><small>${setCount(s)}/6</small></h3><div class="grid">${s.items.map(it => card(it)).join('')}</div>`; }).join('');
+  const on = page.querySelector('.chipbar [aria-pressed=true]'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 90;
+}
+function showItem(id) {   // 도감에서 카드를 누르면 자세히
+  const it = ITEMS[id], s = SERIES[it.series], lv = SAVE.items[id], g = gradeOf(it);
+  modal(`<h4>${it.name}</h4><div class="card big${lv ? '' : ' no'}" style="--c:${s.color}">${art(id)}</div><span class="grade" style="--g:${g.color}">${g.name}</span> ${lv ? (it.price ? '보유 중' : `Lv.${lv}`) : it.price ? '상점에서 ' + price(it.price) : '뽑기에서 나와요'}<br>${optText(optOf(it))}${lv && !it.price && lv < MAX_LV ? `<br><small>다음 레벨 ${optText(optOf(it, lv + 1))}</small>` : ''}${setBox(s)}`, [['닫기', null], ...(!lv && it.price ? [['상점 가기', () => { shopAt = SHOP.indexOf(s); tab = 'shop'; drawPanel(); $('page').scrollTop = 0; }, 'white']] : [])]);
 }
 function modal(html, acts) {
   $('modal').firstElementChild.innerHTML = html + `<div class="acts">${acts.map(([n, , c = ''], i) => `<button class="btn ${c}" data-i="${i}">${n}</button>`).join('')}</div>`;
@@ -790,11 +902,11 @@ function modal(html, acts) {
 function refresh() { drawPanel(); const w = $('wallet'); w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump'); }
 function fanfare() { [523, 659, 784, 1046].forEach((f, i) => beep(f, .16, i * .1)); }
 function askBuy(id) {
-  const it = ITEMS[id], s = SERIES[it.series];
+  const it = ITEMS[id], s = SERIES[it.series], was = setStage(s);
   modal(`<h4>${it.name} 살까요?</h4><div class="card big" style="--c:${s.color}">${art(id)}${optText(it.opt)}</div>${won(SAVE.wallet)} → ${won(SAVE.wallet - it.price)}`, [['살게요', () => {
     if (!buyItem(id)) return;
     refresh(); fanfare();
-    if (setDone(s)) modal(`<h4>${s.name} 완성!</h4><div class="grid">${s.items.map((x, i) => card(x, '', i)).join('')}</div><p class="set on" style="margin:16px 0 0">세트효과 발동! ${optText(s.set)}</p>`, [['좋아요', null]]);
+    if (setStage(s) > was) modal(`<h4>${setStage(s) === 2 ? s.name + ' 완성!' : '세트효과 발동!'}</h4><div class="grid">${s.items.map((x, i) => card(x, '', i)).join('')}</div>${setBox(s)}`, [['좋아요', null]]);
   }], ['다음에', null, 'white']]);
 }
 function askMove() {
@@ -806,20 +918,23 @@ function askMove() {
   }, 'red'], ['다음에', null, 'white']]);
 }
 function doPull(n) {
-  const before = SERIES.map(setDone), got = pull(n);
+  const before = SERIES.map(setStage), got = pull(n);
   if (!got) return;
   refresh();
   $('modal').firstElementChild.innerHTML = `<h4>두근두근…</h4><div class="shake">${MACHINE.replace('<svg', '<svg width="150" height="168"')}</div>`; $('modal').hidden = false;
   for (let i = 0; i < 6; i++) beep(220 + i * 40, .06, i * .13);
   setTimeout(() => {
-    const top = Math.max(...got.map(x => x.it.grade)), done = SERIES.filter((s, i) => !before[i] && setDone(s));
+    const top = Math.max(...got.map(x => x.it.grade)), done = SERIES.filter((s, i) => setStage(s) > before[i]);
     if (top > 0) fanfare(); else beep(700, .15);
-    modal(`<h4>${['뽑기 결과', '영웅 등장!', '전설 등장!'][top]}</h4><div class="${n === 1 ? '' : 'grid'}">${got.map((x, i) => card(x.it, `<span class="tag">${x.back ? '+' + won(x.back) : x.lv === 1 ? 'NEW' : 'Lv.' + x.lv}</span>`, i).replace('class="card', n === 1 ? 'class="card big' : 'class="card')).join('')}</div>${done.map(s => `<p class="set on" style="margin:16px 0 0">${s.name} 완성! ${optText(s.set)}</p>`).join('')}`, [['확인', null], ...(SAVE.tickets >= n ? [['한 번 더', () => doPull(n), 'white']] : [])]);
+    modal(`<h4>${['뽑기 결과', '영웅 등장!', '전설 등장!'][top]}</h4><div class="${n === 1 ? '' : 'grid ten'}">${got.map((x, i) => card(x.it, `<span class="tag">${x.back ? '+' + won(x.back) : x.lv === 1 ? 'NEW' : 'Lv.' + x.lv}</span>`, i).replace('class="card', n === 1 ? 'class="card big' : 'class="card')).join('')}</div>${done.map(setBox).join('')}`, [['확인', null], ...(SAVE.tickets >= n ? [['한 번 더', () => doPull(n), 'white']] : [])]);
   }, 900);
 }
 $('panel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
-  if (b.dataset.tab) { tab = b.dataset.tab; beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
+  if (b.dataset.item) showItem(b.dataset.item);
+  else if (b.dataset.series) { shopAt = Number(b.dataset.series); beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
+  else if (b.dataset.book) { bookAt = b.dataset.book; beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
+  else if (b.dataset.tab) { tab = b.dataset.tab; beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
   else if (b.dataset.buy) askBuy(b.dataset.buy);
   else if (b.dataset.act === 'move') askMove();
   else if (b.dataset.act === 'ticket') { if (buyTicket()) { refresh(); beep(780, .15); } }

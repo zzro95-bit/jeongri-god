@@ -262,8 +262,8 @@ const ITEMS = {};
 SERIES.forEach((s, si) => { s.items = s.items.map(([id, name, kind, price]) => (ITEMS[id] = { id, name, opt: [kind, BASE[kind] * (s.grade === undefined ? 1 : GRADES[s.grade].mul)], price, series: si, grade: s.grade })); });
 
 // ---- 저장: 지갑, 집, 가진 아이템 ----
-const DEFAULT_ME = { sex: 0, hair: 0, color: 0, eye: 0, skin: 1, nose: 0, mouth: 0 }, NICK_MAX = 8;   // 내 캐릭터 생김새
-const NEW_SAVE = { code: '', friends: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
+const DEFAULT_ME = { sex: 0, hair: 13, color: 0, eye: 0, skin: 1, nose: 0, mouth: 0 }, NICK_MAX = 8;   // 내 캐릭터 생김새
+const NEW_SAVE = { hairOf: null, code: '', friends: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
 const OLD_HOMES = [0, 1, 3, 5, 7];   // 집이 5단계이던 때의 저장을 지금 단계로 옮긴다. 살던 집은 그대로
 function loadSave() {
   try {
@@ -662,78 +662,109 @@ function house(n, x, y, s) {   // y는 바닥
 }
 
 // ---- 캐릭터 ----
-// 머리가 큰 2등신. 큰 눈에 반짝임을 넣고, 얼굴 안쪽 선은 가늘게 쓴다
-const EYE = '#38222f', MINT = '#3fd9b4';
+// 목과 어깨가 있는 2.5등신. 머리는 HEAD 비율로 줄여 몸 위에 얹는다. 여자와 남자는 얼굴형, 눈썹, 눈, 어깨, 옷이 모두 다르다
+const EYE = '#38222f';
 const SKINS = [['밝은', '#fff0e6', '#eeb3a2'], ['복숭아', '#ffe4d1', '#e0a08c'], ['살구', '#f8cfae', '#cf8f6c'], ['꿀', '#e3ab7c', '#b87848'], ['구릿빛', '#bd8056', '#8f5733'], ['초콜릿', '#8a573b', '#5f3724']];
 const HAIR_COLORS = [['밤색', '#8a4f3d', '#b9735a'], ['검정', '#33303f', '#5c5870'], ['금발', '#f2c14e', '#ffe08a'], ['오렌지', '#ee7b3c', '#ffa56e'], ['체리', '#c93b4f', '#ee6a7a'], ['핑크', '#ff8db5', '#ffc0d8'], ['라벤더', '#a58bea', '#cdbcff'], ['바다', '#4a86e0', '#86b5ff'], ['민트', '#4cc4a4', '#8fe8d0'], ['은색', '#b9bccb', '#e6e8f1']];
-const SHORT = 'M-31-44Q-34-79 0-79T31-44Q31-33 26-28H-26Q-31-33-31-44Z', PART = 'M-29-38Q-33-76 0-76T29-38Q24-44 22-55 10-56 3-66-5-55-21-54-23-44-29-38Z';
-const CURLS = [[-29, -34, 10], [-32, -48, 10], [-27, -63, 11], [-15, -75, 11], [1, -80, 11], [17, -75, 11], [28, -62, 11], [32, -47, 10], [29, -33, 10]];
-// back: 얼굴 뒤, front: 앞머리. front는 외곽선 없이 칠한다
+const CAP = 'M-30-44Q-32-78 0-78T30-44Q30-35 26-31H-26Q-30-35-30-44Z';   // 짧은 머리의 뒤쪽
+const CURTAIN = 'M-28-36Q-32-75 0-75T28-36Q23-41 22-50 9-54 1-68-8-54-22-50-23-41-28-36Z';
+const blobs = (list, h, lw) => { if (lw) for (const [a, b, r] of list) oval(a, b, r, r, h, lw); for (const [a, b, r] of list) oval(a, b, r, r, h); };
+const CURLS = [[-28, -36, 9], [-31, -49, 10], [-26, -63, 11], [-14, -74, 11], [1, -78, 11], [16, -74, 11], [27, -62, 11], [31, -48, 10], [28, -36, 9]];
+const BOMB = Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (.9 + i * 1.2 / 12); return [Math.cos(a) * 32, -56 + Math.sin(a) * 31, 12]; });
+// back: 얼굴 뒤, front: 앞머리(외곽선 없이), over: 맨 위에 덧그리는 것. shine: false면 윤기를 안 그린다. 순서는 저장과 서버에 쓰이니 뒤에만 더한다
 const HAIRS = [
-  { name: '똥머리', back(h, l, t, hop) { g.save(); g.translate(11, -80); g.rotate(Math.sin(t * 3) * .05 + hop * .15); oval(0, 0, 11, 9.5, h, 3); line('M-5 1Q0-6 6-1', 2.2, l); g.restore(); shape('M-32-44Q-34-79 0-79T32-44Q34-24 25-19 12-13 0-13T-25-19Q-34-24-32-44Z', h, 3); }, front: PART },
-  { name: '긴 생머리', back(h, l) { shape('M-32-44Q-34-79 0-79T32-44Q37-20 34-3 25 1 16-4H-16Q-25 1-34-3-37-20-32-44Z', h, 3); line('M-29-14V-7M29-14V-7', 2.2, l); }, front: PART },
-  { name: '일자 단발', back(h) { shape('M-33-44Q-34-79 0-79T33-44Q37-28 32-17 22-11 14-13H-14Q-22-11-32-17-37-28-33-44Z', h, 3); }, front(h, l) { shape('M-29-36Q-33-76 0-76T29-36Q25-43 24-53L15-51 8-54 0-51-8-54-15-51-24-53Q-25-43-29-36Z', h, 0); line('M-8-56V-62M8-56V-63', 1.8, l); } },
-  { name: '양갈래', back(h, l, t, hop) { for (const d of [-1, 1]) { g.save(); g.translate(d * 31, -32); g.rotate(-d * (.28 + hop * .3 + Math.sin(t * 3) * .04)); shape('M-7 0Q-12 20 0 29 12 20 7 0Z', h, 3); oval(0, 0, 4.5, 4, '#ffd43b', 2.4); g.restore(); } shape(SHORT, h, 3); }, front: 'M-29-40Q-33-76 0-76T29-40Q25-46 23-55 2-56-10-67-14-56-24-52-25-45-29-40Z' },
-  { name: '뽀글머리', back(h) { for (const [a, b, r] of CURLS) oval(a, b, r, r, h, 6); for (const [a, b, r] of CURLS) oval(a, b, r, r, h); shape(SHORT, h, 0); }, front(h) { for (const [a, b, r] of [[-23, -57, 7], [-13, -64, 8], [0, -66, 8], [13, -64, 8], [23, -57, 7]]) oval(a, b, r, r, h); shape('M-28-50Q-30-76 0-76T28-50L22-64H-22Z', h, 0); } },
-  { name: '숏컷', back(h) { shape(SHORT, h, 3); }, front: 'M-29-41Q-33-76 0-76T29-41L24-54 16-50 12-58 2-52-2-59-12-51-16-58-24-50Z' },
-  { name: '가르마', back(h) { shape(SHORT, h, 3); }, front: 'M-29-46Q-33-76 0-76T29-46L25-55Q13-54 6-66-1-50-15-48-10-54-11-60-19-53-25-54Z' },
-  { name: '뾰족머리', back(h) { shape('M-31-44Q-36-58-30-67L-36-75-24-75-23-88-10-81-1-92 7-81 20-88 21-75 34-74 29-64Q34-54 31-44 31-33 26-28H-26Q-31-33-31-44Z', h, 3); }, front: 'M-29-46Q-33-76 0-76T29-46L24-59 16-53 11-62 3-54-4-63-11-54-18-62-24-55Z' },
+  { name: '똥머리', back(h, l, t, hop) { g.save(); g.translate(0, -82); g.rotate(Math.sin(t * 3) * .04 + hop * .12); oval(0, -2, 12, 10.5, h, 3); line('M-6 0Q-1-8 6-5M-2 3Q3 0 6 1', 2, l); g.restore(); shape(CAP, h, 3); }, front: 'M-28-34Q-32-75 0-75T28-34Q24-42 24-54 14-66 0-66T-24-54Q-24-42-28-34Z', over(h) { line('M-24-50Q-28-36-23-26M24-50Q28-36 23-26', 3.4, h); } },
+  { name: '긴 생머리', back(h, l) { shape('M-30-44Q-32-78 0-78T30-44Q33-14 31 12 23 16 15 12H-15Q-23 16-31 12-33-14-30-44Z', h, 3); line('M-26-10V6M26-10V6', 2.2, l); }, front: CURTAIN },
+  { name: '일자 단발', back(h) { shape('M-31-44Q-32-78 0-78T31-44Q34-28 32-15 23-9 14-12H-14Q-23-9-32-15-34-28-31-44Z', h, 3); }, front(h) { shape('M-28-30Q-33-75 0-75T28-30Q24-40 24-52 12-49 0-49T-24-52Q-24-40-28-30Z', h, 0); } },
+  { name: '양갈래', back(h, l, t, hop) { for (const d of [-1, 1]) { g.save(); g.translate(d * 27, -62); g.rotate(-d * (.3 + hop * .3 + Math.sin(t * 3) * .04)); shape('M-6 0Q-16 22-9 44-3 55 2 57 11 42 11 24T6 0Z', h, 3); line('M-3 16Q-6 28-2 40', 2.2, l); oval(0, 0, 5.5, 4.5, '#ff6f91', 2.4); g.restore(); } shape(CAP, h, 3); }, front: 'M-28-36Q-32-75 0-75T28-36Q24-43 23-51L15-49 8-54 0-50-8-54-15-49-23-51Q-24-43-28-36Z' },
+  { name: '뽀글머리', back(h) { blobs(CURLS, h, 6); shape(CAP, h, 0); }, front(h) { blobs([[-23, -57, 7], [-13, -63, 8], [0, -65, 8], [13, -63, 8], [23, -57, 7]], h); shape('M-27-50Q-30-75 0-75T27-50L22-64H-22Z', h, 0); }, over(h, l) { line('M-18-68Q-14-73-9-70M2-73Q8-74 9-69M-24-56Q-20-60-17-56M17-60Q22-61 22-56', 2, l); }, shine: false },
+  { name: '숏컷', back(h) { shape('M-30-44Q-33-79 2-79T30-44Q31-34 27-29L23-33H-23L-27-29Q-31-34-30-44Z', h, 3); }, front: 'M-28-37Q-32-75 0-75T28-37L23-50Q8-50-6-65-10-54-23-48Z' },
+  { name: '가르마', back(h) { shape('M-29-46Q-34-72-14-78-4-86 10-80 33-76 29-46L27-38H-27Z', h, 3); }, front: 'M-28-42Q-33-76-6-77 32-82 28-42L24-52Q22-60 10-63 2-65-4-71-8-58-20-54L-24-50Z' },
+  { name: '뾰족머리', back(h) { shape('M-29-42Q-35-54-31-64L-38-72-26-74-26-87-13-81-3-94 6-81 20-89 22-75 36-74 30-63Q34-53 29-42L26-36H-26Z', h, 3); }, front: 'M-28-42Q-32-75 0-75T28-42L24-57 16-51 11-62 3-52-4-63-11-52-18-62-24-55Z' },
+  { name: '폭탄머리', back(h) { blobs(BOMB, h, 6); oval(0, -56, 36, 34, h); }, front(h) { blobs([[-22, -58, 8], [-12, -64, 9], [0, -66, 9], [12, -64, 9], [22, -58, 8]], h); }, over(h, l) { line('M-32-66Q-28-73-22-69M-13-86Q-7-91-2-85M14-82Q20-86 23-79M30-62Q35-65 37-59M-36-50Q-33-54-29-50M-4-73Q1-77 5-72', 2.2, l); }, shine: false },
+  { name: '대머리', back() {}, front() {}, over() { g.globalAlpha = .75; line('M-17-61Q-12-67-5-68', 4, '#fff'); oval(3, -67.5, 2, 1.7, '#fff'); g.globalAlpha = 1; }, shine: false },
+  { name: '모히칸', back(h) { shape('M-9-62Q-15-76-9-86L-5-80-2-97 4-84 11-93Q15-76 9-62Z', h, 3); }, front(h) { g.globalAlpha = .28; shape('M-26-46Q-27-71 0-71T26-46Q22-60 0-61T-26-46Z', h, 0); g.globalAlpha = 1; shape('M-9-70Q-9-58 0-54 9-58 9-70Z', h, 0); }, over(h, l) { line('M-3-66Q-5-76-2-86', 2.4, l); }, shine: false },
+  { name: '리젠트', back(h) { shape('M-28-44Q-31-62-26-70L26-70Q31-62 28-44L26-36H-26Z', h, 3); }, front: 'M-27-38Q-29-70 0-70T27-38L22-58H-22Z', over(h, l) { shape('M-27-60Q-35-82-15-89 12-97 29-84 39-73 28-60 16-55 0-58-16-55-27-60Z', h, 3); line('M-20-70Q-18-82-3-84M-9-66Q-4-74 11-74', 2.8, l); }, shine: false },
+  { name: '바가지', back(h) { shape('M-31-46Q-34-79 0-79T31-46Q32-39 29-36H-29Q-32-39-31-46Z', h, 3); }, front: 'M-29-40Q-33-76 0-76T29-40L27-49Q0-46-27-49Z' },
+  { name: '긴 웨이브', back(h, l) { shape('M-30-46Q-32-79 0-79T30-46Q39-36 33-25 42-15 35-4 40 6 30 13 21 16 15 10H-15Q-21 16-30 13-40 6-35-4-42-15-33-25-39-36-30-46Z', h, 3); line('M-29-20Q-34-13-29-5 -33 1-28 7M29-20Q34-13 29-5 33 1 28 7', 2.2, l); }, front: 'M-28-34Q-32-75 0-75T28-34Q22-40 23-50 6-53-9-69-12-55-23-49-22-40-28-34Z' },
+  { name: '사과머리', back(h, l, t, hop) { g.save(); g.translate(0, -76); g.rotate(Math.sin(t * 4) * .08 + hop * .2); shape('M-3 2Q-6-8-16-12-9-20-2-13 0-23 6-22 5-15 5-13 13-18 17-10 7-8 3 2Z', h, 3); oval(0, 1, 5.5, 4, '#ff5d5d', 2.4); g.restore(); shape('M-30-44Q-32-78 0-78T30-44Q32-30 28-20 20-16 14-20H-14Q-20-16-28-20-32-30-30-44Z', h, 3); }, front: 'M-28-34Q-32-75 0-75T28-34Q24-42 23-54 12-66 0-67-12-66-23-54-24-42-28-34Z' },
+  { name: '상투', back(h, l) { shape('M-5-76Q-9-86-6-92-1-99 5-93 9-86 5-76Z', h, 3); line('M-1-93Q-4-89-3-84', 2, l); shape(CAP, h, 3); }, front: 'M-28-40Q-32-75 0-75T28-40L25-56Q14-68 0-68T-25-56Z', over() { line('M-27-59Q0-71 27-59', 7.5); line('M-27-59Q0-71 27-59', 3, '#fff'); oval(0, -65, 3.4, 3.4, '#ff5d5d', 2.2); } },
 ];
+const HAIR_FOR = [13, 6];   // 성별을 처음 바꿀 때 어울리는 머리
 const EYES = ['반짝 눈', '동그란 눈', '고양이 눈', '졸린 눈', '웃는 눈', '콩알 눈'], NOSES = ['없음', '점 코', '동글 코', '세모 코', '오똑 코'], MOUTHS = ['냥 입', '미소', '활짝', '일자', '삐죽', '토끼 이빨'], SEXES = ['여자', '남자'];
 const PARTS = { sex: ['성별', SEXES], hair: ['머리', HAIRS.map(h => h.name)], color: ['머리색', HAIR_COLORS.map(c => c[0])], eye: ['눈', EYES], skin: ['피부', SKINS.map(c => c[0])], nose: ['코', NOSES], mouth: ['입', MOUTHS] };
 function eye(x, y, k = 1) { oval(x, y, 4.7 * k, 6.3 * k, EYE); oval(x - 1.5 * k, y - 2.5 * k, 1.9 * k, 2.2 * k, '#fff'); oval(x + 1.6 * k, y + 2.7 * k, 1 * k, 1 * k, '#fff'); }
 function face(mood, blink, me) {   // 눈 사이 가운데가 (0,-42)
-  const skin = SKINS[me.skin] || SKINS[1], shade = skin[2];
-  g.globalAlpha = .7; oval(-18, -33, 5, 3.2, '#ff8fa3'); oval(18, -33, 5, 3.2, '#ff8fa3'); g.globalAlpha = 1;
+  const skin = SKINS[me.skin] || SKINS[1], shade = skin[2], girl = me.sex !== 1, k = girl ? 1.08 : .86, LIP = girl ? '#d8405f' : EYE;
+  if (girl) { g.globalAlpha = .6; oval(-18, -32, 5, 3, '#ff8fa3'); oval(18, -32, 5, 3, '#ff8fa3'); g.globalAlpha = 1; }
   // 눈: 기쁠 때와 놀랐을 때는 표정이 먼저다
-  if (mood === 'happy') line('M-17-40Q-12-48-7-40M7-40Q12-48 17-40', 3.2, EYE);
-  else if (mood === 'panic') line('M-17-46-9-41-17-37M17-46 9-41 17-37', 3.2, EYE);
-  else if (blink && me.eye !== 4) line('M-17-40Q-12-37-7-40M7-40Q12-37 17-40', 2.8, EYE);
+  if (mood === 'happy') line('M-17-40Q-12-48-7-40M7-40Q12-48 17-40', 3, EYE);
+  else if (mood === 'panic') line('M-17-46-9-41-17-37M17-46 9-41 17-37', 3, EYE);
+  else if (blink && me.eye !== 4) line('M-17-40Q-12-37-7-40M7-40Q12-37 17-40', 2.6, EYE);
   else for (const d of [-1, 1]) {
     const x = 12 * d;
-    if (me.eye === 1) { oval(x, -41, 5.6, 5.8, EYE); oval(x - 1.8, -43.2, 2.2, 2.2, '#fff'); }
-    else if (me.eye === 2) { oval(x, -40.500, 4.3, 5.2, EYE); oval(x - 1.3, -42.300, 1.6, 1.8, '#fff'); line(`M${x - 5 * d}-43Q${x - d}-49 ${x + 4.5 * d}-44L${x + 8 * d}-45.500`, 2.4, EYE); }
-    else if (me.eye === 3) { eye(x, -40, .95); g.fillStyle = skin[1]; g.fillRect(x - 6.5, -48, 13, 6.5); line(`M${x - 6 * d}-42.500Q${x + d}-42.500 ${x + 6.5 * d}-39.500`, 2.6, EYE); }
-    else if (me.eye === 4) line(`M${x - 5}-39.500Q${x}-46.500 ${x + 5}-39.500`, 3, EYE);
-    else if (me.eye === 5) oval(x, -41, 2.7, 3.5, EYE);
-    else eye(x, -41);
-    if (me.sex === 0 && me.eye !== 2) line(`M${x + 4.2 * d}-42.500L${x + 7.6 * d}-43.500M${x + 4.4 * d}-39.500L${x + 7.4 * d}-39`, 1.7, EYE);   // 속눈썹
+    if (me.eye === 1) { oval(x, -41, 5.4 * k, 5.6 * k, EYE); oval(x - 1.8, -43, 2.1 * k, 2.1 * k, '#fff'); }
+    else if (me.eye === 2) { oval(x, -40.500, 4.3 * k, 5 * k, EYE); oval(x - 1.3, -42.300, 1.6, 1.8, '#fff'); line(`M${x - 5 * d}-43Q${x - d}-49 ${x + 4.5 * d}-44L${x + 8 * d}-46`, 2.4, EYE); }
+    else if (me.eye === 3) { eye(x, -40, .95 * k); g.fillStyle = skin[1]; g.fillRect(x - 6.5, -48.500, 13, 7); line(`M${x - 6 * d}-42.500Q${x + d}-42.500 ${x + 6.5 * d}-39.500`, 2.5, EYE); }
+    else if (me.eye === 4) line(`M${x - 5}-39.500Q${x}-46.500 ${x + 5}-39.500`, 2.8, EYE);
+    else if (me.eye === 5) oval(x, -41, 2.6, 3.4, EYE);
+    else eye(x, -41, k);
+    if (girl && me.eye < 2) line(`M${x - 4.5 * d}-46Q${x + 2 * d}-50 ${x + 5.5 * d}-44L${x + 8.5 * d}-45.500`, 2.2, EYE);   // 아이라인
+    else if (girl && me.eye !== 2) line(`M${x + 5 * d}-42L${x + 8.2 * d}-44`, 2, EYE);
   }
-  if (me.sex === 1 && mood !== 'panic') line('M-17-52Q-12-54.500-8-52.500M17-52Q12-54.500 8-52.500', 2.8, EYE);   // 눈썹
+  if (mood !== 'panic') line(girl ? 'M-17-53Q-12-56.500-8-54.500M17-53Q12-56.500 8-54.500' : 'M-18-49.500L-15-52.500-7-51M18-49.500L15-52.500 7-51', girl ? 1.8 : 3.6, EYE);   // 눈썹
   if (me.nose === 1) oval(0, -34.500, 1.5, 1.3, shade);
   if (me.nose === 2) oval(0, -35, 3.2, 2.4, shade);
   if (me.nose === 3) shape('M0-38.500-3-33.500H3Z', shade, 0);
   if (me.nose === 4) line('M-.500-40Q2.500-36 1.500-34H-1.500', 2, shade);
-  const m = mood === 'happy' ? 2 : mood === 'panic' ? 'x' : mood === 'wow' ? 'o' : me.mouth, big = mood === 'happy' ? 1.15 : .85;
-  if (m === 'x') line('M-6-27.500Q-3-31 0-27.500T6-27.500', 2.8, EYE);
+  const m = mood === 'happy' ? 2 : mood === 'panic' ? 'x' : mood === 'wow' ? 'o' : me.mouth, big = mood === 'happy' ? 1.1 : .85;
+  if (m === 'x') line('M-6-27.500Q-3-31 0-27.500T6-27.500', 2.6, EYE);
   else if (m === 'o') oval(0, -27.500, 2.8, 3.6, '#e8455f', 2.2);
-  else if (m === 2) { g.save(); g.translate(0, -31); g.scale(big, big); shape('M-6 0Q0 1.500 6 0 5.500 9 0 9T-6 0Z', '#e8455f', 2.4); g.restore(); }
-  else if (m === 1) line('M-5.500-30Q0-24.500 5.500-30', 2.6, EYE);
-  else if (m === 3) line('M-4-28H4', 2.6, EYE);
-  else if (m === 4) line('M-4.500-26.500Q0-30.500 4.500-26.500', 2.6, EYE);
-  else if (m === 5) { rr(-2.6, -28.500, 5.2, 4.6, 1.2, '#fff', EYE, 1.8); line('M-5.500-30Q0-26.500 5.500-30', 2.6, EYE); }
-  else line('M-4-30Q-2-27 0-29.500Q2-27 4-30', 2.4, EYE);
+  else if (m === 2) { g.save(); g.translate(0, -31); g.scale(big, big); shape('M-6.500 0Q0 1.500 6.500 0 5.500 9 0 9T-6.500 0Z', '#e8455f', 2.3); shape('M-4.500 1Q0 2 4.500 1L4 3H-4Z', '#fff', 0); g.restore(); }
+  else if (m === 1) line('M-5-29.500Q0-25 5-29.500', 2.4, LIP);
+  else if (m === 3) line('M-4-28H4', 2.4, LIP);
+  else if (m === 4) line('M-4.500-26.500Q0-30.500 4.500-26.500', 2.4, LIP);
+  else if (m === 5) { rr(-2.6, -28.500, 5.2, 4.6, 1.2, '#fff', EYE, 1.8); line('M-5.500-30Q0-26.500 5.500-30', 2.4, LIP); }
+  else line('M-4-30Q-2-27 0-29.500Q2-27 4-30', 2.3, LIP);
 }
-// 주인공: 헤드폰에 큼직한 후드티. 생김새는 me에서 온다. x는 가운데, y는 발밑
+// 얼굴형: 여자는 턱이 갸름하고, 남자는 턱이 넓고 각졌다
+const HEADS = ['M-26-47Q-26-71 0-71T26-47Q26-32 14-22 6-16 0-16T-14-22Q-26-32-26-47Z', 'M-26-47Q-26-71 0-71T26-47V-34Q25-25 15-19 8-16 0-16T-15-19Q-25-25-26-34Z'];
+const onHead = draw => { g.save(); g.translate(0, -13); g.scale(.88, .88); draw(); g.restore(); };
+// 옷: 여자는 어깨가 좁고 라벤더 가디건, 남자는 어깨가 넓고 남색 점퍼
+const WEAR = [{ coat: '#b9a2ff', trim: '#fff', w: 14, arm: [12.5, 7.5] }, { coat: '#34486f', trim: '#ffb43b', w: 21, arm: [15.5, 10.5] }];
+function torso(sex, skin, wear) {
+  if (sex === 1) {
+    rr(-7, -33, 14, 15, 3, skin, INK, 2.6);
+    shape('M-21 0V-10Q-21-20-9-22 0-17 9-22 21-20 21-10V0Z', wear.coat, 2.8); shape('M-8-22Q0-15 8-22L6 0H-6Z', '#fff', 0);
+    line('M-9-22Q0-15 9-22', 2.4); line('M-9-22-6 0M9-22 6 0', 2.4); line('M-15-7H-11', 2.6, wear.trim);
+  } else {
+    rr(-4.5, -33, 9, 15, 3, skin, INK, 2.6);
+    shape('M-14 0Q-17-9-14-15-12-20-6-21L0-14 6-21Q12-20 14-15 17-9 14 0Z', wear.coat, 2.8); shape('M-6-21Q0-26 6-21L0-10Z', skin, 0); shape('M-5-14H5V0H-5Z', wear.trim, 0);
+    line('M-6-21-4-12V0M6-21 4-12V0', 2.2); line('M-4-13Q0-10 4-13', 2); line('M-4-22Q0-17 4-22', 1.4, '#f0a92b'); oval(0, -18.500, 1.5, 1.5, '#ffc93c');
+  }
+}
+const arms = (skin, wear) => (d, hx, hy) => { const [a, b] = wear.arm; oval(hx, hy, b * .48, b * .48, skin, 2.6); line(d, a); line(d, b, wear.coat); };
+// 주인공: 생김새는 me에서 온다. x는 가운데, y는 발밑
 function tenant(x, y, mood, size = 1, me = SAVE.me) {
-  const t = me.still ? 1 : performance.now() / 1000, hop = mood === 'happy' && !me.still ? Math.abs(Math.sin(t * 9)) : 0, br = me.still ? 0 : Math.sin(t * 2.6) * .018;
-  const skin = (SKINS[me.skin] || SKINS[1])[1], [, HAIR, LIGHT] = HAIR_COLORS[me.color] || HAIR_COLORS[0], style = HAIRS[me.hair] || HAIRS[0], [HOOD, MARK] = me.sex === 1 ? ['#5b8def', '#ffd43b'] : ['#fff8e8', '#ff7d9c'];
+  const t = me.still ? 1 : performance.now() / 1000, hop = mood === 'happy' && !me.still ? Math.abs(Math.sin(t * 9)) : 0, br = me.still ? 0 : Math.sin(t * 2.6) * .014;
+  const tone = SKINS[me.skin] || SKINS[1], skin = tone[1], [, HAIR, LIGHT] = HAIR_COLORS[me.color] || HAIR_COLORS[0], style = HAIRS[me.hair] || HAIRS[0], sex = me.sex === 1 ? 1 : 0, wear = WEAR[sex], w = wear.w, arm = arms(skin, wear);
   g.save(); g.translate(x + (mood === 'panic' ? Math.sin(t * 42) * 1.6 : 0), y - hop * 9); g.scale(size * (1 - hop * .05 - br), size * (1 + hop * .06 + br));
-  const arm = (d, hx, hy) => { oval(hx, hy, 4.6, 4.6, skin, 2.8); line(d, 15); line(d, 9.5, HOOD); };
-  style.back(HAIR, LIGHT, t, hop);
-  if (mood === 'happy') { const w = Math.sin(t * 18) * 3; arm(`M-14-14Q-30-16-36-${32 + w}`, -38, -40 - w); arm(`M14-14Q30-16 36-${32 - w}`, 38, -40 + w); }
-  shape('M-18 0Q-23-24 0-24T18 0Z', HOOD, 3);
-  if (mood === 'normal') { arm('M-15-13Q-23-9-19-2', -17, 0); arm('M15-13Q23-9 19-2', 17, 0); }
-  star(0, -6, 5, MARK, 0, 0);
-  shape('M-27-45Q-27-71 0-71T27-45Q27-17 0-17T-27-45Z', skin, 2.8);
-  line('M-5-14V-9M5-14V-9', 2);
-  if (typeof style.front === 'string') shape(style.front, HAIR, 0); else style.front(HAIR, LIGHT);
-  line('M-19-65Q-13-71-6-72', 3, LIGHT);
-  face(mood, !me.still && t % 3.4 < .13, me);
-  // 헤드폰
-  line('M-31-46Q-33-79 0-79T31-46', 7.5); line('M-31-46Q-33-79 0-79T31-46', 2.8, MINT);
-  rr(-38, -54, 11, 21, 5.5, MINT, INK, 2.8); rr(27, -54, 11, 21, 5.5, MINT, INK, 2.8);
-  if (mood === 'panic') { arm('M-14-13Q-30-10-30-22', -29, -28); arm('M14-13Q30-10 30-22', 29, -28); shape('M36-76Q43-65 36-63T36-76Z', '#6ec6ff', 2.4); }
+  onHead(() => style.back(HAIR, LIGHT, t, hop));
+  if (mood === 'happy') { const v = Math.sin(t * 18) * 3; arm(`M${4 - w}-15Q-31-16-35-${32 + v}`, -36, -41 - v); arm(`M${w - 4}-15Q31-16 35-${32 - v}`, 36, -41 + v); }
+  torso(sex, skin, wear);
+  if (mood === 'normal' || mood === 'still') { arm(`M${3 - w}-14Q${-w - 5}-8 ${-w - 2}-1`, -w, 1); arm(`M${w - 3}-14Q${w + 5}-8 ${w + 2}-1`, w, 1); }
+  onHead(() => {
+    const head = HEADS[sex], bangs = typeof style.front === 'string';
+    if (sex === 1 || me.hair === 9 || me.hair === 10) { oval(-26, -40, 4.5, 6, skin, 2.8); oval(26, -40, 4.5, 6, skin, 2.8); }
+    shape(head, skin, 2.8);
+    if (bangs) { g.save(); g.clip(new Path2D(head)); g.translate(0, 3); g.globalAlpha = .38; shape(style.front, tone[2], 0); g.restore(); }   // 앞머리 그림자
+    face(mood, !me.still && t % 3.4 < .13, me);
+    if (bangs) shape(style.front, HAIR, 0); else style.front(HAIR, LIGHT);
+    if (style.shine !== false) line('M-19-61Q-14-69-4-70', 3.4, LIGHT);
+    if (style.over) style.over(HAIR, LIGHT);
+    if (sex === 0) { oval(-25, -31, 2.4, 2.4, '#ffc93c', 1.6); oval(25, -31, 2.4, 2.4, '#ffc93c', 1.6); }   // 귀걸이
+  });
+  if (mood === 'panic') { arm(`M${4 - w}-14Q${-w - 13}-12-27-24`, -25, -31); arm(`M${w - 4}-14Q${w + 13}-12 27-24`, 25, -31); shape('M34-82Q41-71 34-69T34-82Z', '#6ec6ff', 2.4); }
   g.restore();
 }
 function nameTag(x, y) {   // 캐릭터 앞에 놓는 이름표
@@ -758,18 +789,19 @@ function cat(x, y, mood, s = 1) {
   if (!sit) for (let i = 0; i < 2; i++) { const q = (t * .45 + i * .5) % 1; g.globalAlpha = Math.sin(q * Math.PI); txt('z', 8 + q * 14, -32 - q * 14, 11 + q * 8, INK); }
   g.restore();
 }
-// 놀러 온 손님: 벙거지 모자에 야구점퍼
+// 놀러 온 손님: 벙거지 모자에 하늘색 가디건
 function guest(x, y, glad, s = 1) {
-  const t = performance.now() / 1000, HAIR = '#ff8db5', HAT = '#7d6bff';
+  const t = performance.now() / 1000, HAIR = '#ff8db5', skin = SKINS[1][1], wear = { coat: '#5aa9ff', trim: '#fff', w: 14, arm: [12.5, 7.5] }, arm = arms(skin, wear);
   g.save(); g.translate(x, y - (glad ? Math.abs(Math.sin(t * 7 + .8)) * 6 : 0)); g.scale(s, s);
-  shape('M-31-46Q-33-20-27-12-20-6-15-14H15Q20-6 27-12 33-20 31-46Z', HAIR, 3);
-  const arm = d => { line(d, 14); line(d, 8.5, '#fff'); }; arm('M-15-13Q-23-9-19-2'); arm('M15-13Q23-9 19-2');
-  shape('M-17 0Q-21-24 0-24T17 0Z', '#4d96ff', 3); shape('M-5-22H5V0H-5Z', '#fff', 0); line('M-5-20V-1M5-20V-1', 2.2); line('M-14-3H-6M6-3H14', 2.6, '#ffd43b');
-  shape('M-27-45Q-27-71 0-71T27-45Q27-17 0-17T-27-45Z', SKINS[1][1], 2.8);
-  shape('M-28-38Q-30-60-24-62H24Q30-60 28-38 23-45 21-53 12-49 0-53-12-49-21-53-23-45-28-38Z', HAIR, 0);
-  face(glad ? 'happy' : 'wow', t % 3 < .12, { sex: 0, eye: 0, skin: 1, nose: 0, mouth: 0 });
-  shape('M-23-58Q-22-84 0-84T23-58Z', HAT, 3); shape('M-24-64Q0-72 24-64L35-51Q0-61-35-51Z', '#9b8cff', 3);
-  oval(0, -74, 5, 5, '#ffd43b', 2.2); line('M-2-75H-1.900M2-75H2.100', 1.8); line('M-2-72.500Q0-71 2-72.500', 1.4);
+  onHead(() => shape('M-29-50Q-34-24-32-4-24 2-15-2H15Q24 2 32-4 34-24 29-50Z', HAIR, 3));
+  torso(0, skin, wear); arm('M-11-14Q-19-8-16-1', -14, 1); arm('M11-14Q19-8 16-1', 14, 1);
+  onHead(() => {
+    shape(HEADS[0], skin, 2.8);
+    face(glad ? 'happy' : 'wow', t % 3 < .12, { sex: 0, eye: 0, skin: 1, nose: 0, mouth: 0 });
+    shape('M-28-34Q-30-60-24-62H24Q30-60 28-34 23-42 22-52 12-49 0-52-12-49-22-52-23-42-28-34Z', HAIR, 0);
+    shape('M-23-60Q-22-84 0-84T23-60Z', '#7d6bff', 3); shape('M-24-65Q0-73 24-65L34-53Q0-62-34-53Z', '#9b8cff', 3);
+    oval(0, -75, 4.6, 4.6, '#ffd43b', 2.2);
+  });
   g.restore();
 }
 
@@ -961,7 +993,7 @@ function drawPanel() {
     box.oninput = () => { SAVE.nick = [...box.value.trim()].slice(0, NICK_MAX).join(''); store(); };
     box.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) box.blur(); };
     const main = g;
-    page.querySelectorAll('.look canvas').forEach((c, i) => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(42, 80, 'still', .8, { ...SAVE.me, [partAt]: i, still: true }); });
+    page.querySelectorAll('.look canvas').forEach((c, i) => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(42, 80, 'still', .77, { ...SAVE.me, ...(partAt === 'sex' ? { hair: hairFor(i) } : {}), [partAt]: i, still: true }); });
     g = main;
   }
   if (tab === 'shop') {
@@ -1060,7 +1092,7 @@ function drawRank(page) {
   const typed = $('friendCode') ? $('friendCode').value : '';
   page.innerHTML = top + join + `<div class="switch"><button data-rank="all" aria-pressed="${rankAt === 'all'}">전국 순위</button><button data-rank="friends" aria-pressed="${rankAt === 'friends'}">친구 순위</button></div>` + (rankAt === 'friends' ? friendBox : '') + body + (SAVE.code ? '<button class="quiet" data-act="leave">순위에서 내 기록 지우기</button>' : '');
   if ($('friendCode')) { $('friendCode').value = typed; $('addFriend').onsubmit = e => { e.preventDefault(); addFriend($('friendCode').value); }; }
-  const main = g; page.querySelectorAll('[data-face]').forEach(c => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(26, 50, 'still', .52, { ...list[c.dataset.face].me, still: true }); }); g = main;
+  const main = g; page.querySelectorAll('[data-face]').forEach(c => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(26, 50, 'still', .5, { ...list[c.dataset.face].me, still: true }); }); g = main;
 }
 const say = (title, text = '') => modal(`<h4>${title}</h4>${text}`, [['확인', null]]);
 async function join() {
@@ -1132,7 +1164,7 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.act === 'dress') { tab = 'me'; drawPanel(); $('page').scrollTop = 0; }
   else if (b.dataset.act === 'dice') { for (const k in PARTS) SAVE.me[k] = Math.floor(Math.random() * PARTS[k][1].length); changedMe(); }
   else if (b.dataset.part) { partAt = b.dataset.part; beep(300, .05); drawPanel(); }
-  else if (b.dataset.look) { SAVE.me[partAt] = Number(b.dataset.look); changedMe(); }
+  else if (b.dataset.look) { pickLook(Number(b.dataset.look)); changedMe(); }
   else if (b.dataset.series) { shopAt = Number(b.dataset.series); beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
   else if (b.dataset.book) { bookAt = b.dataset.book; beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
   else if (b.dataset.tab) { tab = b.dataset.tab; beep(300, .05); drawPanel(); $('page').scrollTop = 0; openedRank(); }
@@ -1143,6 +1175,12 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.claim) { if (claim(b.dataset.claim)) { refresh(); fanfare(); } }
   else if (b.dataset.pull) doPull(Number(b.dataset.pull));
 });
+// 성별을 바꾸면 그 성별에서 쓰던(처음이면 어울리는) 머리로 함께 바뀐다
+const hairFor = sex => sex === SAVE.me.sex ? SAVE.me.hair : (SAVE.hairOf || HAIR_FOR)[sex];
+function pickLook(i) {
+  if (partAt === 'sex' && i !== SAVE.me.sex) { const hair = hairFor(i), kept = [...(SAVE.hairOf || HAIR_FOR)]; kept[SAVE.me.sex] = SAVE.me.hair; SAVE.hairOf = kept; SAVE.me.hair = hair; }
+  SAVE.me[partAt] = i;
+}
 function changedMe() { store(); cheer = performance.now() + 700; beep(520, .07); beep(700, .09, .07); const y = $('page').scrollTop; drawPanel(); $('page').scrollTop = y; }
 function renderPanel() {   // 지붕 위로 고개를 내민 주인공
   const c = $('me'); if (!c) return;

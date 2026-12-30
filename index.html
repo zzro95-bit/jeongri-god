@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>정리의 신</title>
+<meta name="description" content="같은 서랍 3개를 모아 착착착! 번 돈으로 집을 꾸미는 정리 퍼즐">
+<meta name="theme-color" content="#1d1b26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="정리의 신">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<style>
+  html,body{margin:0;height:100%;background:#1d1b26;overflow:hidden;overscroll-behavior:none}
+  body{display:flex;align-items:center;justify-content:center}
+  canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+  /* 내 집 · 상점 · 뽑기 · 도감 */
+  [hidden]{display:none!important}
+  #panel{--ink:#1d1b26;--paper:#fffdf5;position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;max-width:480px;margin:0 auto;background:#ffd43b;color:var(--ink);font-family:"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+  #panel button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #panel button:focus-visible{outline:4px solid #4d96ff;outline-offset:2px}
+  #panel header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px}
+  .btn{padding:8px 14px 9px;border:3px solid var(--ink);border-radius:14px;background:#ffd43b;box-shadow:0 4px 0 var(--ink);font-size:17px;white-space:nowrap}
+  .btn:active{transform:translateY(4px);box-shadow:none}
+  .btn[disabled]{background:#e4dfd2;color:#77717f;box-shadow:none;transform:translateY(3px);cursor:default}
+  .btn.white{background:var(--paper)} .btn.red{background:#ff6b6b;color:#fff}
+  .btn.red[disabled]{background:#e4dfd2;color:#77717f} .card,.row p,.note,.set{word-break:keep-all;overflow-wrap:anywhere}
+  #wallet{padding:6px 16px 7px;border-radius:99px;background:var(--ink);color:#ffd43b;font-size:21px;font-variant-numeric:tabular-nums}
+  #wallet.bump{animation:bump .3s} @keyframes bump{50%{transform:scale(1.12)}}
+  #tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:0 10px}
+  #tabs button{padding:9px 0 10px;border:3px solid var(--ink);border-bottom:0;border-radius:14px 14px 0 0;background:#ffe88f;font-size:18px}
+  #tabs button[aria-selected=true]{background:var(--paper);margin-bottom:-3px;padding-bottom:13px;z-index:1}
+  #page{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 14px 40px;border-top:3px solid var(--ink);background:var(--paper)}
+  #page h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:26px 2px 10px;font-weight:400;font-size:22px}
+  #page h3:first-child{margin-top:0} #page h3 small{font-size:15px;color:#77717f}
+  .set{margin:0 0 10px;padding:9px 13px 10px;border:2.5px dashed var(--ink);border-radius:14px;font-size:15px;line-height:1.35}
+  .set.on{border-style:solid;background:#58e0b0}
+  .row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:2px solid #ece6d8}
+  .pic{flex:none;width:66px;height:66px;border:3px solid var(--ink);border-radius:16px;background:var(--c)}
+  .pic svg,.card svg{display:block;width:100%;height:100%}
+  .row p{flex:1;min-width:0;margin:0;font-size:18px;line-height:1.3} .row p span{display:block;font-size:15px;color:#16805a}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  .card{position:relative;padding:6px 3px 7px;border:3px solid var(--ink);border-radius:15px;background:var(--c);text-align:center;font-size:14px;line-height:1.2}
+  .card svg{width:56px;height:56px;margin:0 auto 2px} .card em{display:block;margin-top:2px;font-style:normal;font-size:12px}
+  .card.no{background:#efeade;color:#77717f;border-color:#b9b3a6} .card.no svg{filter:brightness(0);opacity:.2}
+  .tag{position:absolute;top:-9px;right:-6px;padding:1px 7px 2px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;color:var(--ink);font-size:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none} .chips li{padding:5px 11px 6px;border-radius:99px;background:var(--ink);color:#fff;font-size:15px}
+  #house{display:block;width:100%} #me{display:block;width:120px;height:92px;margin:-6px auto -7px}
+  .move{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px;border:3px solid var(--ink);border-radius:18px;background:#bfe6ff;font-size:18px;line-height:1.3} .move p{flex:1;margin:0} .move small{display:block;font-size:14px}
+  .gacha{padding:16px 14px 18px;border:3px solid var(--ink);border-radius:22px;background:#a27bff;text-align:center} .gacha svg{width:170px;height:190px}
+  .count{display:inline-block;padding:5px 16px 6px;border-radius:99px;background:var(--ink);color:#ffd43b;font-size:19px} .gacha svg{display:block;margin:0 auto 6px} .score{margin:10px 0 14px;font-size:44px;line-height:1}
+  .pulls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px} .pulls .btn{white-space:normal;line-height:1.25}
+  .rates{width:100%;border-collapse:collapse;font-size:16px} .rates td{padding:7px 4px;border-bottom:2px solid #ece6d8} .rates td:last-child{text-align:right}
+  .note{margin:10px 2px 0;font-size:14px;line-height:1.45;color:#77717f}
+  #modal{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:20px;background:rgba(29,27,38,.82);overflow:auto}
+  #modal>div{width:100%;max-width:400px;padding:22px 16px 20px;border:3px solid var(--ink);border-radius:24px;background:var(--paper);text-align:center;animation:pop .25s} @keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.04)}}
+  #modal h4{margin:0 0 14px;font-weight:400;font-size:26px} #modal .big{width:150px;margin:0 auto 14px;font-size:20px} #modal .big svg{width:110px;height:110px}
+  #modal .grid{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))} #modal .grid .card{animation:flip .35s backwards;animation-delay:calc(var(--i)*90ms)} @keyframes flip{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.15)}}
+  #modal .acts{display:flex;justify-content:center;gap:10px;margin-top:20px}
+  .shake svg{animation:shake .12s infinite} @keyframes shake{0%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}100%{transform:rotate(-5deg)}}
+  .truck{overflow:hidden;height:110px;margin-bottom:12px;border:3px solid var(--ink);border-radius:16px;background:linear-gradient(#bfe6ff 76%,#77717f 76%)} .truck svg{width:130px;height:108px;animation:drive 2s ease-in-out both} @keyframes drive{0%{transform:translateX(-240px)}100%{transform:translateX(40px)}}
+  @media(prefers-reduced-motion:reduce){#panel *{animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="정리의 신 게임"></canvas>
+<section id="panel" hidden aria-label="내 집">
+  <header><button class="btn white" id="close">닫기</button><span id="wallet"></span></header>
+  <nav id="tabs" role="tablist"></nav>
+  <div id="page"></div>
+  <div id="modal" hidden><div></div></div>
+</section>
+<script>
+'use strict';
+// 규칙: 맨 아래 서랍을 하나 골라 다른 줄로 옮긴다. 같은 서랍 3개가 이어지면 착착착 닫히며 사라진다.
+// ---- 조절하기 쉬운 값들 ----
+const W = 360, H = 640;
+const MAX_ROWS = 11;                  // 한 줄이 이보다 길어지면 끝
+const START_TIME = 60, MAX_TIME = 90;  // 시작 시간과 모을 수 있는 최대 시간(초)
+const TIME_COMBO3 = 2, TIME_COMBO5 = 3; // 3콤보에 한 번, 5콤보마다 늘어나는 시간
+const TIME_EMPTY = 4, EMPTY_MONEY = 500; // 정리해서 한 줄을 싹 비웠을 때
+const TIME_CLOCK = 5, CLOCK_NEED = 10;  // 시계 서랍의 시간, 몇 번 정리하면 나오는지
+const TIME_HALF_AFTER = 120;            // 이만큼 버틴 뒤에는 늘어나는 시간이 절반
+const PUSH_START = 4.5, PUSH_MIN = 2.2, PUSH_SPEEDUP = 0.035;  // 새 서랍이 나오는 간격(초)
+const COMBO_WINDOW = 2.5, FEVER_AT = 5, FEVER_TIME = 6;
+const BROOM_NEED = 8;                 // 몇 번 정리하면 대청소가 나오는지
+const CASH_CHANCE = 0.05, CASH_MONEY = 1000;
+
+const KINDS = [   // 서랍 색, 옷의 포인트 색
+  { c: '#ff6b6b', deco: '#ffd43b' },   // 양말
+  { c: '#4d96ff', deco: '#ff6b6b' },   // 셔츠
+  { c: '#ffd43b', deco: '#ff7eb6' },   // 장갑
+  { c: '#3ecf8e', deco: '#4d96ff' },   // 모자
+  { c: '#a27bff', deco: '#58e0b0' },   // 바지
+];
+// 번 돈을 내고 이사한다. bonus: 그 집에 사는 동안 늘어나는 정리 수익
+const HOMES = [
+  { name: '원룸', to: '원룸으로', price: 0, bonus: 0, wall: '#ffb86b', dot: '#ffa64a', roof: '#ff6b6b' },
+  { name: '투룸', to: '투룸으로', price: 30000, bonus: .03, wall: '#6fe3bd', dot: '#4fd3a8', roof: '#3ecf8e' },
+  { name: '아파트', to: '아파트로', price: 120000, bonus: .06, wall: '#7cc8ff', dot: '#5ab6f8', roof: '#4d96ff' },
+  { name: '펜트하우스', to: '펜트하우스로', price: 400000, bonus: .1, wall: '#c3a8ff', dot: '#ae8df8', roof: '#a27bff' },
+  { name: '神의 궁전', to: '神의 궁전으로', price: 1500000, bonus: .15, wall: '#ffe27a', dot: '#ffd43b', roof: '#ff9f1a' },
+];
+const TOP = 132, ROW = 38, COLW = 112, GAP = 6, LEFT = 6, FLOOR = TOP + MAX_ROWS * ROW + 6;
+
+const cv = document.getElementById('c'), gMain = cv.getContext('2d');
+let g = gMain;
+function resize() {
+  const s = Math.min(innerWidth / W, innerHeight / H), d = window.devicePixelRatio || 1;
+  cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
+  cv.width = Math.round(W * s * d); cv.height = Math.round(H * s * d);
+  gMain.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+}
+addEventListener('resize', resize); resize();
+
+function load(k) { try { return Number(localStorage.getItem(k)) || 0; } catch (e) { return 0; } }
+function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+let best = load('drawer-best'), total = load('drawer-total');   // total: 지금까지 번 돈(기록용)
+
+// ---- 아이템 그림: 가운데가 (0,0)인 48x48 ----
+const R = (x, y, w, h, f, r = 2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const C = (x, y, r, f, ry = r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${ry}" fill="${f}"/>`;
+const P = (d, f = 'none') => `<path d="${d}" fill="${f}"/>`;
+const K = '#1d1b26', GOLD = '#ffc21a', wheels = (a, b, y, r = 6) => C(a, y, r, K) + C(b, y, r, K) + C(a, y, r * .35, '#fff') + C(b, y, r * .35, '#fff');
+const ART = {
+  mattress: R(-21, 1, 42, 15, '#fff', 6) + R(-20, -6, 16, 10, '#ffd43b', 5) + P('M-3 1H21V10H-3Z', '#4d96ff'),
+  rack: P('M-17 19-6-15M17 19 6-15M-21-15H21') + P('M-16-15H-3V1H-16Z', '#ff6b6b') + P('M3-15H16V6L12.500 3 9.500 6 6 3 3 6Z', '#4d96ff'),
+  microwave: R(-21, -13, 42, 27, '#fff', 5) + R(-16, -8, 23, 17, '#7cc8ff', 3) + C(14, -4, 2.4, '#ff6b6b') + C(14, 5, 2.4, '#3ecf8e'),
+  fridge: R(-13, -21, 26, 40, '#58e0b0', 6) + P('M-13-7H13M-7-15V-12M-7-1V6'),
+  sofa: R(-18, -13, 36, 22, '#ff6b6b', 8) + R(-13, 1, 26, 12, '#ffb3b3', 4) + R(-23, -3, 11, 18, '#ff6b6b', 5) + R(12, -3, 11, 18, '#ff6b6b', 5),
+  rug: C(0, 5, 22, '#ff7eb6', 13) + C(0, 5, 14, '#ffd43b', 7.5) + C(0, 5, 6, '#fff', 3),
+  lamp: P('M0-5V17M-9 18H9') + P('M-8-21H8L15-4H-15Z', '#ffd43b'),
+  tv: P('M0 12V19M-10 19H10') + R(-22, -16, 44, 28, K, 5) + R(-18, -12, 36, 20, '#4d96ff', 2) + P('M-4-8 6-2-4 4Z', '#fff'),
+  kick: P('M7-19H17M12-19 9 12H-13') + wheels(-14, 13, 14, 5),
+  scooter: P('M4-15H15') + P('M-21 8Q-21-6-9-6H-3L1 3H6L9-15 14-13 19 8Z', '#58e0b0') + R(-18, -11, 15, 6, K, 3) + wheels(-13, 14, 12),
+  minicar: P('M-22 10V1Q-19-15-4-15H5Q14-15 17-3L22 0V10Z', '#ffd43b') + P('M-15-2Q-12-10-3-10V-2ZM2-10H5Q11-9 12-2H2Z', '#bfe6ff') + wheels(-12, 12, 10),
+  sports: P('M-23-8H-13M-19-8V1') + P('M-23 9V1L-11-2-2-11H7L15-2 23 2V9Z', '#ff4d4d') + P('M-6-3 0-8H5L10-3Z', '#bfe6ff') + wheels(-13, 13, 9),
+  cattower: R(-3, -12, 6, 29, '#ffe0c2') + R(-18, 15, 36, 5, '#ffb86b') + R(-19, 0, 20, 6, '#ffb86b', 3) + P('M-7-15-7-22-1-18H5L11-22V-15Z', '#fff') + R(-10, -16, 25, 6, '#ffb86b', 3),
+  cushion: C(0, 6, 22, '#ff7eb6', 12) + C(0, 2, 14, '#fff', 6.5) + P('M-4 2H-3.900M4 2H4.100'),
+  tuna: P('M-18-6V8Q0 20 18 8V-6Z', '#4d96ff') + C(0, -6, 18, '#ffd43b', 7) + P('M-7 6Q0 0 6 6L11 3V10L6 8Q0 13-7 6Z', '#fff'),
+  wand: P('M-18 19 4-14Q15-20 14-4') + P('M14-5Q4 4 12 14 24 6 14-5Z', '#a27bff') + P('M14-3V9'),
+  arcade: P('M-14 20V-20H8L13-9 7-2 14 4V20Z', '#a27bff') + R(-9, -15, 14, 11, '#58e0b0') + P('M-7 6V1') + C(-7, 0, 2.4, '#ff6b6b') + C(4, 5, 1.8, '#ffd43b'),
+  neon: R(-22, -14, 44, 28, K, 7) + '<path d="M-3 7Q-15-1-10-6T-3-3Q-1-10 4-6T-3 7ZM11-6V6M7 0H15" fill="none" stroke="#ff7eb6"/>',
+  turntable: R(-22, -14, 44, 30, '#ffb86b', 5) + C(-5, 1, 12, K) + C(-5, 1, 4, '#ff6b6b') + P('M16-9V4L9 9'),
+  jukebox: P('M-16 20V-5Q-16-21 0-21T16-5V20Z', '#ff6b6b') + P('M-10 1V-5Q-10-15 0-15T10-5V1Z', '#ffd43b') + P('M-9 8H9M-9 14H9') + P('M-3-2V-9L4-10V-4'),
+  toilet: R(-15, -20, 13, 21, GOLD, 3) + P('M-16 0H17Q17 12 6 13V20H-10V12Q-16 9-16 0Z', GOLD) + R(-16, -3, 34, 5, '#fff3bf', 2.5),
+  cloudbed: P('M-15 14A8 8 0 0 1-18-1 10 10 0 0 1-4-8 11 11 0 0 1 14-3 9 9 0 0 1 15 14Z', '#fff') + R(-10, -5, 13, 8, GOLD, 4) + P('M-9 20H-8.900M0 19H.100M9 20H9.100'),
+  remote: P('M4-22-14 3H-2L-6 21 15-6H3Z', GOLD) + C(1, -6, 2.2, '#ff4d4d'),
+  golddrawer: R(-19, -20, 38, 38, GOLD, 5) + P('M-19-7H19M-19 5H19') + P('M-5-14A5 5 0 0 0 5-14ZM-5-1A5 5 0 0 0 5-1ZM-5 11A5 5 0 0 0 5 11Z', K),
+};
+const art = id => `<svg viewBox="-25 -25 50 50" aria-hidden="true"><g stroke="${K}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ART[id]}</g></svg>`;
+
+// ---- 아이템과 세트 ----
+// 옵션: [종류, 값]. 종류별 뜻은 OPT에 있다. 뽑기 아이템은 겹치면 레벨이 올라 옵션이 커진다
+const pct = v => `+${+(v * 100).toFixed(1)}%`, sec = v => `+${+v.toFixed(1)}초`, KIND_NAMES = ['양말', '셔츠', '장갑', '모자', '바지'];
+const OPT = {
+  money: ['정리 수익', pct], combo: ['콤보당 추가 수익', pct], cash: ['비상금', pct], broom: ['대청소 수익', pct],
+  empty: ['한 줄 비우기', v => `+${Math.round(v)}원`], start: ['시작 시간', sec], fever: ['2배 시간', sec], clock: ['시계 서랍', sec], feverX: ['2배 보너스 배율', v => `+${v.toFixed(1)}배`],
+  ...Object.fromEntries(KIND_NAMES.map((n, i) => ['kind' + i, [n + ' 수익', pct]])),
+};
+const optText = ([k, v]) => `${OPT[k][0]} ${OPT[k][1](v)}`;
+const SERIES = [
+  { name: '자취 필수템', color: '#bfe6ff', set: ['start', 3], items: [['mattress', '푹신 매트리스', ['start', 1], 3000], ['rack', '빨래 건조대', ['kind1', .05], 4000], ['microwave', '전자레인지', ['money', .01], 6000], ['fridge', '미니 냉장고', ['cash', .1], 9000]] },
+  { name: '포근한 거실', color: '#ffd0a8', set: ['money', .05], items: [['lamp', '달빛 스탠드', ['empty', 200], 10000], ['rug', '도넛 러그', ['kind0', .06], 12000], ['sofa', '말랑 소파', ['money', .02], 15000], ['tv', '벽걸이 TV', ['combo', .01], 25000]] },
+  { name: '두근두근 차고', color: '#c9f5e4', set: ['fever', 2], items: [['kick', '킥보드', ['money', .01], 20000], ['scooter', '민트 스쿠터', ['broom', .1], 50000], ['minicar', '병아리 경차', ['money', .03], 150000], ['sports', '빨간 스포츠카', ['money', .05], 500000]] },
+  { name: '고양이 왕국', color: '#ffd3e6', grade: 0, set: ['clock', 2], items: [['cattower', '전망 캣타워', ['kind2', .06]], ['cushion', '식빵 방석', ['money', .02]], ['tuna', '특급 참치캔', ['cash', .15]], ['wand', '깃털 낚싯대', ['kind3', .06]]] },
+  { name: '레트로 오락실', color: '#d9c8ff', grade: 1, set: ['combo', .03], items: [['arcade', '추억의 오락기', ['combo', .02]], ['neon', '하트 네온사인', ['fever', 1]], ['turntable', '턴테이블', ['money', .04]], ['jukebox', '주크박스', ['kind4', .12]]] },
+  { name: '神의 가구', color: '#ffe680', grade: 2, set: ['feverX', .5], items: [['toilet', '황금 변기', ['money', .08]], ['cloudbed', '구름 침대', ['start', 4]], ['remote', '번개 리모컨', ['fever', 2]], ['golddrawer', '황금 서랍장', ['money', .1]]] },
+];
+const GRADES = [{ name: '희귀', rate: .8, back: 2000 }, { name: '영웅', rate: .17, back: 6000 }, { name: '전설', rate: .03, back: 20000 }];
+const PITY = 30, MAX_LV = 5;                      // 전설 확정까지의 횟수, 최대 레벨
+const TICKET_PRICE = 5000, TICKET_DAILY = 3;      // 번 돈으로 사는 뽑기권: 값, 하루 한도
+// 일일 퀘스트. 하나 끝낼 때마다 뽑기권을 준다
+const QUESTS = [
+  { key: 'plays', name: '정리 3판 하기', need: 3, gift: 1 },
+  { key: 'clears', name: '착착착 40번 하기', need: 40, gift: 1 },
+  { key: 'combo', name: '한 판에서 5콤보 하기', need: 5, gift: 1 },
+];
+const ITEMS = {};
+SERIES.forEach((s, si) => { s.items = s.items.map(([id, name, opt, price]) => (ITEMS[id] = { id, name, opt, price, series: si, grade: s.grade })); });
+
+// ---- 저장: 지갑, 집, 가진 아이템 ----
+const NEW_SAVE = { items: {}, pity: 0, tickets: 3, rank: 0, day: null };   // 처음 선물로 뽑기권 3장
+function loadSave() {
+  try { const s = JSON.parse(localStorage.getItem('drawer-save')); if (s && Number.isFinite(s.wallet) && HOMES[s.home] && s.items) return { ...NEW_SAVE, ...s }; } catch (e) {}
+  // 예전 기록은 그대로 이어받는다: 모은 돈은 지갑으로, 살던 집은 그대로
+  return { ...NEW_SAVE, wallet: total, home: [0, 30000, 120000, 400000].filter(v => total >= v).length - 1, items: {} };
+}
+const SAVE = loadSave();
+const store = () => save('drawer-save', JSON.stringify(SAVE));
+const optOf = (it, lv = SAVE.items[it.id] || 1) => [it.opt[0], it.opt[1] * (1 + (lv - 1) * .25)];
+const setDone = s => s.items.every(it => SAVE.items[it.id]);
+function bonuses() {   // 집 + 아이템 + 세트효과를 모두 더한다
+  const b = Object.fromEntries(Object.keys(OPT).map(k => [k, 0])); b.money += HOMES[SAVE.home].bonus;
+  for (const id in SAVE.items) if (ITEMS[id]) { const [k, v] = optOf(ITEMS[id]); b[k] += v; }
+  for (const s of SERIES) if (setDone(s)) b[s.set[0]] += s.set[1];
+  return b;
+}
+let B = bonuses();
+function changed() { B = bonuses(); cache.clear(); store(); }
+function buyItem(id) {
+  const it = ITEMS[id];
+  if (!it.price || SAVE.items[id] || SAVE.wallet < it.price) return false;
+  SAVE.wallet -= it.price; SAVE.items[id] = 1; changed(); return true;
+}
+function buyHome() {
+  const next = HOMES[SAVE.home + 1];
+  if (!next || SAVE.wallet < next.price) return false;
+  SAVE.wallet -= next.price; SAVE.home++; changed(); return true;
+}
+function today() {   // 날짜가 바뀌면 퀘스트와 구매 한도를 새로 시작한다
+  const d = new Date(), date = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  if (!SAVE.day || SAVE.day.date !== date) SAVE.day = { date, plays: 0, clears: 0, combo: 0, claimed: [], bought: 0 };
+  return SAVE.day;
+}
+const claimable = q => today()[q.key] >= q.need && !today().claimed.includes(q.key);
+function claim(key) {
+  const q = QUESTS.find(x => x.key === key);
+  if (!q || !claimable(q)) return false;
+  today().claimed.push(key); SAVE.tickets += q.gift; store(); return true;
+}
+function buyTicket() {
+  if (SAVE.wallet < TICKET_PRICE || today().bought >= TICKET_DAILY) return false;
+  SAVE.wallet -= TICKET_PRICE; today().bought++; SAVE.tickets++; store(); return true;
+}
+function pull(times) {
+  if (SAVE.tickets < times) return null;
+  SAVE.tickets -= times;
+  const got = [];
+  for (let i = 0; i < times; i++) {
+    const r = Math.random(), grade = ++SAVE.pity >= PITY ? 2 : r < GRADES[2].rate ? 2 : r < GRADES[2].rate + GRADES[1].rate ? 1 : 0;
+    if (grade === 2) SAVE.pity = 0;
+    const pool = SERIES.find(s => s.grade === grade).items, it = pool[Math.floor(Math.random() * pool.length)], lv = SAVE.items[it.id] || 0;
+    if (lv >= MAX_LV) { SAVE.wallet += GRADES[grade].back; got.push({ it, back: GRADES[grade].back }); }
+    else { SAVE.items[it.id] = lv + 1; got.push({ it, lv: lv + 1 }); }
+  }
+  changed(); return got;
+}
+
+const colX = c => LEFT + c * (COLW + GAP);
+const rowY = i => TOP + i * ROW;
+let S = { mode: 'title', cols: [[], [], []], fx: [], pops: [], shut: [], coins: [] };
+
+function start(ranked = false) {   // ranked: 순위전. 아이템과 집 효과를 모두 끄고 실력만 겨룬다
+  B = bonuses(); if (ranked) for (const k in B) B[k] = 0;
+  cache.clear();
+  S = { mode: 'play', ranked, cols: [[], [], []], sel: null, home: SAVE.home, score: 0, time: START_TIME + B.start, full: START_TIME + B.start, elapsed: 0,
+        combo: 0, maxCombo: 0, comboT: 0, fever: 0, broom: 0, broomReady: false, clears: 0, clockReady: false, gained: 0, timeUp: 0, pushT: PUSH_START,
+        happy: 0, comboPop: 0, shown: 0, bump: 0, press: 0, fx: [], pops: [], shut: [], coins: [], shake: 0, reason: '', newBest: false, overAt: 0 };
+  for (let i = 0; i < 4; i++) pushRow();
+  pop(ranked ? '순위전 시작!' : '정리 시작!', W / 2, 380, '#ffd43b', 44); beep(520, .1); beep(780, .18, .12);
+}
+const kindCount = () => S.elapsed < 20 ? 3 : S.elapsed < 40 ? 4 : 5;
+const pushEvery = () => Math.max(PUSH_MIN, PUSH_START - S.elapsed * PUSH_SPEEDUP);
+
+function pushRow() {
+  const broomCol = S.broomReady ? Math.floor(Math.random() * 3) : -1;
+  const clockCol = S.clockReady ? (broomCol + 1 + Math.floor(Math.random() * 2)) % 3 : -1;
+  S.broomReady = S.clockReady = false;
+  S.cols.forEach((col, c) => {
+    let t;
+    if (c === broomCol) t = 'broom';
+    else if (c === clockCol) t = 'clock';
+    else if (S.elapsed > 5 && Math.random() < CASH_CHANCE) t = 'cash';
+    else do { t = Math.floor(Math.random() * kindCount()); }
+      while (col.length > 1 && col[0].t === t && col[1].t === t);  // 저절로 3개가 되지 않게
+    col.unshift({ t, y: TOP - ROW });
+  });
+  S.pushT = pushEvery();
+  if (S.cols.some(col => col.length > MAX_ROWS)) end('서랍이 넘쳤어요!');
+}
+// 바구니를 누르면 한 줄 더 꺼낸다. 바로 끝나 버릴 상황이면 막는다
+function pullRow() {
+  S.press = 1;
+  if (S.cols.some(col => col.length >= MAX_ROWS)) { S.shake = .2; pop('더 꺼내면 넘쳐요!', W / 2, 520, '#fff', 18); beep(140, .1); return; }
+  beep(220, .06); pushRow();
+}
+function runLength(col) {
+  if (!col.length) return 0;
+  const t = col[col.length - 1].t;
+  if (typeof t !== 'number') return 0;
+  let n = 0;
+  while (n < col.length && col[col.length - 1 - n].t === t) n++;
+  return n;
+}
+// 시간을 늘린다. 여러 개가 겹치면 글자를 아래로 쌓아 보여 준다
+function addTime(sec, why) {
+  const n = S.elapsed > TIME_HALF_AFTER ? Math.ceil(sec / 2) : sec;
+  S.time = Math.min(MAX_TIME, S.time + n); S.gained += n; S.timeUp = 1;
+  S.pops.push({ text: `${why} +${n}초`, x: W / 2, y: 168 + S.pops.filter(p => p.time).length * 34, color: '#7dffb2', size: 27, life: 1.15, time: true });
+  beep(660, .1, .12); beep(990, .16, .22);
+}
+function earn(base, x, y, kind) {   // kind: 정리한 서랍 종류. 아이템 옵션은 여기서 더해진다
+  S.combo = S.comboT > 0 ? S.combo + 1 : 1;
+  S.comboT = COMBO_WINDOW; S.happy = 1; S.comboPop = 1;
+  S.maxCombo = Math.max(S.maxCombo, S.combo);
+  if (S.combo === 3) addTime(TIME_COMBO3, '3콤보!');
+  if (S.combo % FEVER_AT === 0) {
+    addTime(TIME_COMBO5, S.combo + '콤보!'); S.fever = FEVER_TIME + B.fever; pop('정리의 신! 2배', W / 2, 330, '#ffd43b', 38); beep(880, .25, .25); }
+  const p = Math.round(base * (1 + (S.combo - 1) * (.1 + B.combo)) * (S.fever > 0 ? 2 + B.feverX : 1) * (1 + B.money + (B['kind' + kind] || 0)) / 10) * 10;
+  S.score += p; throwCoins(x, y, Math.min(8, 3 + S.combo));
+  pop('+' + p.toLocaleString() + '원', x, y + 14, '#ffd43b', 24);
+}
+// 맨 아래에서 n개를 차례로 착, 착, 착 닫는다
+function shutBottom(c, n) {
+  const col = S.cols[c], out = col.splice(Math.max(0, col.length - n));
+  out.forEach((b, i) => {
+    S.shut.push({ t: b.t, x: colX(c) + (b.dx || 0), tx: colX(c), y: b.y, ty: rowY(col.length + i), wait: .09 + i * .085, life: 1, puffed: false, word: typeof b.t === 'number' && out.length >= 3 });
+    if (typeof b.t === 'number') beep(300 + i * 110 + Math.min(S.combo, 10) * 25, .07, .09 + i * .085);
+  });
+}
+function resolve(c) {
+  let n;
+  while ((n = runLength(S.cols[c])) >= 3) {
+    const y = rowY(S.cols[c].length);
+    const kind = S.cols[c][S.cols[c].length - 1].t;
+    shutBottom(c, n);
+    earn(100 * n + (n - 3) * 100, colX(c) + COLW / 2, y + 10, kind);
+    if (++S.broom >= BROOM_NEED) { S.broom = 0; S.broomReady = true; }
+    if (++S.clears % CLOCK_NEED === 0) S.clockReady = true;
+    if (!S.cols[c].length) { S.score += Math.round(EMPTY_MONEY + B.empty); addTime(TIME_EMPTY, '한 줄 싹!'); puff(colX(c) + COLW / 2, TOP + 40, '#ffd43b', 16); }
+  }
+}
+// 특수 서랍은 다른 줄로 옮겨지는 순간 터진다
+function openSpecial(c) {
+  const col = S.cols[c], x = colX(c) + COLW / 2, y = rowY(col.length), t = col[col.length - 1].t;
+  S.sel = null;
+  shutBottom(c, 1);
+  if (t === 'cash') {
+    const money = Math.round(CASH_MONEY * (1 + B.cash)); S.score += money; throwCoins(x, y, 6); S.happy = 1;
+    pop(`비상금 +${money.toLocaleString()}원`, x, y, '#ffd43b', 22); beep(1000, .15);
+  } else if (t === 'clock') {
+    S.happy = 1; addTime(TIME_CLOCK + B.clock, '시계 발견!'); puff(x, y, '#ffd43b', 12);
+  } else {
+    let n = 0;
+    for (let i = 0; i < 3; i++) { n += Math.min(2, S.cols[i].length); shutBottom(i, 2); }
+    S.shake = .3; pop('대청소!', W / 2, y + 40, '#bfe9ff', 28);
+    earn((80 * n + 100) * (1 + B.broom), x, y);
+  }
+  for (let i = 0; i < 3; i++) resolve(i);
+}
+function tapCol(c) {
+  const col = S.cols[c], bottom = col[col.length - 1];
+  if (S.sel === c) { S.sel = null; beep(200, .04); return; }        // 다시 누르면 취소
+  if (S.sel === null) { if (bottom) { S.sel = c; beep(240, .04); } return; }
+  const from = S.cols[S.sel], b = from[from.length - 1];
+  const special = typeof b.t !== 'number';
+  if (!special && col.length >= MAX_ROWS && !(runLength(col) >= 2 && bottom.t === b.t)) { S.shake = .2; beep(140, .1); return; }
+  from.pop(); b.dx = colX(S.sel) - colX(c); b.sq = 1; col.push(b); S.sel = null;  // 옆줄로 휙 날아간다
+  beep(300, .05); if (special) openSpecial(c); else resolve(c);
+}
+function end(reason) {
+  if (S.mode !== 'play') return;
+  S.mode = 'over'; S.reason = reason; S.overAt = performance.now(); S.sel = null;
+  S.newBest = S.score > best;
+  if (S.newBest) { best = S.score; save('drawer-best', best); }
+  total += S.score; save('drawer-total', total); SAVE.wallet += S.score;
+  const d = today(); d.plays++; d.clears += S.clears; d.combo = Math.max(d.combo, S.maxCombo);
+  if (S.ranked) SAVE.rank = Math.max(SAVE.rank, S.score);
+  store(); report();
+  if (S.newBest) confetti();
+  beep(160, .4);
+}
+
+// ---- 효과 ----
+function pop(text, x, y, color, size) { S.pops.push({ text, x, y, color, size, life: 1 }); }
+function puff(x, y, color, n = 7) {
+  for (let i = 0; i < n; i++) S.fx.push({ x: x + (Math.random() - .5) * 90, y, vx: (Math.random() - .5) * 260, vy: -60 - Math.random() * 190, r: Math.random() * 6, color, star: i % 2 === 0, life: .6 });
+}
+function confetti() {
+  for (let i = 0; i < 70; i++) S.fx.push({ x: Math.random() * W, y: -20 - Math.random() * 260, vx: (Math.random() - .5) * 60, vy: 90 + Math.random() * 90, r: Math.random() * 6, color: KINDS[i % 5].c, paper: true, life: 4 });
+}
+function throwCoins(x, y, n) {
+  for (let i = 0; i < n; i++) S.coins.push({ x: x + (Math.random() - .5) * 60, y: y + (Math.random() - .5) * 20, t: -i * .05 });
+}
+let ac;
+function beep(f, d, delay = 0) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), v = ac.createGain(), n = ac.currentTime + delay;
+    o.type = 'triangle'; o.frequency.value = f;
+    v.gain.setValueAtTime(.12, n); v.gain.exponentialRampToValueAtTime(.001, n + d);
+    o.connect(v).connect(ac.destination); o.start(n); o.stop(n + d);
+  } catch (e) {}
+}
+
+// ---- 입력 ----
+function act(x, y) {
+  if (S.mode === 'title') { if (y > 556) openPanel(Object.keys(TABS)[Math.max(0, Math.min(4, Math.floor((x - 10) / 68)))]); else start(); return; }
+  if (S.mode === 'over') { if (performance.now() - S.overAt > 700) { if (y > 536) openPanel('home'); else start(S.ranked); } return; }
+  if (S.mode === 'pause') { S.mode = 'play'; return; }
+  if (x < 54 && y < 54) { S.mode = 'pause'; return; }
+  if (y > FLOOR) return pullRow();
+  if (y > TOP - 10) tapCol(Math.max(0, Math.min(2, Math.floor(x / (W / 3)))));
+}
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const r = cv.getBoundingClientRect();
+  act((e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height);
+});
+addEventListener('keydown', e => {
+  if (panelOpen()) { if (e.key === 'Escape') ($('modal').hidden ? $('close') : $('modal').querySelector('.acts button:last-child') || $('modal')).click(); return; }
+  if (e.repeat) return;
+  const c = { '1': 0, '2': 1, '3': 2, ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 }[e.key];
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act(W / 2, S.mode === 'play' ? FLOOR + 40 : 300); }
+  else if (e.key === 'Escape' && S.mode === 'play') S.mode = 'pause';
+  else if (c !== undefined && S.mode === 'play') { e.preventDefault(); tapCol(c); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'play') S.mode = 'pause'; });
+
+// ---- 진행 ----
+function update(dt) {
+  if (S.mode === 'pause') return;
+  for (const p of S.pops) { p.life -= dt * 1.05; p.y -= 26 * dt; }
+  for (const p of S.fx) {
+    p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += dt * 5;
+    if (p.paper) p.x += Math.sin(p.r * 1.4) * 40 * dt; else p.vy += 640 * dt;
+  }
+  const k = Math.min(1, dt * 22);
+  for (const s of S.shut) {
+    s.x += (s.tx - s.x) * k; s.y += (s.ty - s.y) * k;
+    if ((s.wait -= dt) > 0) continue;
+    if (!s.puffed) {
+      s.puffed = true; puff(s.tx + COLW / 2, s.ty + ROW / 2, typeof s.t === 'number' ? KINDS[s.t].c : '#ffd43b');
+      if (s.word) pop('착!', s.tx + COLW / 2 + (Math.random() - .5) * 46, s.ty + 14, '#fff', 24);
+    }
+    s.life -= dt * 4.5;
+  }
+  for (const c of S.coins) { c.t += dt * 2; if (c.t >= 1) S.bump = 1; }
+  S.pops = S.pops.filter(p => p.life > 0); S.fx = S.fx.filter(p => p.life > 0);
+  S.shut = S.shut.filter(p => p.life > 0); S.coins = S.coins.filter(c => c.t < 1);
+  for (const col of S.cols) col.forEach((b, i) => {
+    b.y += (rowY(i) - b.y) * k;
+    if (b.dx) b.dx = Math.abs(b.dx) < .5 ? 0 : b.dx * (1 - k);
+    if (b.sq) b.sq = Math.max(0, b.sq - dt * 5);
+  });
+  S.bump = Math.max(0, (S.bump || 0) - dt * 6); S.press = Math.max(0, (S.press || 0) - dt * 7); S.timeUp = Math.max(0, (S.timeUp || 0) - dt * 2.2);
+  if (S.score !== undefined) S.shown += (S.score - S.shown) * Math.min(1, dt * 9);
+  if (S.mode !== 'play') return;
+  S.elapsed += dt; S.time -= dt; S.pushT -= dt;
+  S.shake = Math.max(0, S.shake - dt); S.fever = Math.max(0, S.fever - dt); S.happy = Math.max(0, S.happy - dt);
+  S.comboPop = Math.max(0, S.comboPop - dt * 5);
+  S.comboT -= dt; if (S.comboT <= 0) S.combo = 0;
+  if (S.time <= 0) { S.time = 0; return end('손님이 왔어요!'); }
+  if (S.pushT <= 0 || S.cols[0].length + S.cols[1].length + S.cols[2].length < 6) pushRow();
+}
+
+// ---- 그리기 도구 ----
+// 그림 원칙: 단색 면 + 굵은 먹선. 그러데이션, 광택, 잔무늬는 쓰지 않는다
+const INK = '#1d1b26', PAPER = '#fffdf5', PI2 = Math.PI * 2;
+let weight = 800;   // Jua 글꼴을 못 받으면 기본 글꼴을 굵게 쓴다
+const cache = new Map();
+if (document.fonts) document.fonts.load('20px Jua', '착서랍').then(f => { if (f.length) { weight = 400; cache.clear(); } }).catch(() => {});
+addEventListener('resize', () => cache.clear());
+
+function rr(x, y, w, h, r, fill, stroke, lw) {
+  g.beginPath();
+  if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 3; g.stroke(); }
+}
+function shape(d, fill, lw = 2.6) {
+  const p = new Path2D(d); g.fillStyle = fill; g.fill(p);
+  if (lw) { g.strokeStyle = INK; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke(p); }
+}
+function oval(x, y, a, b, fill, lw) {
+  g.beginPath(); g.ellipse(x, y, a, b, 0, 0, PI2); g.fillStyle = fill; g.fill();
+  if (lw) { g.strokeStyle = INK; g.lineWidth = lw; g.stroke(); }
+}
+function line(d, lw = 3, color = INK) { g.strokeStyle = color; g.lineWidth = lw; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(d)); }
+function font(size, align) { g.font = `${weight} ${size}px "Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif`; g.textAlign = align; g.textBaseline = 'middle'; }
+function txt(s, x, y, size, color, align = 'center') { font(size, align); g.fillStyle = color; g.fillText(s, x, y); }
+// 자주 그리는 그림은 한 번만 그려 두고 다시 쓴다
+function sprite(key, w, h, draw) {
+  let c = cache.get(key);
+  if (!c) {
+    const k = cv.width / W; c = document.createElement('canvas');
+    c.width = Math.ceil(w * k); c.height = Math.ceil(h * k);
+    const old = g; g = c.getContext('2d'); g.scale(k, k); draw(); g = old; cache.set(key, c);
+  }
+  return c;
+}
+function star(x, y, r, color, rot = 0, lw = 0) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) { const a = rot - Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .52 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
+  g.closePath(); g.lineJoin = 'round'; g.fillStyle = color; g.fill();
+  if (lw) { g.strokeStyle = INK; g.lineWidth = lw; g.stroke(); }
+}
+function rays(x, y, r, color, spin) {
+  g.save(); g.translate(x, y); g.rotate(spin); g.fillStyle = color;
+  for (let i = 0; i < 10; i++) { g.rotate(PI2 / 10); g.beginPath(); g.moveTo(0, 0); g.lineTo(r, -r * .16); g.lineTo(r, r * .16); g.fill(); }
+  g.restore();
+}
+function button(x, y, w, h, fill, press) {   // 먹색 그림자가 딱 떨어지는 납작한 버튼
+  rr(x, y + 5, w, h, 16, INK, INK, 3); rr(x, y + press * 5, w, h, 16, fill, INK, 3);
+}
+function gauge(x, y, w, h, p, color) {
+  rr(x, y, w, h, h / 2, PAPER);
+  if (p > 0) { g.save(); rr(x, y, w, h, h / 2); g.clip(); g.fillStyle = color; g.fillRect(x, y, w * Math.min(1, p), h); g.restore(); }
+  rr(x, y, w, h, h / 2, null, INK, 3);
+}
+function bubble(x, y, text, size = 17, fill = PAPER) {
+  font(size, 'center'); const w = g.measureText(text).width + 22;
+  shape(`M${x - 7} ${y + 12}L${x + 2} ${y + 25} ${x + 9} ${y + 12}Z`, fill, 3); rr(x - w / 2, y - 16, w, 31, 14, fill, INK, 3); g.fillStyle = fill; g.fillRect(x - 5.5, y + 11, 13, 5);
+  txt(text, x, y + 1, size, INK);
+}
+
+// ---- 물건 그림 ----
+function coin(x, y, r) { oval(x, y, r, r, '#ffd43b', 2.4); txt('₩', x, y + 1, r * 1.25, INK); }
+function clockIcon(x, y, r, spin = 0) {
+  g.save(); g.translate(x, y); g.scale(r / 12, r / 12); g.rotate(spin);
+  line('M-7 8-10 13M7 8 10 13', 3.4); oval(-8, -9.5, 4.4, 4.4, '#ff6b6b', 2.4); oval(8, -9.5, 4.4, 4.4, '#ff6b6b', 2.4);
+  oval(0, 0, 11, 11, PAPER, 2.8); line('M0-5V0.500L4 2.500', 2.6); g.restore();
+}
+function broom() { g.save(); g.rotate(.6); line('M0-14V3', 5); line('M0-14V3', 1.8, '#ffd43b'); shape('M-7 2H7L10 14H-10Z', '#58e0b0', 2.4); line('M-3 8V13M3 8V13', 2); g.restore(); }
+function garment(t) {   // 가운데가 (0,0). 흰 옷에 포인트 색 하나씩
+  const c = KINDS[t].deco;
+  if (t === 0) { shape('M-7-13H5V1Q15 3 14 9T4 14H-2Q-9 12-7 4Z', '#fff'); shape('M-7-13H5V-7H-7Z', c); }
+  if (t === 1) { shape('M-6-12Q0-6 6-12L16-6 12 3 8 1V13H-8V1L-12 3-16-6Z', '#fff'); oval(0, 4, 3.4, 3.4, c); }
+  if (t === 2) { shape('M-8 13V-3Q-8-14 0-14T8-4V0Q12-7 15-3T8 9V13Z', '#fff'); shape('M-9 7H9V14H-9Z', c); }
+  if (t === 3) { shape('M-13 6Q-13-11 0-11T13 6Z', '#fff'); shape('M-3 6Q15 0 20 9 10 13-3 11Z', c); oval(0, -11.5, 2.6, 2.4, c, 2); }
+  if (t === 4) { shape('M-10-13H10L12 13H3L0-1-3 13H-12Z', '#fff'); shape('M-10.4-13H10.4V-7H-10.4Z', c); }
+}
+const PAD = 5;
+// 손잡이 대신 반달 홈이 파인 납작한 서랍. 특수 서랍만 검은색이라 바로 눈에 띈다
+function paintDrawer(t, home, shut) {
+  g.translate(PAD, PAD);
+  if (typeof t !== 'number') {
+    const [name, color] = { cash: ['비상금', '#ffd43b'], clock: [`+${TIME_CLOCK + B.clock}초`, '#ff8f8f'], broom: ['대청소', '#58e0b0'] }[t];
+    rr(0, 1, COLW, 34, 11, INK, INK, 2.8); rr(4.5, 5.5, COLW - 9, 25, 7, null, color, 2);
+    g.save(); g.translate(25, 18); g.scale(.86, .86); oval(0, 0, 15, 15, '#fff'); if (t === 'cash') coin(0, 0, 12); else if (t === 'clock') clockIcon(0, 1, 10); else { g.scale(.85, .85); broom(); } g.restore();
+    txt(name, 70, 19, 20, color); return;
+  }
+  const k = KINDS[t];
+  rr(0, 1, COLW, 34, 11, k.c, INK, 2.8);
+  if (!shut) { g.beginPath(); g.arc(80, 2, 13, 0, Math.PI); g.closePath(); g.fillStyle = INK; g.fill(); }
+  g.save(); g.translate(33, 18); g.rotate(-.1); g.scale(.98, .98); garment(t); g.restore();
+}
+function drawer(t, x, y, home, shut) {
+  g.drawImage(sprite(`d${t}|${shut ? 1 : 0}`, COLW + PAD * 2, ROW + PAD * 2, () => paintDrawer(t, home, shut)), x - PAD, y - PAD, COLW + PAD * 2, ROW + PAD * 2);
+}
+function house(i, x, y, s) {   // y는 바닥
+  g.save(); g.translate(x, y); g.scale(s, s);
+  const win = (a, b) => rr(a, b, 7, 7, 1, INK);
+  if (i === 0) { rr(-14, -20, 28, 20, 1, PAPER, INK, 3); shape('M-19-18 0-35 19-18Z', '#ff6b6b', 3); win(-3.5, -13); }
+  if (i === 1) { rr(-15, -30, 30, 30, 1, PAPER, INK, 3); shape('M-20-28 0-43 20-28Z', '#3ecf8e', 3); win(-10, -23); win(3, -23); rr(-4, -11, 8, 11, 1, INK); }
+  if (i === 2) { rr(-16, -48, 32, 48, 2, '#4d96ff', INK, 3); for (const b of [-41, -30, -19]) { win(-11, b); win(4, b); } }
+  if (i === 4) { rr(-20, -5, 40, 5, 1, '#ffd43b', INK, 3); for (const a of [-16, -4, 8]) rr(a, -28, 8, 23, 1, PAPER, INK, 2.8); shape('M-23-28 0-47 23-28Z', '#ffd43b', 3); oval(0, -34, 3, 3, '#ff6b6b', 2); }
+  if (i === 3) { rr(-17, -44, 34, 44, 2, '#a27bff', INK, 3); for (const b of [-37, -25, -13]) { win(-11, b); win(4, b); } star(0, -54, 11, '#ffd43b', 0, 2.6); }
+  g.restore();
+}
+
+// ---- 캐릭터 ----
+// 자취생: 뭉게구름 머리에 수면안대를 올려 쓴 잠옷 차림. x는 가운데, y는 발밑
+function tenant(x, y, mood, size = 1) {
+  const t = performance.now() / 1000, hop = mood === 'happy' ? Math.abs(Math.sin(t * 9)) : 0, br = Math.sin(t * 2.6) * .02, blink = t % 3.4 < .13;
+  g.save(); g.translate(x + (mood === 'panic' ? Math.sin(t * 42) * 1.6 : 0), y - hop * 9); g.scale(size * (1 - hop * .05 - br), size * (1 + hop * .06 + br));
+  const arm = d => { line(d, 13); line(d, 7, '#ff6b6b'); };
+  if (mood === 'happy') { const w = Math.sin(t * 18) * 3; arm(`M-14-17Q-28-22-32-${40 + w}`); arm(`M14-17Q28-22 32-${40 - w}`); }
+  if (mood === 'normal') { arm('M-13-18Q-22-14-20-5'); arm('M13-18Q22-14 20-5'); }
+  shape('M-15 0Q-19-28 0-28T15 0Z', '#ff6b6b', 3.2); oval(0, -14, 1.8, 1.8, PAPER); oval(0, -6, 1.8, 1.8, PAPER);
+  // 뭉게구름 머리
+  const puffs = [[-24, -48, 11], [-23, -64, 12], [-9, -76, 13], [9, -77, 13], [23, -65, 12], [25, -49, 11]];
+  g.fillStyle = INK; puffs.forEach(([a, b, r], i) => { g.beginPath(); g.arc(a, b + Math.sin(t * 3 + i) * .7, r, 0, PI2); g.fill(); });
+  shape('M-26-47Q-26-72 0-72T26-47Q26-25 0-25T-26-47Z', '#ffe0c2', 3.2);
+  shape('M-27-55Q-20-68 0-69T27-55Q20-62 0-62T-27-55Z', INK, 0);
+  // 수면안대
+  g.save(); g.translate(0, -66); g.rotate(-.07); rr(-22, -8, 44, 15, 7.5, '#58e0b0', INK, 2.8); line('M-14-1Q-10 3-6-1M6-1Q10 3 14-1', 2.4); g.restore();
+  oval(-17, -36, 4.6, 3.4, '#ff9d9d'); oval(17, -36, 4.6, 3.4, '#ff9d9d');
+  if (mood === 'happy') { line('M-15-43Q-11-49-7-43M7-43Q11-49 15-43', 3.2); shape('M-7-38H7Q7-28 0-28T-7-38Z', '#ff4d4d', 2.8); }
+  else if (mood === 'panic') { oval(-11, -45, 6.5, 7, '#fff', 2.8); oval(11, -45, 6.5, 7, '#fff', 2.8); oval(-11, -45, 1.8, 1.8, INK); oval(11, -45, 1.8, 1.8, INK); line('M-7-33Q-3.500-37 0-33T7-33', 3); shape('M30-66Q37-55 30-53T30-66Z', '#6ec6ff', 2.4); }
+  else { if (blink) line('M-14-43H-8M8-43H14', 3); else { oval(-11, -43, 2.9, 3.7, INK); oval(11, -43, 2.9, 3.7, INK); } line('M-4-36Q0-32 4-36', 2.8); }
+  if (mood === 'panic') { arm('M-13-18Q-34-20-27-37'); arm('M13-18Q34-20 27-37'); }
+  g.restore();
+}
+// 식빵처럼 앉은 얼룩 고양이
+function cat(x, y, mood, s = 1) {
+  const t = performance.now() / 1000, sit = mood !== 'normal', b = sit ? 0 : Math.sin(t * 2) * .8, w = Math.sin(t * (sit ? 9 : 2)) * 4;
+  g.save(); g.translate(x, y - (mood === 'happy' ? Math.abs(Math.sin(t * 9 + 1)) * 6 : 0)); g.scale(s, s);
+  const tail = `M18-5Q31-6 ${29 + w * .4}-${sit ? 24 : 14}`; line(tail, 9); line(tail, 3.6, '#fff');
+  shape(`M-22 0Q-25-${(sit ? 25 : 20) + b} 0-${(sit ? 25 : 20) + b}T22 0Z`, '#fff', 3); shape(`M7-${19 + b}Q19-18 20-5 9-5 7-${19 + b}Z`, INK, 0);
+  g.save(); g.translate(-6, (sit ? -26 : -17) + b);
+  shape('M-17 1-16-15-7-10H7L16-15 17 1Q16 13 0 13T-17 1Z', '#fff', 3); shape('M7-10 16-15 17 1Q8 1 3-10Z', INK, 0);
+  if (mood === 'panic') { oval(-7, 1, 4, 4.6, '#fff', 2.4); oval(8, 1, 4, 4.6, '#fff', 2.4); oval(-7, 1, 1.3, 1.3, INK); oval(8, 1, 1.3, 1.3, INK); }
+  else { const e = sit ? 'M-10 2Q-7-2-4 2' : 'M-10 0Q-7 3-4 0', f = sit ? 'M5 2Q8-2 11 2' : 'M5 0Q8 3 11 0'; line(e, 2.4); line(f, 2.4, '#fff'); }
+  oval(.5, 5, 2, 1.5, '#ff9d9d', 1.6); g.restore();
+  if (!sit) for (let i = 0; i < 2; i++) { const q = (t * .45 + i * .5) % 1; g.globalAlpha = Math.sin(q * Math.PI); txt('z', 6 + q * 14, -30 - q * 14, 11 + q * 8, INK); }
+  g.restore();
+}
+// 놀러 온 손님: 단발에 선물 봉투
+function guest(x, y, glad, s = 1) {
+  const t = performance.now() / 1000;
+  g.save(); g.translate(x, y - (glad ? Math.abs(Math.sin(t * 7 + .8)) * 6 : 0)); g.scale(s, s);
+  shape('M-30-22Q-34-76 0-76T30-22Q18-16 0-18T-30-22Z', '#a27bff', 3.2); shape('M-15 0Q-19-28 0-28T15 0Z', '#4d96ff', 3.2);
+  shape('M-23-46Q-23-68 0-68T23-46Q23-25 0-25T-23-46Z', '#ffe0c2', 3); shape('M-25-50Q-25-72 0-72T25-50Q8-52 4-62-6-50-25-50Z', '#a27bff', 0); star(21, -66, 8, '#ffd43b', .2, 2.4);
+  oval(-15, -36, 4.4, 3.2, '#ff9d9d'); oval(15, -36, 4.4, 3.2, '#ff9d9d');
+  if (glad) { line('M-13-42Q-9-48-5-42M5-42Q9-48 13-42', 3.1); shape('M-6-37H6Q6-28 0-28T-6-37Z', '#ff4d4d', 2.6); } else { oval(-9, -43, 2.8, 3.6, INK); oval(9, -43, 2.8, 3.6, INK); oval(0, -33, 3, 3.6, '#ff4d4d', 2.4); }
+  g.restore();
+}
+
+// ---- 화면 ----
+function homeProgress(y) {
+  const i = SAVE.home, next = HOMES[i + 1];
+  if (!next) { house(i, W / 2, y + 26, .95); txt('꿈의 집에 살고 있어요', W / 2, y + 42, 17, INK); return; }
+  gauge(88, y, W - 176, 17, SAVE.wallet / next.price, '#ff6b6b');
+  house(i, 58, y + 26, .92); house(i + 1, W - 58, y + 26, .92);
+  txt(SAVE.wallet >= next.price ? `${next.to} 이사할 수 있어요!` : `${next.name}까지 ${(next.price - SAVE.wallet).toLocaleString()}원`, W / 2, y + 32, 15, INK);
+}
+function drawFx() {
+  for (const p of S.fx) {
+    g.globalAlpha = Math.max(0, Math.min(1, p.life / .3));
+    if (p.paper) { g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.sin(p.r * 2)); g.fillStyle = p.color; g.fillRect(-6, -4, 12, 8); g.restore(); }
+    else if (p.star) star(p.x, p.y, 9, p.color, p.r, 2.2); else oval(p.x, p.y, 4.5, 4.5, p.color, 2);
+  }
+  g.globalAlpha = 1;
+  for (const c of S.coins) if (c.t > 0) { const e = c.t * c.t * (3 - 2 * c.t); coin(c.x + (24 - c.x) * e, c.y + (64 - c.y) * e - Math.sin(e * Math.PI) * 34, 10); }
+  for (const p of S.pops) {   // 알림은 색종이 스티커처럼 붙는다
+    g.globalAlpha = Math.min(1, p.life * 3);
+    const a = 1 - p.life, s = Math.max(.01, a < .1 ? a * 12.5 : a < .18 ? 1.25 - (a - .1) * 3.1 : 1), bare = p.color === '#fff';
+    font(p.size, 'center'); const w = g.measureText(p.text).width + 26, h = p.size + 13, x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, p.x));
+    g.save(); g.translate(x, p.y); g.rotate(-.04); g.scale(s, s);
+    if (bare) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 9; g.strokeText(p.text, 0, 0); } else { rr(-w / 2, -h / 2 + 3, w, h, h / 2, INK); rr(-w / 2, -h / 2 - 1, w, h, h / 2, p.color, INK, 3); }
+    txt(p.text, 0, 0, p.size, INK); g.restore();
+  }
+  g.globalAlpha = 1;
+}
+function halo(x, y, r, lw) { g.beginPath(); g.ellipse(x, y, r, r * .3, 0, 0, PI2); g.strokeStyle = INK; g.lineWidth = lw * 2.1; g.stroke(); g.strokeStyle = '#ffd43b'; g.lineWidth = lw; g.stroke(); }
+function logo(t) {   // 글자가 적힌 서랍이 착착착 닫히고, 神이 후광과 함께 빛난다
+  const c = t % 2.4;
+  g.save(); g.beginPath(); g.rect(0, 0, W, 420); g.clip(); rays(180, 186, 330, 'rgba(255,255,255,.32)', t * .12); g.restore();
+  [['정', 84, 62, 86, '#ff6b6b', -.06], ['리', 180, 56, 86, '#4d96ff', 0], ['의', 276, 62, 86, '#3ecf8e', .06], ['神', 180, 182, 124, '#ffd43b', 0]].forEach(([s, x, y, w, color, rot], i) => {
+    const q = c - .4 - i * .16, k = q > 0 && q < .3 ? Math.sin(q / .3 * Math.PI) : 0, h = w / 2, god = i === 3;
+    g.save(); g.translate(x, y + k * 8); g.rotate(rot); g.scale(1 + k * .06, 1 - k * .08);
+    rr(-h, -h + 7, w, w, god ? 28 : 22, INK, INK, 4); rr(-h, -h, w, w, god ? 28 : 22, color, INK, 4);
+    if (god) { g.font = '900 88px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = INK; g.lineWidth = 4; g.strokeText(s, 0, 4); g.fillText(s, 0, 4); }
+    else txt(s, 0, 3, w * .74, '#fff');
+    g.restore();
+  });
+}
+function renderTitle(t) {
+  const h = SAVE.home, c = t % 2.4, yay = c > .5 && c < 1.7;
+  g.fillStyle = HOMES[h].wall; g.fillRect(0, 0, W, H);
+  oval(W / 2, 440, 188, 150, HOMES[h].dot);
+  logo(t);
+  tenant(142, 424, yay ? 'happy' : 'normal', 1.75); cat(268, 424, yay ? 'happy' : 'normal', 1.5);
+  rr(-6, 420, W + 12, 260, 0, PAPER, INK, 4);
+  const [a, b] = [['맨 아래 서랍을 골라 옆줄로!', '같은 서랍 3개면 착착착'], ['검은 서랍은 옆줄로 옮기면 펑!', '돈, 시간, 대청소가 들어 있어요'], ['콤보를 잇고 한 줄을 비우면', '남은 시간이 늘어나요']][Math.floor(t / 4) % 3];
+  txt(a, W / 2, 443, 18, INK); txt(b, W / 2, 467, 18, '#ff4d4d');
+  g.save(); g.translate(W / 2, 514); const s = 1 + Math.sin(t * 5) * .015; g.scale(s, s); button(-140, -29, 280, 56, '#ffd43b', 0); txt('정리 시작', 0, 0, 28, INK); g.restore();
+  Object.values(TABS).forEach((n, i) => { const x = 12 + i * 68; button(x, 560, 64, 40, ['#58e0b0', '#ff9d9d', '#c3a8ff', '#7cc8ff', '#ffb86b'][i], 0); txt(n, x + 32, 581, 18, INK); if (i === 2 && (SAVE.tickets || QUESTS.some(claimable))) oval(x + 60, 562, 7, 7, '#ff4d4d', 2.6); });
+  txt(`${HOMES[h].name} · ${SAVE.wallet.toLocaleString()}원${best ? ` · 최고 ${best.toLocaleString()}원` : ''}`, W / 2, 624, 15, INK);
+}
+function render() {
+  const t = performance.now() / 1000;
+  g.save();
+  if (S.mode === 'title') { renderTitle(t); g.restore(); return; }
+  const home = HOMES[S.home], fever = S.fever > 0, crowded = Math.max(...S.cols.map(c => c.length)) >= 9, hot = S.time < 10;
+  if (S.shake > 0 && S.mode === 'play') g.translate((Math.random() - .5) * 9, (Math.random() - .5) * 9);
+  g.fillStyle = fever ? '#ff7eb6' : home.wall; g.fillRect(-10, -10, W + 20, H + 20);
+  if (fever) { g.save(); g.beginPath(); g.rect(-10, -10, W + 20, TOP + 4); g.clip(); rays(218, 80, 320, '#ffd43b', t * .9); g.restore(); }
+  const mood = crowded || hot ? 'panic' : S.happy > 0 || fever ? 'happy' : 'normal';
+  tenant(222, 126, mood, .86); cat(306, 126, mood, 1.12);
+  if (fever) halo(222, 50 - Math.abs(Math.sin(t * 9)) * 9, 21, 4);   // 5콤보면 정리의 신이 된다
+  // 서랍장: 흰 판에 굵은 테두리만
+  rr(3, TOP - 8, W - 6, FLOOR - TOP + 12, 14, PAPER, INK, 3.5);
+  for (const x of [colX(1) - GAP / 2, colX(2) - GAP / 2]) line(`M${x} ${TOP + 4}V${FLOOR - 8}`, 2, '#e6e0d2');
+  S.cols.forEach((col, c) => {
+    if (col.length >= 9 && S.mode === 'play') { g.globalAlpha = .55 + .35 * Math.sin(t * 9); rr(colX(c) - 1, TOP - 4, COLW + 2, FLOOR - TOP + 4, 9, '#ff9d9d'); g.globalAlpha = 1; }
+    if (S.sel !== null && S.sel !== c && col.length < MAX_ROWS) { g.setLineDash([6, 7]); g.lineDashOffset = -t * 24; rr(colX(c) + 3, rowY(col.length) + 3, COLW - 6, ROW - 8, 9, '#fff3bf', INK, 2.4); g.setLineDash([]); }
+  });
+  g.save(); g.beginPath(); g.rect(-10, TOP - 6, W + 20, H); g.clip();
+  const late = [];
+  S.cols.forEach((col, c) => col.forEach((b, i) => {
+    const on = i === col.length - 1 && S.sel === c, sq = Math.sin((b.sq || 0) * Math.PI) * .18;
+    const paint = () => {
+      const wob = on ? Math.sin(t * 14) * .025 : typeof b.t !== 'number' ? Math.sin(t * 5 + c) * .012 : 0;
+      g.save(); g.translate(colX(c) + (b.dx || 0) + COLW / 2, b.y + ROW / 2); g.rotate(wob); g.scale((on ? 1.03 : 1) + sq * .5, (on ? 1.03 : 1) - sq);
+      if (on) rr(-COLW / 2 - 6, -ROW / 2 - 5, COLW + 12, ROW + 8, 17, '#ffd43b', INK, 3);
+      drawer(b.t, -COLW / 2, -ROW / 2, S.home); g.restore();
+    };
+    if (on || b.dx) late.push(paint); else paint();
+  }));
+  late.forEach(f => f());
+  for (const s of S.shut) {
+    const shut = s.wait <= 0, a = shut ? s.life : 1, k = shut ? (a > .7 ? 1 + (1 - a) * .4 : 1.12 * a / .7) : 1;
+    g.save(); g.translate(s.x + COLW / 2, s.y + ROW / 2); g.scale(Math.max(.01, k), Math.max(.01, k)); drawer(s.t, -COLW / 2, -ROW / 2, S.home, shut);
+    if (shut && a > .72) rr(-COLW / 2, -ROW / 2 + 1, COLW, 34, 11, '#fff', INK, 2.8); g.restore();
+  }
+  g.restore();
+  // 위쪽 정보
+  rr(9, 9, 33, 30, 10, PAPER, INK, 3); line('M21 18V30M30 18V30', 4.4);
+  if (S.timeUp > 0) { g.globalAlpha = S.timeUp; rr(48, 4, 304, 40, 20, '#fff'); g.globalAlpha = 1; }
+  const beat = hot && S.mode === 'play' ? Math.abs(Math.sin(t * 7)) * 2 : 0;
+  gauge(62, 11 - beat / 2, 286, 26 + beat, S.time / S.full, hot ? '#ff4d4d' : S.time > S.full ? '#ff9f43' : '#3ecf8e');
+  clockIcon(64, 24, 14, hot ? Math.sin(t * 28) * .25 : 0);
+  g.save(); g.translate(208, 25); const z = 1 + (S.timeUp || 0) * .35; g.scale(z, z); txt(Math.ceil(S.time) + '초', 0, 0, 20, INK); g.restore();
+  const q = 1 + (S.bump || 0) * .1; g.save(); g.translate(12, 65); g.scale(q, q); coin(12, 0, 12); const won = Math.round(S.shown).toLocaleString(); txt(won, 30, 1, won.length > 5 ? 23 : 29, INK, 'left'); g.restore();
+  gauge(32, 91, 92, 15, S.broomReady ? 1 : S.broom / BROOM_NEED, '#58e0b0'); g.save(); g.translate(24, 98); oval(0, 0, 14, 14, PAPER, 3); g.scale(.66, .66); broom(); g.restore();
+  if (hot && S.mode === 'play') bubble(158, 66 + Math.sin(t * 20), '딩동!', 18);
+  else if (S.combo > 1) { const s = 1 + S.comboPop * .45; g.save(); g.translate(160, 82); g.rotate(-.1); g.scale(s, s); star(0, 0, 33, INK, t * .5 + .1); star(0, -2, 33, fever ? '#fff' : '#ff6b6b', t * .5, 3); txt(S.combo, 0, -6, 26, fever ? INK : '#fff'); txt('콤보', 0, 11, 11, fever ? INK : '#fff'); g.restore(); }
+  // 더 꺼내기 버튼
+  button(14, FLOOR + 14, W - 28, 50, '#ffd43b', S.press); g.save(); g.translate(0, S.press * 5);
+  txt('더 꺼내기', W / 2, FLOOR + 33, 23, INK); for (const x of [104, W - 104]) line(`M${x - 8} ${FLOOR + 28}L${x} ${FLOOR + 36} ${x + 8} ${FLOOR + 28}`, 4);
+  gauge(90, FLOOR + 49, 180, 8, Math.max(.05, 1 - S.pushT / pushEvery()), '#ff6b6b'); g.restore();
+  if (fever) rr(4, 4, W - 8, H - 8, 18, null, `hsl(${t * 300},95%,60%)`, 7);
+  if (S.mode === 'pause') {
+    g.fillStyle = home.wall; g.fillRect(-10, -10, W + 20, H + 20);
+    tenant(148, 226, 'normal', 1.6); cat(252, 226, 'normal', 1.4); rr(24, 222, W - 48, 262, 24, INK); rr(24, 216, W - 48, 262, 24, PAPER, INK, 4);
+    txt('잠깐 쉬는 중', W / 2, 254, 32, INK); clockIcon(112, 296, 11); txt('시간 늘리는 법', W / 2 + 14, 297, 18, '#ff4d4d');
+    [['3콤보 만들기', TIME_COMBO3], ['5콤보마다', TIME_COMBO5], ['한 줄 싹 비우기', TIME_EMPTY], ['시계 서랍 옮기기', TIME_CLOCK + B.clock]].forEach(([a, n], i) => { txt(a, 52, 332 + i * 33, 20, INK, 'left'); txt(`+${n}초`, W - 52, 332 + i * 33, 22, '#1fa56b', 'right'); });
+    txt('아무 데나 탭하면 이어서 해요', W / 2, 518, 19, INK);
+  } else if (S.mode === 'over') renderResult(t);
+  if (S.mode !== 'pause') drawFx();
+  g.restore();
+}
+function renderResult(t) {
+  const since = performance.now() - S.overAt, a = Math.min(1, since / 420), s = a < 1 ? 1 + 1.9 * (a - 1) ** 3 + .9 * (a - 1) ** 2 : 1, good = S.newBest;
+  g.globalAlpha = a; g.fillStyle = good ? '#ffd43b' : HOMES[S.home].wall; g.fillRect(-10, -10, W + 20, H + 20); if (good) rays(W / 2, 170, 520, '#ffe680', t * .3); g.globalAlpha = 1;
+  g.save(); g.translate(W / 2, 330); g.scale(Math.max(.01, s), Math.max(.01, s)); g.translate(-W / 2, -330);
+  const came = S.reason === '손님이 왔어요!', glad = S.score >= 5000;
+  tenant(came ? 122 : 150, 176, good || (came && glad) ? 'happy' : came ? 'panic' : 'normal', 1.35);
+  if (came) { guest(234, 176, glad, 1.35); if (a === 1) bubble(236, 48, glad ? '우와, 깨끗해!' : '어… 바빴구나?', 17); } else cat(250, 176, good ? 'happy' : 'normal', 1.3);
+  rr(20, 178, W - 40, 356, 28, INK); rr(20, 171, W - 40, 356, 28, PAPER, INK, 4);
+  txt(S.newBest ? '최고 기록!' : S.reason, W / 2, 207, 29, good ? '#ff4d4d' : INK);
+  const n = [2000, 5000, 9000].filter(v => S.score >= v).length;
+  for (let i = 0; i < 3; i++) { const k = Math.max(0, Math.min(1, (since - 350 - i * 180) / 200)), x = W / 2 + (i - 1) * 62; star(x, 256, 25, '#ece6d8', 0, 3.2); if (i < n && k > 0) star(x, 256, 25 * (k + Math.sin(k * Math.PI) * .4), '#ffd43b', (1 - k) * 2, 3.2); }
+  txt(Math.round(S.shown).toLocaleString() + '원', W / 2, 314, 50, INK);
+  txt(`${S.ranked ? '순위전 최고 ' + SAVE.rank.toLocaleString() : '최고 ' + best.toLocaleString()}원 · 최대 ${S.maxCombo}콤보`, W / 2, 351, 16, '#77717f'); txt(`${Math.floor(S.elapsed)}초 정리 · 늘린 시간 ${S.gained}초`, W / 2, 374, 16, '#1fa56b');
+  homeProgress(410);
+  button(44, 463, W - 88, 48, '#ffd43b', 0); txt('한 판 더!', W / 2, 487, 25, INK);
+  button(44, 550, W - 88, 46, '#58e0b0', 0); txt('돈 쓰러 가기', W / 2, 574, 23, INK);
+  g.restore();
+}
+// ---- 내 집 · 상점 · 뽑기 · 도감 화면 ----
+const $ = id => document.getElementById(id), won = n => Math.round(n).toLocaleString() + '원';
+const TABS = { home: '내 집', shop: '상점', gacha: '뽑기', book: '도감', rank: '순위' };
+let tab = 'home';
+const panelOpen = () => !$('panel').hidden;
+function openPanel(name) { B = bonuses(); cache.clear(); tab = name; $('panel').hidden = false; $('modal').hidden = true; drawPanel(); $('page').scrollTop = 0; }
+$('close').onclick = () => { $('panel').hidden = true; beep(200, .05); };
+const TRUCK = `<svg viewBox="0 0 130 108" aria-hidden="true"><g stroke="${K}" stroke-width="4" stroke-linejoin="round"><path d="M84 46H106L122 64V84H84Z" fill="#ff6b6b"/><path d="M92 53H103L112 64H92Z" fill="#fff"/><rect x="8" y="30" width="78" height="54" rx="4" fill="#fffdf5"/><path d="M47 40 66 56H60V72H34V56H28Z" fill="#ffd43b"/><circle cx="30" cy="86" r="10" fill="${K}"/><circle cx="102" cy="86" r="10" fill="${K}"/></g></svg>`;
+const MACHINE = `<svg viewBox="0 0 170 190" aria-hidden="true"><g stroke="${K}" stroke-width="4.500" stroke-linejoin="round"><rect x="28" y="92" width="114" height="88" rx="14" fill="#ff6b6b"/><circle cx="85" cy="62" r="54" fill="#fffdf5"/>${[[58, 82, '#4d96ff'], [84, 92, '#ffd43b'], [111, 80, '#3ecf8e'], [70, 57, '#ff7eb6'], [99, 53, '#a27bff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="14" fill="${c}"/><path d="M${x - 14} ${y}H${x + 14}"/>`).join('')}<rect x="24" y="106" width="122" height="14" rx="7" fill="#ffd43b"/><circle cx="62" cy="146" r="14" fill="#fffdf5"/><path d="M53 146H71"/><rect x="92" y="134" width="36" height="32" rx="8" fill="${K}"/></g></svg>`;
+
+function houseView() {   // 집을 반으로 자른 단면: 시리즈마다 방 하나
+  const h = HOMES[SAVE.home];
+  const rooms = SERIES.map((s, i) => {
+    const x = 12 + (i % 2) * 168, y = 58 + (i >> 1) * 88, done = setDone(s);
+    return `<g transform="translate(${x} ${y})"><rect width="168" height="88" fill="${s.color}" stroke="${K}" stroke-width="4"/><path d="M2 73H166V86H2Z" fill="${h.wall}"/><path d="M2 73H166" stroke="${K}" stroke-width="3"/><text x="9" y="19" font-size="13" fill="${K}">${s.name}${done ? ' ★' : ''}</text>${s.items.map((it, j) => `<svg x="${4 + j * 40}" y="33" width="42" height="42" viewBox="-25 -25 50 50" ${SAVE.items[it.id] ? '' : 'opacity=".13"'}><g stroke="${K}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round">${ART[it.id]}</g></svg>`).join('')}</g>`;
+  }).join('');
+  return `<svg id="house" viewBox="0 0 360 328" role="img" aria-label="${h.name}"><path d="M4 58 60 6H300L356 58Z" fill="${h.roof}" stroke="${K}" stroke-width="4.500" stroke-linejoin="round"/><text x="180" y="42" text-anchor="middle" font-size="25" fill="#fff" stroke="${K}" stroke-width="6" paint-order="stroke" stroke-linejoin="round">${h.name}</text>${rooms}</svg>`;
+}
+const card = (it, extra = '', i = 0) => { const lv = SAVE.items[it.id]; return `<div class="card${lv ? '' : ' no'}" style="--c:${SERIES[it.series].color};--i:${i}">${art(it.id)}${it.name}<em>${optText(optOf(it))}</em>${extra || (lv && !it.price ? `<span class="tag">Lv.${lv}</span>` : '')}</div>`; };
+const setBox = s => { const n = s.items.filter(it => SAVE.items[it.id]).length; return `<p class="set${n === 4 ? ' on' : ''}">${n === 4 ? '세트효과 발동 중!' : `4개를 다 모으면 (${n}/4)`} ${optText(s.set)}</p>`; };
+function drawPanel() {
+  $('wallet').textContent = won(SAVE.wallet);
+  $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}">${n}</button>`).join('');
+  const next = HOMES[SAVE.home + 1], owned = Object.keys(SAVE.items).length;
+  if (tab === 'home') {
+    const list = Object.entries(B).filter(([, v]) => v > 0).map(e => `<li>${optText(e)}</li>`).join('');
+    $('page').innerHTML = `<canvas id="me" width="360" height="276"></canvas>${houseView()}
+      <div class="move">${next ? `<p>${next.name}<small>정리 수익 ${pct(next.bonus)} (지금 ${pct(HOMES[SAVE.home].bonus)})</small></p><button class="btn red" data-act="move" ${SAVE.wallet < next.price ? 'disabled' : ''}>${SAVE.wallet < next.price ? won(next.price - SAVE.wallet) + ' 부족' : won(next.price) + ' 이사'}</button>` : '<p>더 이사 갈 곳이 없는 최고의 집이에요!</p>'}</div>
+      <h3>지금 받는 효과</h3>${list ? `<ul class="chips">${list}</ul>` : '<p class="note">아직 없어요. 상점에서 첫 가구를 사보세요.</p>'}`;
+  }
+  if (tab === 'shop') $('page').innerHTML = SERIES.filter(s => s.grade === undefined).map(s => `<h3>${s.name}</h3>${setBox(s)}${s.items.map(it => `<div class="row"><div class="pic" style="--c:${s.color}">${art(it.id)}</div><p>${it.name}<span>${optText(it.opt)}</span></p>${SAVE.items[it.id] ? '<button class="btn" disabled>보유 중</button>' : `<button class="btn" data-buy="${it.id}" ${SAVE.wallet < it.price ? 'disabled' : ''}>${won(it.price)}</button>`}</div>`).join('')}`).join('');
+  if (tab === 'gacha') {
+    const d = today(), left = TICKET_DAILY - d.bought;
+    $('page').innerHTML = `<div class="gacha">${MACHINE}<div class="count">뽑기권 ${SAVE.tickets}장</div><div class="pulls"><button class="btn" data-pull="1" ${SAVE.tickets < 1 ? 'disabled' : ''}>1번 뽑기</button><button class="btn" data-pull="10" ${SAVE.tickets < 10 ? 'disabled' : ''}>10번 뽑기</button></div></div>
+      <p class="note">${PITY - SAVE.pity}번 안에 전설이 꼭 나와요.</p>
+      <h3>오늘의 퀘스트<small>매일 새로 바뀌어요</small></h3>${QUESTS.map(q => `<div class="row"><p>${q.name}<span>${Math.min(d[q.key], q.need)} / ${q.need} · 뽑기권 ${q.gift}장</span></p><button class="btn" data-claim="${q.key}" ${claimable(q) ? '' : 'disabled'}>${d.claimed.includes(q.key) ? '받았어요' : claimable(q) ? '받기' : '진행 중'}</button></div>`).join('')}
+      <h3>뽑기권 구하기</h3><div class="row"><p>번 돈으로 사기<span>오늘 ${left}장 남음</span></p><button class="btn" data-act="ticket" ${left && SAVE.wallet >= TICKET_PRICE ? '' : 'disabled'}>${won(TICKET_PRICE)}</button></div><div class="row"><p>뽑기권 충전<span>나중에 열려요</span></p><button class="btn" disabled>준비 중</button></div>
+      <h3>나올 확률</h3><table class="rates">${SERIES.filter(s => s.grade !== undefined).map(s => `<tr><td>${GRADES[s.grade].name}</td><td>${s.name} 4종</td><td>${pct(GRADES[s.grade].rate).slice(1)} (각 ${+(GRADES[s.grade].rate * 25).toFixed(2)}%)</td></tr>`).join('')}</table>
+      <p class="note">같은 아이템이 또 나오면 레벨이 올라 효과가 커져요. Lv.${MAX_LV}를 넘으면 ${GRADES.map(x => `${x.name} ${won(x.back)}`).join(', ')}을 돌려받아요.</p>`;
+  }
+  if (tab === 'rank') $('page').innerHTML = `<div class="gacha" style="background:#ffb86b"><div class="count">내 순위전 최고</div><p class="score">${won(SAVE.rank)}</p><button class="btn red" data-act="ranked">순위전 시작</button></div>
+      <p class="note">순위전에서는 아이템과 집 효과가 모두 꺼져요. 누구나 같은 조건에서 실력으로만 겨뤄요. 번 돈은 그대로 지갑에 들어와요.</p>
+      <h3>전국 순위<small>준비 중</small></h3><p class="set">다른 사람의 점수를 모으는 서버를 연결하면 열려요.</p>
+      <h3>친구 순위<small>준비 중</small></h3><p class="set">로그인과 친구 추가가 생기면 열려요.</p>`;
+  if (tab === 'book') $('page').innerHTML = `<h3>도감 <small>${owned} / ${Object.keys(ITEMS).length}</small></h3>` + SERIES.map((s, i) => `<h3>${s.name}<small>${s.grade === undefined ? '상점' : '뽑기 · ' + GRADES[s.grade].name}</small></h3>${setBox(s)}<div class="grid">${s.items.map(it => card(it)).join('')}</div>`).join('');
+}
+function modal(html, acts) {
+  $('modal').firstElementChild.innerHTML = html + `<div class="acts">${acts.map(([n, , c = ''], i) => `<button class="btn ${c}" data-i="${i}">${n}</button>`).join('')}</div>`;
+  $('modal').hidden = false;
+  $('modal').querySelectorAll('.acts button').forEach(b => { b.onclick = () => { $('modal').hidden = true; const f = acts[b.dataset.i][1]; if (f) f(); }; });
+  const b = $('modal').querySelector('.acts button'); if (b) b.focus();
+}
+function refresh() { drawPanel(); const w = $('wallet'); w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump'); }
+function fanfare() { [523, 659, 784, 1046].forEach((f, i) => beep(f, .16, i * .1)); }
+function askBuy(id) {
+  const it = ITEMS[id], s = SERIES[it.series];
+  modal(`<h4>${it.name} 살까요?</h4><div class="card big" style="--c:${s.color}">${art(id)}${optText(it.opt)}</div>${won(SAVE.wallet)} → ${won(SAVE.wallet - it.price)}`, [['살게요', () => {
+    if (!buyItem(id)) return;
+    refresh(); fanfare();
+    if (setDone(s)) modal(`<h4>${s.name} 완성!</h4><div class="grid">${s.items.map((x, i) => card(x, '', i)).join('')}</div><p class="set on" style="margin:16px 0 0">세트효과 발동! ${optText(s.set)}</p>`, [['좋아요', null]]);
+  }], ['다음에', null, 'white']]);
+}
+function askMove() {
+  const next = HOMES[SAVE.home + 1];
+  modal(`<h4>${next.to} 이사할까요?</h4><p>정리 수익 ${pct(next.bonus)}<br>${won(SAVE.wallet)} → ${won(SAVE.wallet - next.price)}</p>`, [['이사 가자!', () => {
+    if (!buyHome()) return;
+    refresh(); fanfare(); $('page').scrollTop = 0;
+    modal(`<h4>${next.name} 입주!</h4><div class="truck">${TRUCK}</div>가구도 전부 옮겨 왔어요`, [['들어가기', null]]);
+  }, 'red'], ['다음에', null, 'white']]);
+}
+function doPull(n) {
+  const before = SERIES.map(setDone), got = pull(n);
+  if (!got) return;
+  refresh();
+  $('modal').firstElementChild.innerHTML = `<h4>두근두근…</h4><div class="shake">${MACHINE.replace('<svg', '<svg width="150" height="168"')}</div>`; $('modal').hidden = false;
+  for (let i = 0; i < 6; i++) beep(220 + i * 40, .06, i * .13);
+  setTimeout(() => {
+    const top = Math.max(...got.map(x => x.it.grade)), done = SERIES.filter((s, i) => !before[i] && setDone(s));
+    if (top > 0) fanfare(); else beep(700, .15);
+    modal(`<h4>${['뽑기 결과', '영웅 등장!', '전설 등장!'][top]}</h4><div class="${n === 1 ? '' : 'grid'}">${got.map((x, i) => card(x.it, `<span class="tag">${x.back ? '+' + won(x.back) : x.lv === 1 ? 'NEW' : 'Lv.' + x.lv}</span>`, i).replace('class="card', n === 1 ? 'class="card big' : 'class="card')).join('')}</div>${done.map(s => `<p class="set on" style="margin:16px 0 0">${s.name} 완성! ${optText(s.set)}</p>`).join('')}`, [['확인', null], ...(SAVE.tickets >= n ? [['한 번 더', () => doPull(n), 'white']] : [])]);
+  }, 900);
+}
+$('panel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.tab) { tab = b.dataset.tab; beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
+  else if (b.dataset.buy) askBuy(b.dataset.buy);
+  else if (b.dataset.act === 'move') askMove();
+  else if (b.dataset.act === 'ticket') { if (buyTicket()) { refresh(); beep(780, .15); } }
+  else if (b.dataset.act === 'ranked') { $('panel').hidden = true; start(true); }
+  else if (b.dataset.claim) { if (claim(b.dataset.claim)) { refresh(); fanfare(); } }
+  else if (b.dataset.pull) doPull(Number(b.dataset.pull));
+});
+function renderPanel() {   // 지붕 위로 고개를 내민 주인공
+  const c = $('me'); if (!c) return;
+  const old = g; g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); g.clearRect(0, 0, 120, 92);
+  tenant(44, 96, 'normal', .95); cat(92, 94, 'normal', .9); g = old;
+}
+// 게임 모음 화면 안에서 열렸으면 최고 기록을 알려준다
+function report() { if (window.parent !== window) window.parent.postMessage({ type: 'best', score: best }, '*'); }
+report();
+let last = performance.now();
+function frame(now) { const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; if (panelOpen()) renderPanel(); else { update(dt); render(); } requestAnimationFrame(frame); }
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

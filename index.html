@@ -12,75 +12,75 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700;900&display=swap">
 <style>
-  html,body{margin:0;height:100%;background:#1d1b26;overflow:hidden;overscroll-behavior:none}
+  html,body{margin:0;height:100%;background:var(--chrome,#bfe6d9);overflow:hidden;overscroll-behavior:none}
   body{display:flex;align-items:center;justify-content:center}
   canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
-  /* 내 집 · 상점 · 뽑기 · 도감 */
+  /* 색은 노랑, 먹색, 크림색. 테두리는 가장 중요한 버튼에만 두른다 */
   [hidden]{display:none!important}
-  #panel{--ink:#1d1b26;--paper:#fffdf5;--mute:#6f6978;position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;max-width:480px;margin:0 auto;background:var(--paper);color:var(--ink);font-family:"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-  :where(#panel button){font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  #panel button:focus-visible{outline:4px solid #4d96ff;outline-offset:2px}
-  #panel header{flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:3px solid var(--ink);background:#ffd43b}
-  #title{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1;margin:0;font-weight:400;font-size:25px}
-  #close{display:grid;place-items:center;width:44px;height:44px;padding:0;border:3px solid var(--ink);border-radius:14px;background:var(--paper)} #close svg{width:20px;height:20px}
-  .pill{display:flex;align-items:center;gap:6px;padding:5px 12px 6px 7px;border-radius:99px;background:var(--ink);color:#fff;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap} .pill svg{width:21px;height:21px}
+  #panel{--ink:#1d1b26;--ground:#f3f0e9;--line:#e4dfd4;--mute:#6b6575;--sun:#ffd43b;position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;max-width:var(--w,480px);margin:0 auto;background:var(--ground);color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:700;letter-spacing:-.03em;word-break:keep-all;overflow-wrap:anywhere}
+  #panel.room{background:none;pointer-events:none} #panel.room header,#panel.room #page{visibility:hidden} #panel.room #tabs,#panel.room #modal{pointer-events:auto}
+  :where(#panel button){font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #panel button:focus-visible{outline:3px solid #2f6fe0;outline-offset:2px} small{font-weight:700}
+  #panel header{flex:none;display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 10px}
+  #title{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1;margin:0;font-weight:900;font-size:26px;line-height:1.3}
+  #close{display:grid;place-items:center;width:44px;height:44px;margin-left:-4px;padding:0;border:0;border-radius:15px;background:#fff} #close svg{width:19px;height:19px}
+  .pill{display:flex;align-items:center;gap:6px;height:34px;padding:0 13px 0 8px;border-radius:99px;background:#fff;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap} .pill svg{width:21px;height:21px}
   #wallet.bump{animation:bump .3s} @keyframes bump{50%{transform:scale(1.12)}}
-  .btn{padding:9px 14px 10px;border:3px solid var(--ink);border-radius:14px;background:#ffd43b;box-shadow:0 4px 0 var(--ink);font-size:17px;white-space:nowrap}
-  .btn:active{transform:translateY(4px);box-shadow:none}
-  .btn.white{background:var(--paper)} .btn.red{background:#ff6b6b;color:#fff}
-  .btn[disabled]{background:#ebe6da;color:var(--mute);border-color:#b9b3a6;box-shadow:none;transform:translateY(2px);cursor:default}
-  #page{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px 14px 28px}
-  #tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:3px solid var(--ink);background:#fff}
-  #tabs button{position:relative;padding:4px 0 5px;border:0;border-radius:14px;background:none;font-size:14px} #tabs svg{display:block;width:34px;height:34px;margin:0 auto 1px}
-  #tabs button[aria-selected=true]{background:#ffd43b} #tabs button.dot::after{content:"";position:absolute;top:5px;right:calc(50% - 21px);width:9px;height:9px;border:2.5px solid var(--ink);border-radius:50%;background:#ff4d4d}
-  #page h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:26px 2px 10px;font-weight:400;font-size:21px} #page h3 small{font-size:15px;color:var(--mute)}
-  .chipbar{position:sticky;top:-16px;z-index:1;display:flex;gap:7px;margin:-16px -14px 14px;padding:12px 14px;overflow-x:auto;scrollbar-width:none;background:var(--paper)} .chipbar::-webkit-scrollbar{display:none}
-  .chipbar button{flex:none;padding:7px 13px 8px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;font-size:16px} .chipbar button[aria-pressed=true]{background:var(--ink);color:#fff}
-  .set{margin:0 0 14px;padding:12px 14px 13px;border:3px solid var(--ink);border-radius:18px;background:var(--c,#fff);font-size:15px;line-height:1.4}
-  .set b{display:flex;justify-content:space-between;font-weight:400;font-size:19px} .set div{display:flex;align-items:center;gap:7px;margin-top:5px;color:#5b5665} .set div.on{color:var(--ink)}
-  .set i{flex:none;display:grid;place-items:center;width:34px;height:22px;border:2px solid currentColor;border-radius:99px;font-style:normal;font-size:12px} .set div.on i{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .bar{height:16px;margin-top:8px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden} .bar span{display:block;height:100%;border-radius:99px;background:var(--b,#ff6b6b)}
-  .goods{display:grid;grid-template-columns:1fr 1fr;gap:12px} .good{display:flex;flex-direction:column;border:3px solid var(--ink);border-radius:20px;background:#fff;text-align:center;overflow:hidden}
-  .good .art{padding:8px 0;background:var(--c)} .good svg.i{display:block;width:92px;height:92px;margin:0 auto} .good p{flex:1;margin:0;padding:9px 6px 8px;font-size:17px;line-height:1.3} .good p span,.row p span{display:block;font-size:14px;color:#14734f}
-  .good .btn{margin:0 9px 13px} .good .btn[disabled]{margin-bottom:11px}
-  .row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:2px solid #ece6d8} .row>:first-child{flex:1;min-width:0;margin:0;font-size:18px;line-height:1.3}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .card{position:relative;padding:8px 3px 9px;border:3px solid var(--g,var(--ink));border-radius:17px;background:var(--c);text-align:center;font-size:15px;line-height:1.2} .card svg{display:block;width:64px;height:64px;margin:0 auto 3px}
-  .card.no{background:#f1ecdf;color:var(--mute);border:2.5px dashed #b9b3a6} .card.no svg{filter:brightness(0);opacity:.16}
-  .tag{position:absolute;top:-9px;right:-6px;padding:1px 8px 2px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;color:var(--ink);font-size:12px}
-  .grade{display:inline-block;padding:2px 11px 3px;border-radius:99px;background:var(--g);color:#fff;font-size:14px}
-  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none} .chips li{padding:6px 12px 7px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;font-size:15px}
-  .stage{display:flex;align-items:center;gap:12px;margin-bottom:26px;padding:10px 14px 0 6px;border:3px solid var(--ink);border-radius:22px;background:#6fe3bd} .stage #me{flex:none;width:168px;height:140px;margin:0} .stage>div{flex:1;min-width:0;padding-bottom:12px} .stage label{display:block;margin-bottom:4px;font-size:16px}
-  .stage input{box-sizing:border-box;width:100%;margin-bottom:10px;padding:9px 11px;border:3px solid var(--ink);border-radius:13px;background:#fff;color:var(--ink);font:inherit;font-size:18px} .stage input:focus{outline:4px solid #4d96ff;outline-offset:1px} .stage .btn{width:100%}
-  .look{padding:4px 2px 9px;border:3px solid #d8d1c2;border-radius:17px;background:#fff;font-size:15px} .look canvas{display:block;width:84px;height:76px;margin:0 auto 5px} .look[aria-pressed=true]{border-color:var(--ink);background:#ffd43b}
-  .switch{display:grid;grid-template-columns:1fr 1fr;margin:20px 0 12px;border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff} .switch button{padding:9px 0 10px;border:0;background:none;font-size:18px} .switch button[aria-pressed=true]{background:var(--ink);color:#fff}
-  .rank{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 6px;border-bottom:2px solid #ece6d8;font-size:18px} .rank.mine{border:3px solid var(--ink);border-radius:16px;background:#fff3bf} .rank b{flex:none;display:grid;place-items:center;min-width:34px;height:34px;border-radius:99px;font-weight:400}
-  .rank .p1,.rank .p2,.rank .p3{border:2.5px solid var(--ink);box-sizing:border-box;background:#ffd43b} .rank .p2{background:#d6d9e6} .rank .p3{background:#f0a56b} .rank canvas{flex:none;width:52px;height:48px} .rank span{flex:1;min-width:0} .rank em{font-style:normal;font-variant-numeric:tabular-nums} .rank button,.quiet{border:0;background:none;color:var(--mute);font-size:14px;text-decoration:underline;padding:10px 4px}
-  .quiet{display:block;margin:22px auto 0} #addFriend{display:flex;gap:8px;margin-top:10px} #addFriend input{box-sizing:border-box;flex:1;min-width:0;padding:8px 11px;border:3px solid var(--ink);border-radius:13px;background:#fff;color:var(--ink);font:inherit;font-size:18px;text-transform:uppercase}
-  .dress{display:block;margin:14px auto 0} #house{display:block;width:100%} #me{display:block;width:120px;height:92px;margin:-6px auto -7px}
-  .move{margin-top:16px;padding:14px;border:3px solid var(--ink);border-radius:20px;background:#bfe6ff;font-size:20px} .move>div:first-child{display:flex;align-items:center;gap:12px} .move p{flex:1;margin:0;line-height:1.3} .move small{display:block;font-size:14px;color:#3d3947}
-  .gacha{padding:16px 14px 20px;border:3px solid var(--ink);border-radius:24px;background:#a27bff;text-align:center} .gacha svg{display:block;width:150px;height:168px;margin:0 auto 4px}
-  .pulls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-  .count{display:inline-block;padding:5px 16px 6px;border-radius:99px;background:var(--ink);color:#ffd43b;font-size:18px} .score{margin:10px 0 14px;font-size:44px;line-height:1}
-  .rates{width:100%;border-collapse:collapse;font-size:16px} .rates td{padding:8px 4px;border-bottom:2px solid #ece6d8} .rates td:last-child{text-align:right}
-  .note{margin:10px 2px 0;font-size:14px;line-height:1.5;color:var(--mute)}
-  #modal{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:20px;background:rgba(29,27,38,.82);overflow:auto}
-  #modal>div{width:100%;max-width:400px;padding:22px 16px 20px;border:3px solid var(--ink);border-radius:26px;background:var(--paper);text-align:center;line-height:1.5;animation:pop .25s} @keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.04)}}
-  #modal h4{margin:0 0 14px;font-weight:400;font-size:26px} #modal .big{width:156px;margin:0 auto 14px;font-size:18px} #modal .big svg{width:120px;height:120px}
-  #modal .grid .card{animation:flip .35s backwards;animation-delay:calc(var(--i)*90ms)} #modal .grid.ten{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))} @keyframes flip{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.15)}}
-  #modal .set{margin:16px 0 0;text-align:left} #modal .acts{display:flex;justify-content:center;gap:10px;margin-top:20px}
+  .btn{min-height:42px;padding:8px 15px 9px;border:0;border-radius:14px;background:var(--ink);color:#fff;font-size:15px;white-space:nowrap} .btn:active{transform:scale(.97)}
+  .btn.white{background:#e9e4d8;color:var(--ink)}
+  .btn.red{border:3px solid var(--ink);border-radius:16px;background:var(--sun);color:var(--ink);box-shadow:0 4px 0 var(--ink);font-weight:900;font-size:17px} .btn.red:active{transform:translateY(4px);box-shadow:none}
+  .btn[disabled]{border:0;background:#e9e4d8;color:var(--mute);box-shadow:none;transform:none;cursor:default}
+  #page{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 16px 28px}
+  #tabs{flex:none;box-sizing:border-box;height:calc(66px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);padding:6px 8px env(safe-area-inset-bottom);background:#fff}
+  #tabs button{position:relative;padding:3px 0 0;border:0;background:none;color:#77717f;font-size:11.5px} #tabs svg{display:block;width:29px;height:29px;margin:0 auto 1px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+  #tabs button[aria-selected=true]{color:var(--ink)} #tabs button[aria-selected=true] svg{fill:var(--sun)} #tabs button.dot::after{content:"";position:absolute;top:3px;right:calc(50% - 18px);width:9px;height:9px;border:2px solid #fff;border-radius:50%;background:#ff5a4f}
+  #page h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:28px 2px 11px;font-weight:900;font-size:19px} #page h3 small{font-size:14px;color:var(--mute)}
+  .chipbar{position:sticky;top:-8px;z-index:1;display:flex;gap:19px;margin:-8px -16px 14px;padding:6px 18px 0;overflow-x:auto;scrollbar-width:none;background:var(--ground)} .chipbar::-webkit-scrollbar{display:none}
+  .chipbar button{flex:none;min-height:42px;padding:6px 1px 7px;border:0;border-bottom:3px solid transparent;background:none;color:#77717f;font-size:16px} .chipbar button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:900}
+  .set{margin:0 0 14px;padding:16px 18px 17px;border-radius:22px;background:#fff;font-size:14px;line-height:1.5} .set b{display:flex;justify-content:space-between;gap:10px;font-weight:900;font-size:17px} .set .on{margin-top:4px;color:var(--mute)}
+  .set.dark{background:var(--ink);color:#fff} .set.dark b span{color:var(--sun)} .segs{display:flex;gap:5px;margin:11px 0 9px} .segs i{flex:1;height:6px;border-radius:3px;background:#494657} .segs i.y{background:var(--sun)}
+  .fx{display:flex;gap:9px;color:#b9b4c6} .fx span{flex:none;width:28px} .fx.y{color:var(--sun)}
+  .bar{height:8px;margin-top:9px;border-radius:99px;background:var(--line);overflow:hidden} .bar span{display:block;height:100%;border-radius:99px;background:var(--ink)}
+  .goods{display:grid;grid-template-columns:1fr 1fr;gap:11px} .good{display:flex;flex-direction:column;padding:9px;border-radius:22px;background:#fff}
+  .good .art{padding:10px 0;border-radius:16px;background:var(--c)} .good svg.i{display:block;width:84px;height:84px;margin:0 auto} .good p{flex:1;margin:0;padding:10px 4px 11px;font-size:15.5px;font-weight:900;line-height:1.35} .good p span,.row p span{display:block;font-size:13px;font-weight:700;color:var(--mute)}
+  .row{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:13px 14px 13px 17px;border-radius:19px;background:#fff} .row>:first-child{flex:1;min-width:0;margin:0;font-size:15.5px;line-height:1.35} .row small{color:var(--mute)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .card{position:relative;padding:10px 3px 11px;border:0;border-radius:18px;background:var(--c);text-align:center;font-size:13px;line-height:1.25} .card svg{display:block;width:62px;height:62px;margin:0 auto 5px}
+  .card.no{background:#e9e4d8;color:var(--mute)} .card.no svg{filter:brightness(0);opacity:.15}
+  .tag{position:absolute;top:6px;right:6px;padding:2px 7px;border-radius:99px;background:var(--ink);color:#fff;font-size:11px}
+  .grade{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--g);color:#fff;font-size:12px;letter-spacing:0;vertical-align:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none} .chips li{padding:8px 13px;border-radius:99px;background:#fff;font-size:14px}
+  .stage{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:10px 16px 0 6px;border-radius:24px;background:var(--wall)} .stage #me{flex:none;width:168px;height:140px;margin:0} .stage>div{flex:1;min-width:0;padding-bottom:12px} .stage label{display:block;margin-bottom:5px;font-size:13.5px}
+  .stage input,#addFriend input{box-sizing:border-box;min-width:0;border:0;border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:17px} .stage input{width:100%;margin-bottom:9px;padding:9px 12px} #panel input:focus{outline:3px solid #2f6fe0} .stage .btn{width:100%}
+  .look{padding:5px 2px 11px;border:0;border-radius:19px;background:#fff;font-size:13.5px} .look canvas{display:block;width:84px;height:76px;margin:0 auto 6px} .look[aria-pressed=true]{background:var(--sun);box-shadow:inset 0 0 0 3px var(--ink)}
+  .switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:22px 0 12px;padding:4px;border-radius:17px;background:#e4dfd4} .switch button{min-height:42px;border:0;border-radius:13px;background:none;color:var(--mute);font-size:15.5px} .switch button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:900}
+  .rank{display:flex;align-items:center;gap:8px;margin-bottom:7px;padding:5px 15px 5px 8px;border-radius:18px;background:#fff;font-size:15.5px} .rank.mine{background:var(--sun)} .rank b{flex:none;display:grid;place-items:center;min-width:32px;height:32px;border-radius:99px;font-weight:900}
+  .rank .p1,.rank .p2,.rank .p3{background:var(--ink);color:var(--sun)} .rank .p2,.rank .p3{color:#fff} .rank canvas{flex:none;width:52px;height:48px} .rank span{flex:1;min-width:0} .rank em{font-style:normal;font-weight:900;font-variant-numeric:tabular-nums} .rank button,.quiet{border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline;padding:13px 4px}
+  .quiet{display:block;margin:18px auto 0} #addFriend{display:flex;gap:8px;margin-top:12px} #addFriend input{flex:1;padding:8px 13px;background:var(--ground);text-transform:uppercase}
+  .dress{display:block;margin:14px auto 0} #house{display:block;width:100%} #me{display:block;width:120px;height:92px;margin:0 auto -7px}
+  .move{margin-top:18px;padding:16px 16px 18px;border-radius:22px;background:#fff;font-size:17px;font-weight:900} .move>div:first-child{display:flex;align-items:center;gap:12px} .move p{flex:1;margin:0;line-height:1.35} .move small{display:block;font-size:13px;color:var(--mute)}
+  .hero{padding:20px 16px 22px;border-radius:26px;background:#dccffa;text-align:center} .hero.sun{background:var(--sun)} .hero svg{display:block;width:142px;height:159px;margin:0 auto 10px}
+  .pulls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px} .pulls .btn{min-height:52px;font-size:17px}
+  .count{display:inline-block;padding:5px 14px 6px;border-radius:99px;background:var(--ink);color:#fff;font-size:14px} .score{margin:9px 0 13px;font-size:44px;font-weight:900;line-height:1.1;letter-spacing:-.05em}
+  .rates{width:100%;border-collapse:collapse;font-size:14px} .rates td{padding:11px 4px;border-bottom:1.5px solid var(--line)} .rates td:last-child{text-align:right}
+  .note{margin:11px 2px 0;font-size:13px;line-height:1.6;color:var(--mute)}
+  #modal{position:absolute;inset:0;z-index:3;display:flex;padding:20px;background:rgba(29,27,38,.72);overflow:auto}
+  #modal>div{box-sizing:border-box;margin:auto;width:100%;max-width:390px;padding:26px 18px 20px;border-radius:28px;background:var(--ground);text-align:center;line-height:1.55;animation:pop .22s} @keyframes pop{0%{transform:scale(.9);opacity:0}}
+  #modal h4{margin:0 0 14px;font-weight:900;font-size:23px;line-height:1.3} #modal .big{width:156px;margin:0 auto 14px;font-size:15px} #modal .big svg{width:120px;height:120px}
+  #modal .grid .card{animation:flip .35s backwards;animation-delay:calc(var(--i)*90ms)} #modal .grid.ten{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))} @keyframes flip{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.1)}}
+  #modal .set{margin:16px 0 0;text-align:left} #modal .acts{display:flex;gap:9px;margin-top:20px} #modal .acts .btn{flex:1;min-height:50px;font-size:16px}
   .shake svg{animation:shake .12s infinite} @keyframes shake{0%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}100%{transform:rotate(-5deg)}}
-  .truck{overflow:hidden;height:110px;margin-bottom:12px;border:3px solid var(--ink);border-radius:16px;background:linear-gradient(#bfe6ff 76%,#77717f 76%)} .truck svg{width:130px;height:108px;animation:drive 2s ease-in-out both} @keyframes drive{0%{transform:translateX(-240px)}100%{transform:translateX(40px)}}
-  @media(max-width:340px){.goods{gap:8px} .pill{font-size:15px} #title{font-size:21px}}
+  .truck{overflow:hidden;height:110px;margin-bottom:12px;border-radius:18px;background:linear-gradient(#c3e2f7 76%,#77717f 76%)} .truck svg{width:130px;height:108px;animation:drive 2s ease-in-out both} @keyframes drive{0%{transform:translateX(-240px)}100%{transform:translateX(40px)}}
+  @media(max-width:340px){.goods{gap:8px} .pill{font-size:13px} #title{font-size:21px} .chipbar{gap:14px}}
   @media(prefers-reduced-motion:reduce){#panel *{animation:none!important}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="정리의 신 게임"></canvas>
 <section id="panel" hidden aria-label="내 집">
-  <header><button id="close" aria-label="닫기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7" fill="none" stroke="#1d1b26" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="title"></h2><span class="pill" id="tickets"></span><span class="pill" id="wallet"></span></header>
+  <header><button id="close" aria-label="닫기"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7" fill="none" stroke="#1d1b26" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="title"></h2><span class="pill" id="tickets"></span><span class="pill" id="wallet"></span></header>
   <div id="page"></div>
   <nav id="tabs" role="tablist"></nav>
   <div id="modal" hidden><div></div></div>
@@ -89,8 +89,10 @@
 'use strict';
 // 규칙: 맨 아래 서랍을 하나 골라 다른 줄로 옮긴다. 같은 서랍 3개가 이어지면 착착착 닫히며 사라진다.
 // ---- 조절하기 쉬운 값들 ----
-const W = 360, H = 640;
-const MAX_ROWS = 11;                  // 한 줄이 이보다 길어지면 끝
+const W = 360;
+const MIN_H = 664;
+let H = MIN_H, EDGE = 0, SAFE_T = 0, SAFE_B = 0, NAV_H = 66;   // 높이는 폰에 맞춰 길어진다(최소 MIN_H). 화면이 짧으면 양옆에 EDGE만큼 여유가 생긴다. SAFE는 노치와 홈 막대 자리
+const MAX_ROWS = 12;                  // 한 줄이 이보다 길어지면 끝
 const START_TIME = 60, MAX_TIME = 120;  // 시작 시간과 모을 수 있는 최대 시간(초)
 const TIME_CLEAR = 1;                   // 착착착 한 번마다. 한꺼번에 4개 이상이면 1초씩 더
 const TIME_COMBO3 = 3, TIME_COMBO5 = 5; // 3콤보에 한 번, 5콤보마다 늘어나는 시간
@@ -111,24 +113,36 @@ const KINDS = [   // 서랍 색, 옷의 포인트 색
 ];
 // 번 돈을 내고 이사한다. bonus: 그 집에 사는 동안 늘어나는 정리 수익
 const HOMES = [
-  { name: '원룸', to: '원룸으로', price: 0, bonus: 0, look: 0, wall: '#ffb86b', dot: '#ffa64a', roof: '#ff6b6b' },
-  { name: '투룸', to: '투룸으로', price: 200000, bonus: .005, look: 1, wall: '#6fe3bd', dot: '#4fd3a8', roof: '#3ecf8e' },
-  { name: '빌라', to: '빌라로', price: 700000, bonus: .01, look: 5, wall: '#ffb3a0', dot: '#ff9c85', roof: '#e8623f' },
-  { name: '아파트', to: '아파트로', price: 2000000, bonus: .015, look: 2, wall: '#7cc8ff', dot: '#5ab6f8', roof: '#4d96ff' },
-  { name: '타운하우스', to: '타운하우스로', price: 5000000, bonus: .02, look: 6, wall: '#b9e27c', dot: '#a3d35f', roof: '#5fa83a' },
-  { name: '펜트하우스', to: '펜트하우스로', price: 12000000, bonus: .03, look: 3, wall: '#c3a8ff', dot: '#ae8df8', roof: '#a27bff' },
-  { name: '한옥 대저택', to: '한옥 대저택으로', price: 30000000, bonus: .04, look: 7, wall: '#ffa9c9', dot: '#ff93ba', roof: '#4a5568' },
-  { name: '神의 궁전', to: '神의 궁전으로', price: 80000000, bonus: .05, look: 4, wall: '#ffe27a', dot: '#ffd43b', roof: '#ff9f1a' },
+  { name: '원룸', to: '원룸으로', price: 0, bonus: 0, look: 0, wall: '#ffdcb2', roof: '#ff6b6b' },
+  { name: '투룸', to: '투룸으로', price: 200000, bonus: .005, look: 1, wall: '#bfe6d9', roof: '#3ecf8e' },
+  { name: '빌라', to: '빌라로', price: 700000, bonus: .01, look: 5, wall: '#ffd2c5', roof: '#e8623f' },
+  { name: '아파트', to: '아파트로', price: 2000000, bonus: .015, look: 2, wall: '#c3e2f7', roof: '#4d96ff' },
+  { name: '타운하우스', to: '타운하우스로', price: 5000000, bonus: .02, look: 6, wall: '#d8ebb8', roof: '#5fa83a' },
+  { name: '펜트하우스', to: '펜트하우스로', price: 12000000, bonus: .03, look: 3, wall: '#dccffa', roof: '#a27bff' },
+  { name: '한옥 대저택', to: '한옥 대저택으로', price: 30000000, bonus: .04, look: 7, wall: '#fbd0df', roof: '#4a5568' },
+  { name: '神의 궁전', to: '神의 궁전으로', price: 80000000, bonus: .05, look: 4, wall: '#ffeaa6', roof: '#ff9f1a' },
 ];
-const TOP = 132, ROW = 38, COLW = 112, GAP = 6, LEFT = 6, FLOOR = TOP + MAX_ROWS * ROW + 6;
+const ROW = 38, COLW = 112, GAP = 6, LEFT = 6, BOARD = MAX_ROWS * ROW + 6;
+let TOP = 126, FLOOR = TOP + BOARD, ROOMY = 0;   // ROOMY: 긴 폰에서 남는 높이를 쓰는 정도(0~1)
 
 const cv = document.getElementById('c'), gMain = cv.getContext('2d');
 let g = gMain;
+const probe = document.createElement('div');
+probe.style.cssText = 'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)'; document.body.append(probe);
 function resize() {
-  const s = Math.min(innerWidth / W, innerHeight / H), d = window.devicePixelRatio || 1;
-  cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
-  cv.width = Math.round(W * s * d); cv.height = Math.round(H * s * d);
-  gMain.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  const css = getComputedStyle(probe), st = parseFloat(css.paddingTop) || 0, sb = parseFloat(css.paddingBottom) || 0, d = window.devicePixelRatio || 1;
+  const s = Math.min(innerWidth / W, (innerHeight - st - sb) / MIN_H);
+  H = innerHeight / s; EDGE = Math.min(40, Math.max(0, (innerWidth / s - W) / 2)); const wide = W + EDGE * 2; SAFE_T = st / s; SAFE_B = sb / s; NAV_H = (66 + sb) / s;
+  const extra = H - SAFE_T - SAFE_B - MIN_H; ROOMY = Math.max(0, Math.min(1, extra / 45));
+  TOP = SAFE_T + 126 + ROOMY * 38; FLOOR = TOP + BOARD;
+  cv.style.width = wide * s + 'px'; cv.style.height = innerHeight + 'px'; document.documentElement.style.setProperty('--w', wide * s + 'px');
+  cv.width = Math.round(wide * s * d); cv.height = Math.round(innerHeight * d);
+  gMain.setTransform(cv.width / wide, 0, 0, cv.height / H, EDGE * cv.width / wide, 0);
+}
+let chromeNow = '';
+function chrome(color) {   // 게임 바깥(상태 표시줄, 양옆)도 화면과 같은 색으로
+  if (color === chromeNow) return;
+  chromeNow = color; document.documentElement.style.setProperty('--chrome', color); document.querySelector('meta[name=theme-color]').content = color;
 }
 addEventListener('resize', resize); resize();
 
@@ -335,12 +349,12 @@ let S = { mode: 'title', cols: [[], [], []], fx: [], pops: [], shut: [], coins: 
 
 function start(ranked = false) {   // ranked: 순위전. 아이템과 집 효과를 모두 끄고 실력만 겨룬다
   B = bonuses(); if (ranked) for (const k in B) B[k] = 0;
-  cache.clear();
+  cache.clear(); $('panel').hidden = true;
   S = { mode: 'play', ranked, cols: [[], [], []], sel: null, home: SAVE.home, score: 0, time: START_TIME + B.start, full: START_TIME + B.start, elapsed: 0,
         combo: 0, maxCombo: 0, comboT: 0, fever: 0, broom: 0, broomReady: false, clears: 0, clockReady: false, gained: 0, timeUp: 0, pushT: PUSH_START,
         happy: 0, comboPop: 0, shown: 0, bump: 0, press: 0, fx: [], pops: [], shut: [], coins: [], shake: 0, reason: '', newBest: false, overAt: 0 };
   for (let i = 0; i < 4; i++) pushRow();
-  pop(ranked ? '순위전 시작!' : '정리 시작!', W / 2, 380, '#ffd43b', 44); beep(520, .1); beep(780, .18, .12);
+  pop(ranked ? '순위전 시작!' : '정리 시작!', W / 2, TOP + 248, '#ffd43b', 40); beep(520, .1); beep(780, .18, .12);
 }
 const kindCount = () => S.elapsed < 25 ? 3 : S.elapsed < 70 ? 4 : 5;
 // 시간을 많이 벌어 오래 버티면(2분부터) 서랍이 조금씩 더 빨리 나온다
@@ -365,7 +379,7 @@ function pushRow() {
 // 바구니를 누르면 한 줄 더 꺼낸다. 바로 끝나 버릴 상황이면 막는다
 function pullRow() {
   S.press = 1;
-  if (S.cols.some(col => col.length >= MAX_ROWS)) { S.shake = .2; pop('더 꺼내면 넘쳐요!', W / 2, 520, '#fff', 18); beep(140, .1); return; }
+  if (S.cols.some(col => col.length >= MAX_ROWS)) { S.shake = .2; pop('더 꺼내면 넘쳐요!', W / 2, FLOOR - 36, '#fff', 17); beep(140, .1); return; }
   beep(220, .06); pushRow();
 }
 function runLength(col) {
@@ -380,8 +394,8 @@ function runLength(col) {
 function addTime(sec, why) {
   const n = S.elapsed > TIME_HALF_AFTER ? sec / 2 : sec;
   S.time = Math.min(MAX_TIME, S.time + n); S.gained += n; S.timeUp = 1;
-  if (!why) { S.pops.push({ text: `+${n}초`, x: 318, y: 66, color: '#7dffb2', size: 20, life: .8 }); return; }   // 자주 뜨는 건 시계 옆에 작게
-  S.pops.push({ text: `${why} +${+n.toFixed(1)}초`, x: W / 2, y: 168 + S.pops.filter(p => p.time).length * 34, color: '#7dffb2', size: 27, life: 1.15, time: true });
+  if (!why) { S.pops.push({ text: `+${n}초`, x: 318, y: SAFE_T + 64, color: '#ffd43b', size: 18, life: .8 }); return; }   // 자주 뜨는 건 시계 옆에 작게
+  S.pops.push({ text: `${why} +${+n.toFixed(1)}초`, x: W / 2, y: TOP + 36 + S.pops.filter(p => p.time).length * 36, color: '#fffdf5', size: 24, life: 1.15, time: true });
   beep(660, .1, .12); beep(990, .16, .22);
 }
 function earn(base, x, y, kind) {   // kind: 정리한 서랍 종류. 아이템 옵션은 여기서 더해진다
@@ -390,7 +404,7 @@ function earn(base, x, y, kind) {   // kind: 정리한 서랍 종류. 아이템 
   S.maxCombo = Math.max(S.maxCombo, S.combo);
   if (S.combo === 3) addTime(TIME_COMBO3, '3콤보!');
   if (S.combo % FEVER_AT === 0) {
-    addTime(TIME_COMBO5, S.combo + '콤보!'); S.fever = FEVER_TIME + B.fever; pop('정리의 신! 2배', W / 2, 330, '#ffd43b', 38); beep(880, .25, .25); }
+    addTime(TIME_COMBO5, S.combo + '콤보!'); S.fever = FEVER_TIME + B.fever; pop('정리의 신! 2배', W / 2, TOP + 198, '#ffd43b', 34); beep(880, .25, .25); }
   const p = Math.round(base * (1 + (S.combo - 1) * (.1 + B.combo)) * (S.fever > 0 ? 2 + B.feverX : 1) * (1 + B.money + (B['kind' + kind] || 0)) / 10) * 10;
   S.score += p; throwCoins(x, y, Math.min(8, 3 + S.combo));
   pop('+' + p.toLocaleString() + '원', x, y + 14, '#ffd43b', 24);
@@ -429,7 +443,7 @@ function openSpecial(c) {
   } else {
     let n = 0;
     for (let i = 0; i < 3; i++) { n += Math.min(2, S.cols[i].length); shutBottom(i, 2); }
-    S.shake = .3; pop('대청소!', W / 2, y + 40, '#bfe9ff', 28);
+    S.shake = .3; pop('대청소!', W / 2, y + 40, '#fffdf5', 26);
     earn((80 * n + 100) * (1 + B.broom), x, y);
   }
   for (let i = 0; i < 3; i++) resolve(i);
@@ -445,17 +459,17 @@ function tapCol(c) {
   beep(300, .05); if (special) openSpecial(c); else resolve(c);
 }
 function quit() {   // 중간에 그만두고 홈으로. 그때까지 번 돈은 지갑에 들어간다
-  S.mode = 'play'; end(''); S.mode = 'title';
+  S.mode = 'play'; end(''); showRoom();
 }
 function end(reason) {
   if (S.mode !== 'play') return;
-  S.mode = 'over'; S.reason = reason; S.overAt = performance.now(); S.sel = null;
+  S.mode = 'over'; S.reason = reason; S.overAt = performance.now(); S.sel = null; S.pops = [];
   S.newBest = S.score > best;
   if (S.newBest) { best = S.score; save('drawer-best', best); }
   total += S.score; save('drawer-total', total); SAVE.wallet += S.score;
   const d = today(); if (S.elapsed >= 20) d.plays++; d.clears += S.clears; d.combo = Math.max(d.combo, S.maxCombo);
   if (S.ranked) SAVE.rank = Math.max(SAVE.rank, S.score);
-  store(); report(); if (S.ranked) syncMe().catch(() => {});
+  store(); report(); if (S.ranked) { board = null; syncMe().catch(() => {}); }
   if (S.newBest) confetti();
   beep(160, .4);
 }
@@ -478,7 +492,7 @@ let tick;
 if (canSwitch) { tick = document.createElement('label'); tick.style.display = 'none'; tick.setAttribute('aria-hidden', 'true'); tick.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.append(tick); }
 function buzz(ms) { if (canBuzz && SAVE.buzz) try { if (canVibrate) navigator.vibrate(ms); else tick.click(); } catch (e) {} }
 function toggleBuzz() { if (!canBuzz) return; SAVE.buzz = !SAVE.buzz; store(); buzz(30); beep(SAVE.buzz ? 520 : 240, .06); }
-function buzzButton(x, y) { button(x, y, 88, 36, canBuzz && SAVE.buzz ? '#ffd43b' : PAPER, 0); txt(!canBuzz ? '진동 불가' : SAVE.buzz ? '진동 켬' : '진동 끔', x + 44, y + 19, 17, canBuzz ? INK : '#77717f'); }
+function buzzButton(x, y) { rr(x, y, 80, 30, 15, '#fff'); oval(x + 15, y + 15, 4.5, 4.5, canBuzz && SAVE.buzz ? '#22b573' : '#c9c3b6'); txt(!canBuzz ? '진동 불가' : SAVE.buzz ? '진동 켬' : '진동 끔', x + 47, y + 16, 13, canBuzz ? INK : MUTE); hit(x - 4, y - 8, 88, 46, toggleBuzz); }
 let ac;
 function beep(f, d, delay = 0) {
   try {
@@ -492,24 +506,25 @@ function beep(f, d, delay = 0) {
 }
 
 // ---- 입력 ----
+let hits = [];   // 화면을 그릴 때 누를 수 있는 자리를 함께 적어 둔다
+const hit = (x, y, w, h, run) => hits.push({ x, y, w, h, run });
 function act(x, y) {
-  if (S.mode === 'title') { if (y > 556) openPanel(Object.keys(TABS)[Math.max(0, Math.min(4, Math.floor((x - 10) / 68)))]); else if (x > 252 && y > 130 && y < 188) toggleBuzz(); else if (x < 108 && y > 130 && y < 188) openPanel('me'); else if (x > 36 && x < 324 && y > 482 && y < 550) start(); return; }
-  if (S.mode === 'over') { if (performance.now() - S.overAt > 700) { if (y > 536) { if (x > 222) S.mode = 'title'; else openPanel('home'); } else if (x > 40 && x < 320 && y > 458) start(S.ranked); } return; }
-  if (S.mode === 'pause') { if (x > 240 && y < 62) toggleBuzz(); else if (y > 495 && y < 553) S.mode = 'play'; else if (y >= 556 && y < 614) quit(); return; }
-  if (x < 54 && y < 54) { S.mode = 'pause'; return; }
-  if (y > FLOOR) return pullRow();
+  if (S.mode !== 'play') { const b = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (b) b.run(); return; }
+  if (x < 60 && y < SAFE_T + 54) { S.mode = 'pause'; return; }
+  if (y > FLOOR + 6) return pullRow();
   if (y > TOP - 10) tapCol(Math.max(0, Math.min(2, Math.floor(x / (W / 3)))));
 }
+const ready = () => performance.now() - S.overAt > 700;   // 끝나자마자 잘못 누르지 않게
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   const r = cv.getBoundingClientRect();
-  act((e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height);
+  act((e.clientX - r.left) * (W + EDGE * 2) / r.width - EDGE, (e.clientY - r.top) * H / r.height);
 });
 addEventListener('keydown', e => {
   if (panelOpen()) { if (e.key === 'Escape') ($('modal').hidden ? $('close') : $('modal').querySelector('.acts button:last-child') || $('modal')).click(); return; }
-  if (e.repeat) return;
+  if (e.repeat || e.target.closest('button,input')) return;
   const c = { '1': 0, '2': 1, '3': 2, ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 }[e.key];
-  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); act(W / 2, S.mode === 'play' ? FLOOR + 40 : S.mode === 'title' ? 514 : S.mode === 'over' ? 487 : 520); }
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.mode === 'play') pullRow(); else if (S.mode === 'pause') S.mode = 'play'; else if (S.mode === 'title') start(); else if (S.mode === 'over' && ready()) start(S.ranked); }
   else if (e.key === 'Escape' && S.mode === 'play') S.mode = 'pause'; else if (e.key === 'Escape' && S.mode === 'pause') S.mode = 'play';
   else if (c !== undefined && S.mode === 'play') { e.preventDefault(); tapCol(c); }
 });
@@ -554,10 +569,13 @@ function update(dt) {
 
 // ---- 그리기 도구 ----
 // 그림 원칙: 단색 면 + 굵은 먹선. 그러데이션, 광택, 잔무늬는 쓰지 않는다
-const INK = '#1d1b26', PAPER = '#fffdf5', PI2 = Math.PI * 2;
-let weight = 800;   // Jua 글꼴을 못 받으면 기본 글꼴을 굵게 쓴다
+const INK = '#1d1b26', PAPER = '#fffdf5', GROUND = '#f3f0e9', LANE = '#e6e1d5', SUN = '#ffd43b', RED = '#ff5a4f', MUTE = '#6b6575', PI2 = Math.PI * 2;
 const cache = new Map();
-if (document.fonts) document.fonts.load('20px Jua', '착서랍').then(f => { if (f.length) { weight = 400; cache.clear(); } }).catch(() => {});
+if (document.fonts) {   // 글자가 늦게 바뀌지 않도록, 이 파일에 나오는 글자를 처음에 모두 받아 둔다
+  document.fonts.addEventListener('loadingdone', () => cache.clear());
+  const used = [...new Set(document.currentScript.textContent)].join('');
+  for (const w of [700, 900]) document.fonts.load(w + ' 20px "Noto Sans KR"', used).catch(() => {});
+}
 addEventListener('resize', () => cache.clear());
 
 function rr(x, y, w, h, r, fill, stroke, lw) {
@@ -575,7 +593,7 @@ function oval(x, y, a, b, fill, lw) {
   if (lw) { g.strokeStyle = INK; g.lineWidth = lw; g.stroke(); }
 }
 function line(d, lw = 3, color = INK) { g.strokeStyle = color; g.lineWidth = lw; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(d)); }
-function font(size, align) { g.font = `${weight} ${size}px "Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif`; g.textAlign = align; g.textBaseline = 'middle'; }
+function font(size, align) { g.font = `${size < 16 ? 700 : 900} ${size}px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif`; if ('letterSpacing' in g) g.letterSpacing = -size * .035 + 'px'; g.textAlign = align; g.textBaseline = 'middle'; }
 function txt(s, x, y, size, color, align = 'center') { font(size, align); g.fillStyle = color; g.fillText(s, x, y); }
 // 자주 그리는 그림은 한 번만 그려 두고 다시 쓴다
 function sprite(key, w, h, draw) {
@@ -601,10 +619,9 @@ function rays(x, y, r, color, spin) {
 function button(x, y, w, h, fill, press) {   // 먹색 그림자가 딱 떨어지는 납작한 버튼
   rr(x, y + 5, w, h, 16, INK, INK, 3); rr(x, y + press * 5, w, h, 16, fill, INK, 3);
 }
-function gauge(x, y, w, h, p, color) {
-  rr(x, y, w, h, h / 2, PAPER);
+function gauge(x, y, w, h, p, color, back = LANE) {
+  rr(x, y, w, h, h / 2, back);
   if (p > 0) { g.save(); rr(x, y, w, h, h / 2); g.clip(); g.fillStyle = color; g.fillRect(x, y, w * Math.min(1, p), h); g.restore(); }
-  rr(x, y, w, h, h / 2, null, INK, 3);
 }
 function bubble(x, y, text, size = 17, fill = PAPER) {
   font(size, 'center'); const w = g.measureText(text).width + 22;
@@ -767,10 +784,6 @@ function tenant(x, y, mood, size = 1, me = SAVE.me) {
   if (mood === 'panic') { arm(`M${4 - w}-14Q${-w - 13}-12-27-24`, -25, -31); arm(`M${w - 4}-14Q${w + 13}-12 27-24`, 25, -31); shape('M34-82Q41-71 34-69T34-82Z', '#6ec6ff', 2.4); }
   g.restore();
 }
-function nameTag(x, y) {   // 캐릭터 앞에 놓는 이름표
-  if (!SAVE.nick) return;
-  font(17, 'center'); const w = g.measureText(SAVE.nick).width + 26; rr(x - w / 2, y - 14, w, 28, 14, INK); txt(SAVE.nick, x, y + 1, 17, '#fff');
-}
 // 치즈냥이. 평소에는 식빵 자세로 졸고, 바빠지면 벌떡 앉는다
 function cat(x, y, mood, s = 1) {
   const t = performance.now() / 1000, sit = mood !== 'normal', b = sit ? 0 : Math.sin(t * 2) * .8, w = Math.sin(t * (sit ? 9 : 2)) * 4, FUR = '#fff1dc', TAN = '#ffab57';
@@ -806,12 +819,53 @@ function guest(x, y, glad, s = 1) {
 }
 
 // ---- 화면 ----
-function homeProgress(y) {
-  const i = SAVE.home, next = HOMES[i + 1];
-  if (!next) { house(i, W / 2, y + 26, .95); txt('꿈의 집에 살고 있어요', W / 2, y + 42, 17, INK); return; }
-  gauge(88, y, W - 176, 17, SAVE.wallet / next.price, '#ff6b6b');
-  house(i, 58, y + 26, .92); house(i + 1, W - 58, y + 26, .92);
-  txt(SAVE.wallet >= next.price ? `${next.to} 이사할 수 있어요!` : `${next.name}까지 ${(next.price - SAVE.wallet).toLocaleString()}원`, W / 2, y + 32, 15, INK);
+// 산 물건을 방 안의 자리에 놓는다. 앞에 적힌 것일수록 먼저 놓인다. 차는 창밖에 세워 둔다
+const PLACES = {
+  car: ['goldcar', 'sports', 'camper', 'minicar', 'scooter', 'bike', 'kick'], wall: ['neon', 'planet', 'ufo', 'mirror', 'tv', 'guitar', 'towel'],
+  big: ['throne', 'golddrawer', 'cloudbed', 'treasure', 'dragonegg', 'toilet', 'jukebox', 'arcade', 'rocket', 'telescope', 'moonlamp', 'cattower', 'bathtub', 'washer', 'tent', 'sofa', 'bookshelf', 'plant', 'lamp', 'scratcher', 'cushion', 'chair', 'campfire', 'cooler', 'fridge', 'fan', 'rack', 'mattress', 'rug'],
+};
+const placed = Object.values(PLACES).flat(); PLACES.small = Object.keys(ITEMS).filter(id => !placed.includes(id)).reverse();
+const own = (place, n) => PLACES[place].filter(id => SAVE.items[id]).slice(0, n), pics = {};
+function item(id, x, y, z) {   // 가운데가 (x,y)
+  const p = pics[id] = pics[id] || Object.assign(new Image(), { src: 'data:image/svg+xml,' + encodeURIComponent(art(id).replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"')) });
+  if (p.complete && p.naturalWidth) g.drawImage(p, x - z / 2, y - z / 2, z, z);
+}
+function movingBox(x, y, s) {   // 가구가 없을 때 쌓여 있는 이삿짐
+  g.save(); g.translate(x, y); g.scale(s, s); rr(-24, -36, 48, 36, 3, '#dba86c', INK, 3); shape('M-6-36H6V-24L3-27 0-24-3-27-6-24Z', '#fff3cf', 2.2); line('M9-9H16', 2.6); g.restore();
+}
+function pillText(right, y, text) { font(15, 'left'); const w = g.measureText(text).width + 43, x = right - w; rr(x, y, w, 34, 17, '#fff'); coin(x + 18, y + 17, 9.5); txt(text, x + 32, y + 18, 15, INK, 'left'); return x; }
+function renderTitle(t) {
+  const h = HOMES[SAVE.home], next = HOMES[SAVE.home + 1], cardY = H - NAV_H - 72, T = cardY - 122, floor = T - 44, c = t % 6, yay = c > 1 && c < 2.6;
+  chrome(h.wall); g.fillStyle = h.wall; g.fillRect(-60, 0, W + 120, H); g.fillStyle = '#e9cfa6'; g.fillRect(-60, floor, W + 120, H); line(`M-60 ${floor}H${W + 60}`, 3);
+  // 벽: 창문, 벽걸이, 선반
+  const air = T - 156 - (SAFE_T + 70), wy = SAFE_T + 74 + Math.max(0, air - 100) * .45, [car] = own('car', 1), [hung] = own('wall', 1), things = own('small', 3), bigs = own('big', 2);
+  g.save(); g.translate(74, wy); const pane = 'M-46 104V46A46 46 0 0 1 46 46V104Z'; shape(pane, '#fff6da', 0); if (car) { g.save(); g.clip(new Path2D(pane)); g.fillStyle = '#b9b3a6'; g.fillRect(-50, 88, 100, 20); item(car, 0, 70, 76); g.restore(); } line('M0 1V104M-46 52H46', 3); line(pane, 3.4); g.restore();
+  if (!Object.keys(SAVE.items).length) { g.setLineDash([6, 7]); rr(214, wy + 14, 132, 82, 18, '#ffffff70', INK, 2.2); g.setLineDash([]); txt('가구 놓을 자리', 280, wy + 45, 15, INK); txt('상점에서 골라요 ›', 280, wy + 67, 12, '#3d3947'); hit(214, wy + 14, 132, 82, () => openPanel('shop')); }
+  if (hung) item(hung, 292, wy + 44, 92);
+  if (things.length) { const y = wy + 146; rr(226, y, 122, 8, 4, '#fffaf0', INK, 2.6); things.forEach((id, i) => item(id, 250 + i * 37, y - 18, 37)); }
+  if (bigs[0]) item(bigs[0], 52, floor - 40, 112); else { movingBox(44, floor + 12, 1.35); movingBox(40, floor - 36, .95); }
+  if (bigs[1]) item(bigs[1], 320, floor - 28, 92); else movingBox(328, floor + 10, 1.1);
+  tenant(150, T, yay ? 'happy' : 'normal', 1.7); cat(262, T, yay ? 'happy' : 'normal', 1.42);
+  if (!best) { const tip = ['맨 아래 서랍을 골라 옆줄로!', '같은 서랍 3개면 착착착', '검은 서랍은 옮기면 펑!'][Math.floor(t / 3.5) % 3]; bubble(168, T - 172, tip, 15); }
+  // 서랍장이 곧 시작 버튼
+  rr(18, T + 5, W - 36, 104, 16, '#fffaf0', INK, 3); rr(9, T - 4, W - 18, 15, 7.5, '#fffaf0', INK, 3);
+  button(33, T + 27, 206, 58, SUN, 0); txt('정리 시작', 136, T + 57, 25, INK); hit(33, T + 24, 206, 68, () => start());
+  button(251, T + 27, 76, 58, '#fff', 0); txt('순위전', 289, T + 57, 16, INK); hit(251, T + 24, 76, 68, () => openPanel('rank'));
+  // 다음 집
+  rr(14, cardY, W - 28, 60, 20, '#fff'); hit(14, cardY, W - 28, 60, () => openPanel('house'));
+  house(next ? SAVE.home + 1 : SAVE.home, 44, cardY + 50, .78);
+  if (next) { const left = next.price - SAVE.wallet; txt(`다음 집, ${next.name}`, 74, cardY + 21, 16, INK, 'left'); txt(left > 0 ? `${price(Math.ceil(left / 1000) * 1000)} 남음` : '이사할 수 있어요!', W - 30, cardY + 21, 13, left > 0 ? MUTE : '#c93a30', 'right'); gauge(74, cardY + 38, W - 104, 8, SAVE.wallet / next.price, INK); }
+  else txt('꿈의 집에 살고 있어요', 74, cardY + 31, 16, INK, 'left');
+  // 위쪽: 나, 지갑, 진동
+  const y = SAFE_T + 12, px = pillText(W - 14, y + 4, Math.round(SAVE.wallet).toLocaleString());
+  g.save(); g.beginPath(); g.arc(35, y + 21, 21, 0, PI2); g.fillStyle = SUN; g.fill(); g.clip(); tenant(35, y + 62, 'still', .68, { ...SAVE.me, still: true }); g.restore();
+  if (!SAVE.nick) oval(52, y + 5, 6, 6, RED);
+  let z = 17; const name = SAVE.nick || '닉네임 정하기'; for (font(z, 'left'); z > 11 && g.measureText(name).width > px - 72; font(--z, 'left')); txt(name, 64, y + 12, z, INK, 'left'); txt(`${h.name} · 꾸미기 ›`, 64, y + 32, 12, '#3d3947', 'left');
+  hit(8, y - 6, px - 14, 54, () => openPanel('me')); buzzButton(W - 94, y + 46);
+}
+const BORN = performance.now(), SPLASH = 1500;   // 앱을 켜면 로고가 잠깐 나온다
+function renderSplash(since) {
+  chrome('#bfe6d9'); g.fillStyle = '#bfe6d9'; g.fillRect(-60, 0, W + 120, H); g.save(); g.translate(0, H / 2 - 150); logo(.35 + since / 1000); g.restore();
 }
 function drawFx() {
   for (const p of S.fx) {
@@ -820,7 +874,7 @@ function drawFx() {
     else if (p.star) star(p.x, p.y, 9, p.color, p.r, 2.2); else oval(p.x, p.y, 4.5, 4.5, p.color, 2);
   }
   g.globalAlpha = 1;
-  for (const c of S.coins) if (c.t > 0) { const e = c.t * c.t * (3 - 2 * c.t); coin(c.x + (24 - c.x) * e, c.y + (64 - c.y) * e - Math.sin(e * Math.PI) * 34, 10); }
+  for (const c of S.coins) if (c.t > 0) { const e = c.t * c.t * (3 - 2 * c.t); coin(c.x + (24 - c.x) * e, c.y + (TOP - 68 - c.y) * e - Math.sin(e * Math.PI) * 34, 10); }
   for (const p of S.pops) {   // 알림은 색종이 스티커처럼 붙는다
     g.globalAlpha = Math.min(1, p.life * 3);
     const a = 1 - p.life, s = Math.max(.01, a < .1 ? a * 12.5 : a < .18 ? 1.25 - (a - .1) * 3.1 : 1), bare = p.color === '#fff';
@@ -834,8 +888,7 @@ function drawFx() {
 function halo(x, y, r, lw) { g.beginPath(); g.ellipse(x, y, r, r * .3, 0, 0, PI2); g.strokeStyle = INK; g.lineWidth = lw * 2.1; g.stroke(); g.strokeStyle = '#ffd43b'; g.lineWidth = lw; g.stroke(); }
 function logo(t) {   // 글자가 적힌 서랍이 착착착 닫히고, 神이 후광과 함께 빛난다
   const c = t % 2.4;
-  g.save(); g.beginPath(); g.rect(0, 0, W, 420); g.clip(); rays(180, 186, 330, 'rgba(255,255,255,.32)', t * .12); g.restore();
-  [['정', 84, 62, 86, '#ff6b6b', -.06], ['리', 180, 56, 86, '#4d96ff', 0], ['의', 276, 62, 86, '#3ecf8e', .06], ['神', 180, 182, 124, '#ffd43b', 0]].forEach(([s, x, y, w, color, rot], i) => {
+    [['정', 84, 62, 86, '#ff6b6b', -.06], ['리', 180, 56, 86, '#4d96ff', 0], ['의', 276, 62, 86, '#3ecf8e', .06], ['神', 180, 182, 124, '#ffd43b', 0]].forEach(([s, x, y, w, color, rot], i) => {
     const q = c - .4 - i * .16, k = q > 0 && q < .3 ? Math.sin(q / .3 * Math.PI) : 0, h = w / 2, god = i === 3;
     g.save(); g.translate(x, y + k * 8); g.rotate(rot); g.scale(1 + k * .06, 1 - k * .08);
     rr(-h, -h + 7, w, w, god ? 28 : 22, INK, INK, 4); rr(-h, -h, w, w, god ? 28 : 22, color, INK, 4);
@@ -844,36 +897,23 @@ function logo(t) {   // 글자가 적힌 서랍이 착착착 닫히고, 神이 �
     g.restore();
   });
 }
-function renderTitle(t) {
-  const h = SAVE.home, c = t % 2.4, yay = c > .5 && c < 1.7;
-  g.fillStyle = HOMES[h].wall; g.fillRect(0, 0, W, H);
-  oval(W / 2, 440, 188, 150, HOMES[h].dot);
-  logo(t); buzzButton(260, 140); button(12, 140, 88, 36, '#ff9ecb', 0); txt('꾸미기', 56, 159, 17, INK); if (!SAVE.nick) oval(97, 142, 7, 7, '#ff4d4d', 2.6);
-  tenant(142, 424, yay ? 'happy' : 'normal', 1.75); cat(268, 424, yay ? 'happy' : 'normal', 1.5);
-  rr(-6, 420, W + 12, 260, 0, PAPER, INK, 4); nameTag(142, 418);
-  const [a, b] = [['맨 아래 서랍을 골라 옆줄로!', '같은 서랍 3개면 착착착'], ['검은 서랍은 옆줄로 옮기면 펑!', '돈, 시간, 대청소가 들어 있어요'], ['콤보를 잇고 한 줄을 비우면', '남은 시간이 늘어나요']][Math.floor(t / 4) % 3];
-  txt(a, W / 2, 448, 17, INK); txt(b, W / 2, 470, 17, '#ff4d4d');
-  g.save(); g.translate(W / 2, 514); const s = 1 + Math.sin(t * 5) * .015; g.scale(s, s); button(-140, -29, 280, 56, '#ffd43b', 0); txt('정리 시작', 0, 0, 28, INK); g.restore();
-  Object.values(TABS).forEach((n, i) => { const x = 12 + i * 68; button(x, 560, 64, 40, ['#58e0b0', '#ff9d9d', '#c3a8ff', '#7cc8ff', '#ffb86b'][i], 0); txt(n, x + 32, 581, 18, INK); if (i === 2 && (SAVE.tickets || QUESTS.some(claimable))) oval(x + 60, 562, 7, 7, '#ff4d4d', 2.6); });
-  txt(`${HOMES[h].name} · ${SAVE.wallet.toLocaleString()}원${best ? ` · 최고 ${best.toLocaleString()}원` : ''}`, W / 2, 624, 15, INK);
-}
 function render() {
   const t = performance.now() / 1000;
-  g.save();
-  if (S.mode === 'title') { renderTitle(t); g.restore(); return; }
-  const home = HOMES[S.home], fever = S.fever > 0, crowded = Math.max(...S.cols.map(c => c.length)) >= 9, hot = S.time < 10;
+  hits = []; g.save();
+  if (S.mode === 'title') { const since = performance.now() - BORN; if (since < SPLASH) renderSplash(since); else { if ($('panel').hidden) showRoom(); renderTitle(t); } g.restore(); return; }
+  const home = HOMES[S.home], fever = S.fever > 0, crowded = Math.max(...S.cols.map(c => c.length)) >= MAX_ROWS - 2, hot = S.time < 10;
   if (S.shake > 0 && S.mode === 'play') g.translate((Math.random() - .5) * 9, (Math.random() - .5) * 9);
-  g.fillStyle = fever ? '#ff7eb6' : home.wall; g.fillRect(-10, -10, W + 20, H + 20);
-  if (fever) { g.save(); g.beginPath(); g.rect(-10, -10, W + 20, TOP + 4); g.clip(); rays(218, 80, 320, '#ffd43b', t * .9); g.restore(); }
+  chrome(fever ? SUN : home.wall); g.fillStyle = fever ? SUN : home.wall; g.fillRect(-60, -10, W + 120, H + 20);
+  if (fever) { g.save(); g.beginPath(); g.rect(-60, -10, W + 120, TOP + 4); g.clip(); rays(222, TOP - 52, 330, '#ffe88f', t * .7); g.restore(); }
   const mood = crowded || hot ? 'panic' : S.happy > 0 || fever ? 'happy' : 'normal';
-  tenant(222, 126, mood, .86); cat(306, 126, mood, 1.12);
-  if (fever) halo(222, 50 - Math.abs(Math.sin(t * 9)) * 9, 21, 4);   // 5콤보면 정리의 신이 된다
-  // 서랍장: 흰 판에 굵은 테두리만
-  rr(3, TOP - 8, W - 6, FLOOR - TOP + 12, 14, PAPER, INK, 3.5);
-  for (const x of [colX(1) - GAP / 2, colX(2) - GAP / 2]) line(`M${x} ${TOP + 4}V${FLOOR - 8}`, 2, '#e6e0d2');
+  const size = .74 + ROOMY * .26;
+  tenant(222, TOP - 10, mood, size); cat(308, TOP - 10, mood, 1.1 + ROOMY * .12);
+  if (fever) halo(222, TOP - 10 - 90 * size - Math.abs(Math.sin(t * 9)) * 9, 21, 4);   // 5콤보면 정리의 신이 된다
+  g.fillStyle = GROUND; g.fillRect(-60, TOP - 10, W + 120, H); line(`M-60 ${TOP - 10}H${W + 60}`, 3);
+  for (let c = 0; c < 3; c++) rr(colX(c) - 1, TOP - 3, COLW + 2, BOARD + 1, 14, LANE);
   S.cols.forEach((col, c) => {
-    if (col.length >= 9 && S.mode === 'play') { g.globalAlpha = .55 + .35 * Math.sin(t * 9); rr(colX(c) - 1, TOP - 4, COLW + 2, FLOOR - TOP + 4, 9, '#ff9d9d'); g.globalAlpha = 1; }
-    if (S.sel !== null && S.sel !== c && col.length < MAX_ROWS) { g.setLineDash([6, 7]); g.lineDashOffset = -t * 24; rr(colX(c) + 3, rowY(col.length) + 3, COLW - 6, ROW - 8, 9, '#fff3bf', INK, 2.4); g.setLineDash([]); }
+    if (col.length >= MAX_ROWS - 2 && S.mode === 'play') { g.globalAlpha = .55 + .35 * Math.sin(t * 9); rr(colX(c) - 1, TOP - 3, COLW + 2, BOARD + 1, 14, '#ff9d92'); g.globalAlpha = 1; }
+    if (S.sel !== null && S.sel !== c && col.length < MAX_ROWS) { g.setLineDash([6, 7]); g.lineDashOffset = -t * 24; rr(colX(c) + 3, rowY(col.length) + 3, COLW - 6, ROW - 8, 9, '#fffaf0', '#8d8577', 2.4); g.setLineDash([]); }
   });
   g.save(); g.beginPath(); g.rect(-10, TOP - 6, W + 20, H); g.clip();
   const late = [];
@@ -895,60 +935,57 @@ function render() {
   }
   g.restore();
   // 위쪽 정보
-  rr(9, 9, 33, 30, 10, PAPER, INK, 3); line('M21 18V30M30 18V30', 4.4);
-  if (S.timeUp > 0) { g.globalAlpha = S.timeUp; rr(48, 4, 304, 40, 20, '#fff'); g.globalAlpha = 1; }
-  const beat = hot && S.mode === 'play' ? Math.abs(Math.sin(t * 7)) * 2 : 0;
-  gauge(62, 11 - beat / 2, 286, 26 + beat, S.time / S.full, hot ? '#ff4d4d' : S.time > S.full ? '#ff9f43' : '#3ecf8e');
-  clockIcon(64, 24, 14, hot ? Math.sin(t * 28) * .25 : 0);
-  g.save(); g.translate(208, 25); const z = 1 + (S.timeUp || 0) * .35; g.scale(z, z); txt(Math.ceil(S.time) + '초', 0, 0, 20, INK); g.restore();
-  const q = 1 + (S.bump || 0) * .1; g.save(); g.translate(12, 65); g.scale(q, q); coin(12, 0, 12); const won = Math.round(S.shown).toLocaleString(); txt(won, 30, 1, won.length > 5 ? 23 : 29, INK, 'left'); g.restore();
-  gauge(32, 91, 92, 15, S.broomReady ? 1 : S.broom / BROOM_NEED, '#58e0b0'); g.save(); g.translate(24, 98); oval(0, 0, 14, 14, PAPER, 3); g.scale(.66, .66); broom(); g.restore();
-  if (hot && S.mode === 'play') bubble(158, 66 + Math.sin(t * 20), '딩동!', 18);
-  else if (S.combo > 1) { const s = 1 + S.comboPop * .45; g.save(); g.translate(160, 82); g.rotate(-.1); g.scale(s, s); star(0, 0, 33, INK, t * .5 + .1); star(0, -2, 33, fever ? '#fff' : '#ff6b6b', t * .5, 3); txt(S.combo, 0, -6, 26, fever ? INK : '#fff'); txt('콤보', 0, 11, 11, fever ? INK : '#fff'); g.restore(); }
-  // 더 꺼내기 버튼
-  button(14, FLOOR + 14, W - 28, 50, '#ffd43b', S.press); g.save(); g.translate(0, S.press * 5);
-  txt('더 꺼내기', W / 2, FLOOR + 33, 23, INK); for (const x of [104, W - 104]) line(`M${x - 8} ${FLOOR + 28}L${x} ${FLOOR + 36} ${x + 8} ${FLOOR + 28}`, 4);
-  gauge(90, FLOOR + 49, 180, 8, Math.max(.05, 1 - S.pushT / pushEvery()), '#ff6b6b'); g.restore();
-  if (fever) rr(4, 4, W - 8, H - 8, 18, null, `hsl(${t * 300},95%,60%)`, 7);
-  if (S.mode === 'pause') {
-    g.fillStyle = home.wall; g.fillRect(-10, -10, W + 20, H + 20);
-    tenant(148, 226, 'normal', 1.6); cat(252, 226, 'normal', 1.4); rr(24, 222, W - 48, 262, 24, INK); rr(24, 216, W - 48, 262, 24, PAPER, INK, 4);
-    txt('잠깐 쉬는 중', W / 2, 254, 32, INK); clockIcon(112, 296, 11); txt('시간 늘리는 법', W / 2 + 14, 297, 18, '#ff4d4d');
-    [['착착착 할 때마다', TIME_CLEAR], ['3콤보 만들기', TIME_COMBO3], ['5콤보마다', TIME_COMBO5], ['한 줄 싹 비우기', TIME_EMPTY], ['시계 서랍 옮기기', trim(TIME_CLOCK + B.clock)]].forEach(([a, n], i) => { txt(a, 52, 328 + i * 30, 20, INK, 'left'); txt(`+${n}초`, W - 52, 328 + i * 30, 22, '#1fa56b', 'right'); });
-    buzzButton(258, 14);
-    button(44, 500, W - 88, 48, '#ffd43b', 0); txt('이어하기', W / 2, 525, 25, INK);
-    button(44, 561, W - 88, 46, PAPER, 0); txt('그만하고 홈으로', W / 2, 585, 21, INK);
-    txt(`지금까지 번 ${S.score.toLocaleString()}원은 지갑에 들어가요`, W / 2, 626, 15, INK);
-  } else if (S.mode === 'over') renderResult(t);
+  const y = SAFE_T + 10, beat = hot && S.mode === 'play' ? Math.abs(Math.sin(t * 7)) * 2 : 0;
+  rr(12, y, 40, 38, 13, '#fff'); line(`M27 ${y + 13}V${y + 25}M37 ${y + 13}V${y + 25}`, 4.4);
+  g.save(); rr(60, y - beat / 2, W - 72, 38 + beat, 13, '#fff'); g.clip(); g.fillStyle = hot ? RED : fever ? '#ffb43b' : SUN; g.fillRect(60, y - 2, (W - 72) * Math.min(1, S.time / S.full), 44); if (S.timeUp > 0) { g.globalAlpha = S.timeUp * .7; g.fillStyle = '#fff'; g.fillRect(60, y - 2, W, 44); } g.restore();
+  txt(hot ? '곧 손님이 와요!' : '남은 시간', 74, y + 20, 13, INK, 'left'); g.save(); g.translate(W - 26, y + 20); const z = 1 + (S.timeUp || 0) * .25; g.scale(z, z); txt(Math.ceil(S.time), 0, 0, 23, INK, 'right'); g.restore();
+  const sy = TOP - 60 - ROOMY * 12, q = 1 + (S.bump || 0) * .08; if (ROOMY > .7) txt('번 돈', 15, sy - 27, 12, '#3d3947', 'left');
+  g.save(); g.translate(14, sy); g.scale(q, q); const won = Math.round(S.shown).toLocaleString(); txt(won, 0, 0, won.length > 6 || ROOMY < .5 ? 26 : 33, INK, 'left'); g.restore();
+  g.save(); g.translate(24, TOP - 30); oval(0, 0, 13, 13, '#fff'); g.scale(.6, .6); broom(); g.restore(); gauge(42, TOP - 34, 70, 8, S.broomReady ? 1 : S.broom / BROOM_NEED, INK, '#ffffffb0');
+  if (S.combo > 1) { const s = 1 + S.comboPop * .35; g.save(); g.translate(150, TOP - 31); g.scale(s, s); font(15, 'center'); const text = S.combo + '콤보', w = g.measureText(text).width + 20; rr(-w / 2, -14, w, 28, 14, fever ? INK : RED); txt(text, 0, 1, 15, '#fff'); g.restore(); }
+  // 더 꺼내기 버튼: 막대가 다 차면 저절로 한 줄 나온다
+  const by = FLOOR + 10, bh = Math.min(110, H - Math.max(8, SAFE_B * .6) - by), mid = by + bh / 2;   // 남는 아래쪽을 모두 버튼으로
+  g.save(); g.translate(0, S.press * 3); rr(8, by, W - 16, bh, 22, INK); txt('서랍 더 꺼내기', W / 2, mid - 7, 24, '#fff'); gauge(90, mid + 13, 180, 6, Math.max(.04, 1 - S.pushT / pushEvery()), SUN, '#494657'); g.restore();
+  if (S.mode === 'pause') renderPause(home); else if (S.mode === 'over') renderResult(t);
   if (S.mode !== 'pause') drawFx();
   g.restore();
 }
+function renderPause(home) {
+  const sheet = H - SAFE_B - 424;
+  hits = []; chrome(home.wall); g.fillStyle = home.wall; g.fillRect(-60, -10, W + 120, H + 20); buzzButton(W - 94, SAFE_T + 14);
+  tenant(148, sheet, 'normal', 1.5); cat(250, sheet, 'normal', 1.35); rr(-EDGE - 4, sheet, W + EDGE * 2 + 8, H, 28, '#fff', INK, 3);
+  txt('잠깐 쉬는 중', 26, sheet + 42, 27, INK, 'left'); txt('이렇게 하면 시간이 늘어나요', 26, sheet + 73, 14, MUTE, 'left');
+  [['착착착 할 때마다', TIME_CLEAR], ['3콤보 만들기', TIME_COMBO3], ['5콤보마다', TIME_COMBO5], ['한 줄 싹 비우기', TIME_EMPTY], ['시계 서랍 옮기기', trim(TIME_CLOCK + B.clock)]].forEach(([a, n], i) => { const y = sheet + 107 + i * 31; txt(a, 26, y, 16, INK, 'left'); txt(`+${n}초`, W - 26, y, 17, INK, 'right'); });
+  button(24, sheet + 266, W - 48, 56, SUN, 0); txt('이어하기', W / 2, sheet + 295, 22, INK); hit(24, sheet + 262, W - 48, 68, () => { S.mode = 'play'; });
+  txt('그만하고 홈으로', W / 2, sheet + 358, 17, INK); txt(`지금까지 번 ${S.score.toLocaleString()}원은 지갑에 들어가요`, W / 2, sheet + 386, 13, MUTE); hit(60, sheet + 338, W - 120, 60, quit);
+}
 function renderResult(t) {
-  const since = performance.now() - S.overAt, a = Math.min(1, since / 420), s = a < 1 ? 1 + 1.9 * (a - 1) ** 3 + .9 * (a - 1) ** 2 : 1, good = S.newBest;
-  g.globalAlpha = a; g.fillStyle = good ? '#ffd43b' : HOMES[S.home].wall; g.fillRect(-10, -10, W + 20, H + 20); if (good) rays(W / 2, 170, 520, '#ffe680', t * .3); g.globalAlpha = 1;
-  g.save(); g.translate(W / 2, 330); g.scale(Math.max(.01, s), Math.max(.01, s)); g.translate(-W / 2, -330);
-  const came = S.reason === '손님이 왔어요!', glad = S.score >= 5000;
-  tenant(came ? 122 : 150, 176, good || (came && glad) ? 'happy' : came ? 'panic' : 'normal', 1.35);
-  if (came) { guest(234, 176, glad, 1.35); if (a === 1) bubble(236, 48, glad ? '우와, 깨끗해!' : '어… 바빴구나?', 17); } else cat(250, 176, good ? 'happy' : 'normal', 1.3);
-  rr(20, 178, W - 40, 356, 28, INK); rr(20, 171, W - 40, 356, 28, PAPER, INK, 4);
-  txt(S.newBest ? '최고 기록!' : S.reason, W / 2, 207, 29, good ? '#ff4d4d' : INK);
-  const n = [2000, 5000, 9000].filter(v => S.score >= v).length;
-  for (let i = 0; i < 3; i++) { const k = Math.max(0, Math.min(1, (since - 350 - i * 180) / 200)), x = W / 2 + (i - 1) * 62; star(x, 256, 25, '#ece6d8', 0, 3.2); if (i < n && k > 0) star(x, 256, 25 * (k + Math.sin(k * Math.PI) * .4), '#ffd43b', (1 - k) * 2, 3.2); }
-  txt(Math.round(S.shown).toLocaleString() + '원', W / 2, 314, 50, INK);
-  txt(`${S.ranked ? '순위전 최고 ' + SAVE.rank.toLocaleString() : '최고 ' + best.toLocaleString()}원 · 최대 ${S.maxCombo}콤보`, W / 2, 351, 16, '#77717f'); txt(`${Math.floor(S.elapsed)}초 정리 · 늘린 시간 ${Math.round(S.gained)}초`, W / 2, 374, 16, '#1fa56b');
-  homeProgress(410);
-  button(44, 463, W - 88, 48, '#ffd43b', 0); txt('한 판 더!', W / 2, 487, 25, INK);
-  button(44, 550, 172, 46, '#58e0b0', 0); txt('돈 쓰러 가기', 130, 574, 22, INK); button(228, 550, 88, 46, PAPER, 0); txt('홈으로', 272, 574, 20, INK);
-  g.restore();
+  const since = performance.now() - S.overAt, a = Math.min(1, since / 380), up = (1 - a) ** 3, good = S.newBest, back = good ? SUN : HOMES[S.home].wall, sheet = H - SAFE_B - 420 + up * 460;
+  chrome(back); g.globalAlpha = a; g.fillStyle = back; g.fillRect(-60, -10, W + 120, H + 20); if (good) rays(W / 2, sheet - 60, 560, '#ffe06a', t * .2); g.globalAlpha = 1;
+  const came = S.reason === '손님이 왔어요!', glad = S.score >= 5000, still = H - SAFE_B - 420;
+  txt(!came ? S.reason : glad ? '손님이 감탄했어요!' : '손님이 조금 놀랐어요', W / 2, SAFE_T + 34 + (still - 160 - SAFE_T) * .4, 27, INK);
+  tenant(came ? 112 : 146, sheet, good || (came && glad) ? 'happy' : came ? 'panic' : 'normal', 1.35); if (came) guest(248, sheet, glad, 1.35); else cat(250, sheet, good ? 'happy' : 'normal', 1.3);
+  rr(-EDGE - 4, sheet, W + EDGE * 2 + 8, H, 28, '#fff', INK, 3); g.save(); g.translate(0, sheet);
+  txt(S.ranked ? '순위전에서 번 돈' : '이번에 번 돈', 26, 34, 15, MUTE, 'left');
+  if (good) { rr(W - 112, 19, 86, 29, 14.5, RED); txt('최고 기록', W - 69, 34.5, 15, '#fff'); } else txt(`최고 ${(S.ranked ? SAVE.rank : best).toLocaleString()}원`, W - 26, 34, 14, MUTE, 'right');
+  const money = Math.round(S.shown).toLocaleString(), size = money.length > 8 ? 42 : 52; txt(money, 24, 80, size, INK, 'left'); font(size, 'left'); const mw = g.measureText(money).width; txt('원', 28 + mw, 87, 25, INK, 'left');
+  g.fillStyle = LANE; g.fillRect(26, 116, W - 52, 1.5);
+  [['가장 긴 콤보', `${S.maxCombo}콤보`], ['정리한 시간', `${Math.floor(S.elapsed)}초`], ['그중 늘린 시간', `+${Math.round(S.gained)}초`]].forEach(([k, v], i) => { txt(k, 26, 139 + i * 29, 15, MUTE, 'left'); txt(v, W - 26, 139 + i * 29, 17, INK, 'right'); });
+  const next = HOMES[SAVE.home + 1]; rr(20, 222, W - 40, 62, 18, GROUND);
+  if (next) { const now = Math.min(1, SAVE.wallet / next.price), was = Math.max(0, Math.min(1, (SAVE.wallet - S.score) / next.price)); txt(now >= 1 ? `${next.to} 이사할 수 있어요!` : `${next.name}까지 ${Math.floor(now * 100)}%`, 36, 243, 16, INK, 'left'); txt(`+${((now - was) * 100).toFixed(now - was < .1 ? 1 : 0)}%`, W - 36, 243, 14, MUTE, 'right'); gauge(36, 261, W - 72, 9, was + (now - was) * Math.min(1, Math.max(0, (since - 500) / 700)), SUN, '#ddd7ca'); gauge(36, 261, W - 72, 9, was, INK, 'transparent'); }
+  else txt('꿈의 집에 살고 있어요', W / 2, 254, 16, INK);
+  button(24, 300, W - 48, 56, SUN, 0); txt('한 판 더', W / 2, 329, 23, INK); txt('쇼핑하러 가기', 122, 390, 16, INK); txt('홈으로', 262, 390, 16, MUTE); g.restore();
+  if (ready()) { hit(24, still + 296, W - 48, 68, () => start(S.ranked)); hit(56, still + 368, 134, 48, () => openPanel('shop')); hit(214, still + 368, 96, 48, showRoom); }
 }
 // ---- 내 집 · 상점 · 뽑기 · 도감 화면 ----
 const $ = id => document.getElementById(id), won = n => Math.round(n).toLocaleString() + '원';
 const TABS = { home: '내 집', shop: '상점', gacha: '뽑기', book: '도감', rank: '순위' };
 let tab = 'home';
-const panelOpen = () => !$('panel').hidden;
-function openPanel(name) { B = bonuses(); cache.clear(); tab = name; $('panel').hidden = false; $('modal').hidden = true; drawPanel(); $('page').scrollTop = 0; openedRank(); }
-function openedRank() { if (tab === 'rank' && online() && (!board || board.error || Date.now() - board.at > 30000 || (S.ranked && S.mode === 'over'))) refreshBoard(); }   // 30초 안에 다시 열면 그대로 보여 준다
-$('close').onclick = () => { $('panel').hidden = true; beep(200, .05); };
+const panelOpen = () => !$('panel').hidden && !$('panel').classList.contains('room');   // room: 첫 화면 위에 아래쪽 메뉴만 보이는 상태
+function showRoom() { S.mode = 'title'; tab = 'home'; $('panel').hidden = false; $('modal').hidden = true; drawPanel(); }
+function openPanel(name) { if (name === 'home') return showRoom(); B = bonuses(); cache.clear(); S.mode = 'title'; tab = name; $('panel').hidden = false; $('modal').hidden = true; drawPanel(); $('page').scrollTop = 0; openedRank(); }
+function openedRank() { if (tab === 'rank' && online() && (!board || board.error || Date.now() - board.at > 30000)) refreshBoard(); }   // 30초 안에 다시 열면 그대로 보여 준다
+$('close').onclick = () => { showRoom(); beep(200, .05); };
 const TRUCK = `<svg viewBox="0 0 130 108" aria-hidden="true"><g stroke="${K}" stroke-width="4" stroke-linejoin="round"><path d="M84 46H106L122 64V84H84Z" fill="#ff6b6b"/><path d="M92 53H103L112 64H92Z" fill="#fff"/><rect x="8" y="30" width="78" height="54" rx="4" fill="#fffdf5"/><path d="M47 40 66 56H60V72H34V56H28Z" fill="#ffd43b"/><circle cx="30" cy="86" r="10" fill="${K}"/><circle cx="102" cy="86" r="10" fill="${K}"/></g></svg>`;
 const MACHINE = `<svg viewBox="0 0 170 190" aria-hidden="true"><g stroke="${K}" stroke-width="4.500" stroke-linejoin="round"><rect x="28" y="92" width="114" height="88" rx="14" fill="#ff6b6b"/><circle cx="85" cy="62" r="54" fill="#fffdf5"/>${[[58, 82, '#4d96ff'], [84, 92, '#ffd43b'], [111, 80, '#3ecf8e'], [70, 57, '#ff7eb6'], [99, 53, '#a27bff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="14" fill="${c}"/><path d="M${x - 14} ${y}H${x + 14}"/>`).join('')}<rect x="24" y="106" width="122" height="14" rx="7" fill="#ffd43b"/><circle cx="62" cy="146" r="14" fill="#fffdf5"/><path d="M53 146H71"/><rect x="92" y="134" width="36" height="32" rx="8" fill="${K}"/></g></svg>`;
 
@@ -970,15 +1007,17 @@ const bar = (p, color) => `<div class="bar"><span style="width:${Math.min(100, p
 const chips = (key, list, now) => `<div class="chipbar">${list.map(([v, n]) => `<button data-${key}="${v}" aria-pressed="${v === now}">${n}</button>`).join('')}</div>`;
 const coinIcon = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10" fill="#ffd43b"/><path d="M-6-4-3 5 0-3 3 5 6-4M-7 0H7" fill="none" stroke="${K}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 const ticketIcon = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M-10-6H10V-2A2 2 0 0 0 10 2V6H-10V2A2 2 0 0 0-10-2Z" fill="#ff9ecb"/><path d="M3-5V5" stroke="${K}" stroke-width="2" stroke-dasharray="2 2"/></svg>`;
-const NAV = { home: P('M-21-1 0-20 21-1') + P('M-15-6 0-19 15-6V18H-15Z', '#58e0b0') + R(-5, 3, 10, 15, '#fff', 1), shop: P('M-17-3H17V18H-17Z', '#fff') + P('M-20-3-15-17H15L20-3Q15 3 10-3 5 3 0-3-5 3-10-3-15 3-20-3Z', '#ff6b6b') + R(-5, 6, 10, 12, '#7cc8ff', 1), gacha: C(0, 0, 18, '#fff') + P('M-18 0A18 18 0 0 1 18 0Z', '#a27bff') + C(0, 0, 5, '#ffd43b'), book: R(-17, -19, 34, 38, '#4d96ff', 4) + P('M-10-19V19') + P('M4-9 6-4 11-3 7 1 8 6 4 3 0 6 1 1-3-3 2-4Z', '#ffd43b'), rank: P('M-11-16Q-20-16-18-8T-8 0M11-16Q20-16 18-8T8 0M0 6V15M-9 18H9') + P('M-11-19H11V-6Q11 6 0 6T-11-6Z', GOLD) };
+const NAV = { home: 'M4 12 13 4l9 8v10H4Z', shop: 'M4 10H22L20 22H6ZM8 10Q8 4 13 4T18 10', gacha: 'M13 4A9 9 0 1 0 13.100 4ZM4 13H22M10 13A3 3 0 0 0 16 13', book: 'M5 4H19Q21 4 21 6V22H7Q5 22 5 20ZM10 4V22', rank: 'M8 4H18V11Q18 16 13 16T8 11ZM13 16V21M8 22H18M8 6H4Q4 12 8 12M18 6H22Q22 12 18 12' };
 const card = (it, extra = '', i = 0) => { const lv = SAVE.items[it.id], g = gradeOf(it); return `<button class="card${lv ? '' : ' no'}" data-item="${it.id}" style="--c:${SERIES[it.series].color};--g:${it.grade ? g.color : 'var(--ink)'};--i:${i}">${art(it.id)}${it.name}${extra || (lv && !it.price ? `<span class="tag">Lv.${lv}</span>` : '')}</button>`; };
-const setBox = s => { const n = setCount(s), st = setStage(s); return `<div class="set" style="--c:${s.color}"><b>${s.name}<span>${n}/6</span></b>${[1, 2].map(k => `<div class="${st >= k ? 'on' : ''}"><i>${k === 1 ? SET_HALF : SET_FULL}개</i>${optText(setOpt(s, k))}${st === k ? ' 발동 중' : ''}</div>`).join('')}</div>`; };
+const setBox = s => { const n = setCount(s), st = setStage(s); return `<div class="set dark"><b>${s.name} 세트<span>${n} / 6</span></b><div class="segs">${s.items.map((it, i) => `<i class="${i < n ? 'y' : ''}"></i>`).join('')}</div>${[1, 2].map(k => `<div class="fx${st >= k ? ' y' : ''}"><span>${k === 1 ? SET_HALF : SET_FULL}개</span>${optText(setOpt(s, k))}${st === k ? ' 적용 중' : ''}</div>`).join('')}</div>`; };
 function drawPanel() {
-  $('title').textContent = tab === 'me' ? '내 캐릭터' : tab === 'home' && SAVE.nick ? SAVE.nick + '의 집' : TABS[tab]; $('wallet').hidden = tab === 'me'; $('wallet').innerHTML = coinIcon + Math.round(SAVE.wallet).toLocaleString(); $('tickets').innerHTML = ticketIcon + SAVE.tickets;
+  const sub = tab === 'me' || tab === 'house'; $('panel').classList.toggle('room', tab === 'home'); $('close').hidden = !sub; if (tab !== 'home') chrome(GROUND); $('panel').style.setProperty('--wall', HOMES[SAVE.home].wall);
+  $('title').textContent = tab === 'me' ? '내 캐릭터' : tab === 'house' ? (SAVE.nick ? SAVE.nick + '의 집' : '내 집') : TABS[tab]; $('wallet').hidden = tab === 'me'; $('wallet').innerHTML = coinIcon + Math.round(SAVE.wallet).toLocaleString(); $('tickets').innerHTML = ticketIcon + SAVE.tickets;
   $('tickets').hidden = tab !== 'gacha';
-  $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab}" class="${k === 'gacha' && QUESTS.some(claimable) ? 'dot' : ''}"><svg viewBox="-25 -25 50 50" aria-hidden="true"><g stroke="${K}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">${NAV[k]}</g></svg>${n}</button>`).join('');
+  $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab || (sub && k === 'home')}" class="${k === 'gacha' && (SAVE.tickets || QUESTS.some(claimable)) ? 'dot' : ''}"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="${NAV[k]}"/></svg>${n}</button>`).join('');
   const next = HOMES[SAVE.home + 1], owned = Object.keys(SAVE.items).filter(id => ITEMS[id]).length, page = $('page');
-  if (tab === 'home') {
+  if (tab === 'home') { page.innerHTML = ''; return; }
+  if (tab === 'house') {
     const list = Object.entries(B).filter(([, v]) => v > 0).map(e => `<li>${optText(e)}</li>`).join(''), short = next && SAVE.wallet < next.price;
     page.innerHTML = `<canvas id="me" width="360" height="276"></canvas>${houseView()}<button class="btn white dress" data-act="dress">캐릭터 꾸미기</button>
       <div class="move">${next ? `<div><p>다음 집은 ${next.name}<small>정리 수익 ${pct(HOMES[SAVE.home].bonus)} → ${pct(next.bonus)}</small></p><button class="btn red" data-act="move" ${short ? 'disabled' : ''}>${short ? price(next.price) : '이사 가기'}</button></div>${bar(SAVE.wallet / next.price, '#ff6b6b')}` : '<div><p>더 이사 갈 곳이 없는 최고의 집이에요!</p></div>'}</div>
@@ -998,18 +1037,18 @@ function drawPanel() {
   }
   if (tab === 'shop') {
     const s = SHOP[shopAt];
-    page.innerHTML = chips('series', SHOP.map((x, i) => [i, `${x.name.split(' ').pop()} ${setCount(x)}/6`]), shopAt) + setBox(s) + `<div class="goods">${s.items.map(it => { const got = SAVE.items[it.id], short = SAVE.wallet < it.price; return `<div class="good${got ? ' got' : ''}" style="--c:${s.color}"><div class="art">${art(it.id).replace('<svg', '<svg class="i"')}</div><p>${it.name}<span>${optText(it.opt)}</span></p>${got ? '<button class="btn" disabled>보유 중</button>' : `<button class="btn" data-buy="${it.id}" ${short ? 'disabled' : ''}>${price(it.price)}</button>`}</div>`; }).join('')}</div>`;
+    page.innerHTML = chips('series', ['자취방', '주방', '거실', '욕실', '캠핑', '차고'].map((n, i) => [i, n]), shopAt) + setBox(s) + `<div class="goods">${s.items.map(it => { const got = SAVE.items[it.id], short = SAVE.wallet < it.price; return `<div class="good${got ? ' got' : ''}" style="--c:${s.color}"><div class="art">${art(it.id).replace('<svg', '<svg class="i"')}</div><p>${it.name}<span>${optText(it.opt)}</span></p>${got ? '<button class="btn" disabled>보유 중</button>' : `<button class="btn" data-buy="${it.id}" ${short ? 'disabled' : ''}>${price(it.price)}</button>`}</div>`; }).join('')}</div>`;
   }
   if (tab === 'gacha') {
     const d = today(), left = TICKET_DAILY - d.bought;
-    page.innerHTML = `<div class="gacha">${MACHINE}<div class="count">${PITY - SAVE.pity}번 안에 전설 확정</div><div class="pulls"><button class="btn" data-pull="1" ${SAVE.tickets < 1 ? 'disabled' : ''}>1번 뽑기</button><button class="btn" data-pull="10" ${SAVE.tickets < 10 ? 'disabled' : ''}>10번 뽑기</button></div></div>
+    page.innerHTML = `<div class="hero">${MACHINE}<div class="count">${PITY - SAVE.pity}번 안에 전설 확정</div><div class="pulls"><button class="btn red" data-pull="1" ${SAVE.tickets < 1 ? 'disabled' : ''}>1번 뽑기</button><button class="btn" data-pull="10" ${SAVE.tickets < 10 ? 'disabled' : ''}>10번 뽑기</button></div></div>
       <h3>오늘의 퀘스트<small>하나마다 뽑기권 1장</small></h3>${QUESTS.map(q => `<div class="row"><div>${q.name} <small>${Math.min(d[q.key], q.need)}/${q.need}</small>${bar(d[q.key] / q.need, '#3ecf8e')}</div><button class="btn" data-claim="${q.key}" ${claimable(q) ? '' : 'disabled'}>${d.claimed.includes(q.key) ? '받았어요' : claimable(q) ? '받기' : '진행 중'}</button></div>`).join('')}
       <h3>뽑기권 구하기</h3><div class="row"><p>번 돈으로 사기<span>오늘 ${left}장 남음</span></p><button class="btn" data-act="ticket" ${left && SAVE.wallet >= TICKET_PRICE ? '' : 'disabled'}>${won(TICKET_PRICE)}</button></div><div class="row"><p>뽑기권 충전<span>나중에 열려요</span></p><button class="btn" disabled>준비 중</button></div>
       <h3>나올 확률</h3><table class="rates">${GRADES.map((x, i) => { const pool = GACHA.filter(s => s.grade === i), n = pool.length * 6; return `<tr><td><span class="grade" style="--g:${x.color}">${x.name}</span></td><td>${pool.map(s => s.name).join(', ')}</td><td>${trim(x.rate * 100)}%<br><small>각 ${+(x.rate * 100 / n).toFixed(3)}%</small></td></tr>`; }).join('')}</table>
       <p class="note">같은 아이템이 또 나오면 레벨이 올라 효과가 커져요. Lv.${MAX_LV}를 넘으면 ${GRADES.map(x => `${x.name} ${won(x.back)}`).join(', ')}을 돌려받아요.</p>`;
   }
   if (tab === 'rank') drawRank(page);
-  if (tab === 'book') page.innerHTML = chips('book', [['all', '전체'], ['shop', '상점'], ...GRADES.map((g, i) => [String(i), g.name])], bookAt) + `<div class="set" style="--c:#fff"><b>모은 아이템<span>${owned} / ${TOTAL}</span></b>${bar(owned / TOTAL, '#ffd43b')}</div>` + SERIES.filter(s => bookAt === 'all' || (bookAt === 'shop' ? s.grade === undefined : String(s.grade) === bookAt)).map(s => { const g = gradeOf(s); return `<h3><span>${s.name} <span class="grade" style="--g:${g.color}">${g.name}</span></span><small>${setCount(s)}/6</small></h3><div class="grid">${s.items.map(it => card(it)).join('')}</div>`; }).join('');
+  if (tab === 'book') page.innerHTML = chips('book', [['all', '전체'], ['shop', '상점'], ...GRADES.map((g, i) => [String(i), g.name])], bookAt) + `<div class="set"><b>모은 아이템<span>${owned} / ${TOTAL}</span></b>${bar(owned / TOTAL, '#ffd43b')}</div>` + SERIES.filter(s => bookAt === 'all' || (bookAt === 'shop' ? s.grade === undefined : String(s.grade) === bookAt)).map(s => { const g = gradeOf(s); return `<h3><span>${s.name} <span class="grade" style="--g:${g.color}">${g.name}</span></span><small>${setCount(s)}/6</small></h3><div class="grid">${s.items.map(it => card(it)).join('')}</div>`; }).join('');
   const on = page.querySelector('.chipbar [aria-pressed=true]'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 90;
 }
 function showItem(id) {   // 도감에서 카드를 누르면 자세히
@@ -1082,10 +1121,10 @@ function rankRows(list) {   // 점수가 같으면 같은 등수
   return list.map((p, i) => { const place = list.findIndex(q => q.score === p.score) + 1; return `<div class="rank${p.uid === board.uid ? ' mine' : ''}"><b class="p${place}">${place}</b><canvas width="156" height="144" data-face="${i}"></canvas><span>${esc(p.nick)}</span><em>${won(p.score)}</em>${rankAt === 'friends' && p.uid !== board.uid ? `<button data-unfriend="${esc(p.uid)}" aria-label="${esc(p.nick)} 친구 빼기">빼기</button>` : ''}</div>`; }).join('');
 }
 function drawRank(page) {
-  const top = `<div class="gacha" style="background:#ffb86b"><div class="count">${board && board.rank ? `전국 ${board.rank.toLocaleString()}위` : '내 순위전 최고'}</div><p class="score">${won(SAVE.rank)}</p><button class="btn red" data-act="ranked">순위전 시작</button></div><p class="note">순위전에서는 아이템과 집 효과가 모두 꺼져요. 누구나 같은 조건에서 실력으로만 겨뤄요. 번 돈은 그대로 지갑에 들어와요.</p>`;
+  const top = `<div class="hero sun"><div class="count">${board && board.rank ? `전국 ${board.rank.toLocaleString()}위` : '내 순위전 최고'}</div><p class="score">${won(SAVE.rank)}</p><button class="btn" data-act="ranked" style="min-width:200px;min-height:52px;font-size:18px">순위전 시작</button></div><p class="note">순위전에서는 아이템과 집 효과가 모두 꺼져요. 누구나 같은 조건에서 실력으로만 겨뤄요. 번 돈은 그대로 지갑에 들어와요.</p>`;
   if (!online()) { page.innerHTML = top + `<h3>전국 순위<small>준비 중</small></h3><p class="set">다른 사람의 점수를 모으는 서버를 연결하면 열려요.</p><h3>친구 순위<small>준비 중</small></h3><p class="set">친구 코드로 서로 추가할 수 있게 돼요.</p>`; return; }
-  const join = SAVE.code ? '' : `<div class="set" style="--c:#fff3bf"><b>순위에 참여할까요?</b><div class="on">닉네임, 캐릭터 모습, 순위전 최고 점수가 모든 사람에게 보여요. 닉네임에 실명이나 연락처는 쓰지 마세요.</div><button class="btn" data-act="${SAVE.nick ? 'join' : 'dress'}" style="margin-top:12px">${SAVE.nick ? '참여하기' : '닉네임 정하기'}</button></div>`;
-  const friendBox = SAVE.code ? `<div class="set" style="--c:#d9f3ff"><b>내 친구 코드<span>${esc(SAVE.code)}</span></b><form id="addFriend"><input id="friendCode" maxlength="6" placeholder="친구 코드 6자리" aria-label="친구 코드" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">추가</button></form></div>` : '';
+  const join = SAVE.code ? '' : `<div class="set"><b>순위에 참여할까요?</b><div class="on">닉네임, 캐릭터 모습, 순위전 최고 점수가 모든 사람에게 보여요. 닉네임에 실명이나 연락처는 쓰지 마세요.</div><button class="btn" data-act="${SAVE.nick ? 'join' : 'dress'}" style="margin-top:12px">${SAVE.nick ? '참여하기' : '닉네임 정하기'}</button></div>`;
+  const friendBox = SAVE.code ? `<div class="set" ><b>내 친구 코드<span>${esc(SAVE.code)}</span></b><form id="addFriend"><input id="friendCode" maxlength="6" placeholder="친구 코드 6자리" aria-label="친구 코드" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">추가</button></form></div>` : '';
   const list = board && !board.error ? (rankAt === 'all' ? board.top : board.friends) : [];
   const body = !board ? '<p class="note">순위를 불러오는 중이에요…</p>' : board.error ? '<div class="set"><b>순위를 불러오지 못했어요</b><div class="on">인터넷 연결을 확인해 주세요.</div><button class="btn" data-act="reload" style="margin-top:12px">다시 시도</button></div>'
     : list.length ? rankRows(list) : `<p class="note">${rankAt === 'all' ? '아직 아무도 없어요. 첫 번째 주인공이 되어보세요!' : '참여하면 친구 코드를 받을 수 있어요.'}</p>`;
@@ -1167,7 +1206,7 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.look) { pickLook(Number(b.dataset.look)); changedMe(); }
   else if (b.dataset.series) { shopAt = Number(b.dataset.series); beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
   else if (b.dataset.book) { bookAt = b.dataset.book; beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
-  else if (b.dataset.tab) { tab = b.dataset.tab; beep(300, .05); drawPanel(); $('page').scrollTop = 0; openedRank(); }
+  else if (b.dataset.tab) { beep(300, .05); openPanel(b.dataset.tab); }
   else if (b.dataset.buy) askBuy(b.dataset.buy);
   else if (b.dataset.act === 'move') askMove();
   else if (b.dataset.act === 'ticket') { if (buyTicket()) { refresh(); beep(780, .15); } }

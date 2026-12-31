@@ -79,7 +79,7 @@
   #modal h4{margin:0 0 14px;font-weight:900;font-size:23px;line-height:1.3} #modal .big{width:156px;margin:0 auto 14px;font-size:15px} #modal .big svg{width:120px;height:120px}
   #modal .grid .card{animation:flip .35s backwards;animation-delay:calc(var(--i)*90ms)} #modal .grid.ten{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))} @keyframes flip{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.1)}}
   #modal .set{margin:16px 0 0;text-align:left} #modal .acts{display:flex;gap:9px;margin-top:20px} #modal .acts .btn{flex:1;min-height:50px;font-size:16px}
-  #panel.room.deco{height:var(--sheet)} #panel.room.deco #page{display:block;pointer-events:auto;padding:4px 16px calc(24px + env(safe-area-inset-bottom));border-top:3px solid var(--ink);border-radius:26px 26px 0 0;background:var(--ground)} #panel.deco #tabs{display:none} #panel.deco .chipbar{top:-4px;margin-top:-4px} #panel.deco .note{margin:0 2px 11px}
+  #panel.photo #tabs{display:none} #panel.room.deco{height:var(--sheet)} #panel.room.deco #page{display:block;pointer-events:auto;padding:4px 16px calc(24px + env(safe-area-inset-bottom));border-top:3px solid var(--ink);border-radius:26px 26px 0 0;background:var(--ground)} #panel.deco #tabs{display:none} #panel.deco .chipbar{top:-4px;margin-top:-4px} #panel.deco .note{margin:0 2px 11px}
   .thing svg{display:block;width:58px;height:58px;margin:4px auto 3px} .look small{display:block;font-size:12px;color:var(--mute)} .look[aria-pressed=true] small{color:var(--ink)} .swatch{padding:7px 6px 10px} .swatch canvas{width:100%;height:auto;border-radius:13px} .swatch.lock canvas{opacity:.6}
   .toggles{display:grid;gap:8px;margin-top:14px} .toggles button{display:flex;align-items:center;min-height:56px;padding:0 14px 0 18px;border:0;border-radius:16px;background:var(--ground);color:var(--ink);font:900 17px 'Noto Sans KR',sans-serif} .toggles small{margin-left:auto;font-size:14px;font-weight:700;color:var(--mute)} .toggles i{position:relative;width:50px;height:30px;margin-left:10px;border-radius:15px;background:#c9c3b6} .toggles i:after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s} .toggles [aria-checked=true] i{background:#22b573} .toggles [aria-checked=true] i:after{transform:translateX(20px)}
   #visit{display:block;width:calc(100% + 32px);margin:-8px -16px 0} .ask{position:relative;margin:-22px -16px 16px;padding:22px 22px 20px;border-radius:26px 26px 22px 22px} .ask b{font-size:21px} .ask .pay{display:flex;align-items:center;gap:6px;margin:12px 0 14px;font-size:17px;font-weight:900} .ask .pay svg{width:23px;height:23px} .ask .btn{width:100%;min-height:54px;font-size:19px}
@@ -649,7 +649,7 @@ addEventListener('pagehide', keepRun);
 // 뒤로 가기: 게임 중에는 앱이 닫히지 않고 잠깐 멈춘다. 멈춘 화면에서 한 번 더 누르면 나간다
 let guarded = false;
 addEventListener('click', () => { if (S.mode === 'play' && !guarded) try { history.pushState({ play: 1 }, ''); guarded = true; } catch (e) {} }, true);
-addEventListener('popstate', () => { guarded = false; if (S.mode === 'play') { S.mode = 'pause'; keepRun(); } else if (panelOpen()) showRoom(); });
+addEventListener('popstate', () => { guarded = false; if (S.mode === 'play') { S.mode = 'pause'; keepRun(); } else if ($('panel').classList.contains('photo')) closeShot(); else if (panelOpen()) showRoom(); });
 
 // ---- 효과 ----
 function pop(text, x, y, color, size) { S.pops.push({ text, x, y, color, size, life: 1 }); }
@@ -785,10 +785,10 @@ function openSound() {
 // ---- 입력 ----
 let hits = [];   // 화면을 그릴 때 누를 수 있는 자리를 함께 적어 둔다
 const hit = (x, y, w, h, run) => hits.push({ x, y, w, h, run });
-let tapAt = 0;
+let tapAt = 0, shotAt = -9999;   // shotAt: 자랑하기 창을 닫은 때
 function act(x, y) {
   const now = performance.now(), quick = now - tapAt < 600; tapAt = now;
-  if (S.mode === 'over' && (!ready() || (quick && now - S.overAt < 3500))) return;   // '서랍 더 꺼내기'를 두드리던 손이 '홈으로'를 누르지 않게, 잠깐 쉰 뒤의 누름만 받는다
+  if (S.mode === 'over' && (!ready() || (quick && (now - S.overAt < 3500 || now - shotAt < 1500)))) return;   // '서랍 더 꺼내기'를 두드리던 손이 '홈으로'를 누르지 않게, 잠깐 쉰 뒤의 누름만 받는다
   if (S.mode !== 'play') { const b = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (b) b.run(); else if (tab === 'deco' && S.mode === 'title') grab(x, y); return; }
   if (x < 60 && y < SAFE_T + 54) { S.mode = 'pause'; return; }
   if (S.lesson) return lessonTap(x, y);
@@ -805,6 +805,7 @@ cv.addEventListener('pointerdown', e => {
   act((e.clientX - r.left) * (W + EDGE * 2) / r.width - EDGE, (e.clientY - r.top) * H / r.height);
 });
 addEventListener('keydown', e => {
+  if ($('panel').classList.contains('photo')) { if (e.key === 'Escape') closeShot(); return; }
   if (panelOpen()) { if (e.key === 'Escape') ($('modal').hidden ? $('close') : $('modal').querySelector('.acts button:last-child') || $('modal')).click(); return; }
   if (e.repeat || e.target.closest('button,input,textarea')) return;
   const c = { '1': 0, '2': 1, '3': 2, ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 }[e.key];
@@ -1218,13 +1219,31 @@ function roomPhoto() {
   } finally { g = old; }
   return c;
 }
-function openPhoto() {
-  picked = -1; const c = roomPhoto(), url = c.toDataURL('image/png'), pic = `<img src="${url}" alt="내 방 사진" style="display:block;width:min(100%,38vh);margin:0 auto;border:3px solid var(--ink);border-radius:18px">`; let file = null; ring('pick');
-  try { file = new File([Uint8Array.from(atob(url.split(',')[1]), x => x.charCodeAt(0))], 'my-room.png', { type: 'image/png' }); } catch (e) {}   // 누르기 전에 미리 만들어 둬야 공유 창이 열린다
-  const byHand = () => modal(`<h4>사진을 길게 누르세요</h4>${pic}<p>사진을 길게 눌러 저장할 수 있어요.</p>`, [['닫기', null]]);
-  modal(`<h4>찰칵!</h4>${pic}`, [['저장·공유', () => {
+// 결과 사진: 한 판이 끝난 뒤 캐릭터, 번 돈, 정리한 블럭을 한 장에 담는다
+function resultPhoto() {
+  const c = document.createElement('canvas'), old = g, low = 236, tall = 450; c.width = W * 3; c.height = tall * 3;
+  try {
+    g = c.getContext('2d'); g.scale(3, 3); g.fillStyle = S.newBest ? SUN : HOMES[S.home].wall; g.fillRect(0, 0, W, tall); if (S.newBest) rays(W / 2, low - 60, 560, '#ffe06a', .1);
+    const ink = !S.newBest && HOMES[S.home].dark ? '#fff' : INK, name = `${SAVE.nick ? SAVE.nick + '의 ' : '나의 '}정리 기록`; let z = 27; for (font(z, 'center'); z > 15 && g.measureText(name).width > W - 40; font(--z, 'center')); txt(name, W / 2, 42, z, ink);
+    const mode = S.ranked ? '순위전' : S.endless ? '무한모드' : '보통 모드', tag = S.newBest ? `${mode} 최고 기록!` : mode; font(15, 'center'); const w = g.measureText(tag).width + 28; rr(W / 2 - w / 2, 65, w, 29, 14.5, S.newBest ? RED : '#fff'); txt(tag, W / 2, 80.5, 15, S.newBest ? '#fff' : INK);
+    tenant(136, low, 'happy', 1.45); cat(248, low, 'happy', 1.35); rr(-6, low, W + 12, tall, 28, '#fff', INK, 3);
+    const money = S.score.toLocaleString() + '원'; z = 50; for (font(z, 'center'); z > 22 && g.measureText(money).width > W - 44; font(--z, 'center')); txt('이번에 번 돈', W / 2, low + 30, 15, MUTE); txt(money, W / 2, low + 70, z, INK);
+    [['정리한 블럭', `${S.tidied.toLocaleString()}개`], ['가장 긴 콤보', `${S.maxCombo}콤보`], [S.endless ? '버틴 시간' : '정리한 시간', longText(S.elapsed)]].forEach(([k, v], i) => { const x = 16 + i * 111; rr(x, low + 104, 106, 58, 16, GROUND); txt(k, x + 53, low + 121, 13, MUTE); let q = 18; for (font(q, 'center'); q > 11 && g.measureText(v).width > 96; font(--q, 'center')); txt(v, x + 53, low + 143, q, INK); });
+    rr(W / 2 - 49, tall - 44, 98, 32, 16, SUN, INK, 2.6); txt('정리의 신', W / 2, tall - 27, 16, INK);
+  } finally { g = old; }
+  return c;
+}
+// 결과 화면에서는 아래쪽 메뉴 없이 창만 띄우고, 닫으면 결과 화면으로 돌아온다
+function closeShot() { if (!$('panel').classList.contains('photo')) return; $('modal').hidden = $('panel').hidden = true; $('panel').classList.remove('photo', 'room'); tapAt = shotAt = performance.now(); }
+function photoBox(html, acts) { if (S.mode === 'over') { $('panel').className = 'room photo'; $('panel').hidden = false; } else if (S.mode !== 'title') return; modal(html, acts); }
+const openPhoto = () => { picked = -1; showPhoto(roomPhoto(), '내 방 사진', 'my-room.png'); }, openShot = () => showPhoto(resultPhoto(), '이번 판 결과 사진', 'my-score.png');
+function showPhoto(c, alt, fname) {
+  const url = c.toDataURL('image/png'), pic = `<img src="${url}" alt="${alt}" style="display:block;width:min(100%,38vh);margin:0 auto;border:3px solid var(--ink);border-radius:18px">`; let file = null; ring('pick');
+  try { file = new File([Uint8Array.from(atob(url.split(',')[1]), x => x.charCodeAt(0))], fname, { type: 'image/png' }); } catch (e) {}   // 누르기 전에 미리 만들어 둬야 공유 창이 열린다
+  const byHand = () => photoBox(`<h4>사진을 길게 누르세요</h4>${pic}<p>사진을 길게 눌러 저장할 수 있어요.</p>`, [['닫기', null]]);
+  photoBox(`<h4>찰칵!</h4>${pic}`, [['저장·공유', () => {
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') byHand(); });   // 글을 함께 넣으면 안 되는 아이폰이 있어 사진만 보낸다
-    else if (matchMedia('(pointer:fine)').matches) { const a = document.createElement('a'); a.href = url; a.download = 'my-room.png'; a.click(); }
+    else if (matchMedia('(pointer:fine)').matches) { const a = document.createElement('a'); a.href = url; a.download = fname; a.click(); }
     else byHand();
   }], ['닫기', null, 'white']]);
 }
@@ -1417,8 +1436,8 @@ function renderResult(t) {
   const next = HOMES[SAVE.home + 1]; rr(20, 222, W - 40, 62, 18, GROUND);
   if (next) { const now = Math.min(1, SAVE.wallet / next.price), was = Math.max(0, Math.min(1, (SAVE.wallet - S.score) / next.price)); txt(now >= 1 ? `${next.to} 이사할 수 있어요!` : `${next.name}까지 ${Math.floor(now * 100)}%`, 36, 243, 16, INK, 'left'); txt(`+${((now - was) * 100).toFixed(now - was < .1 ? 1 : 0)}%`, W - 36, 243, 14, MUTE, 'right'); gauge(36, 261, W - 72, 9, was + (now - was) * Math.min(1, Math.max(0, (since - 500) / 700)), SUN, '#ddd7ca'); gauge(36, 261, W - 72, 9, was, INK, 'transparent'); }
   else txt('꿈의 집에 살고 있어요', W / 2, 254, 16, INK);
-  button(24, 300, W - 48, 56, SUN, 0); txt('한 판 더', W / 2, 329, 23, INK); txt('쇼핑하러 가기', 122, 390, 16, INK); txt('홈으로', 262, 390, 16, MUTE); g.restore();
-  if (ready()) { hit(24, still + 296, W - 48, 68, again); hit(56, still + 368, 134, 48, () => openPanel('shop')); hit(214, still + 368, 96, 48, showRoom); }
+  button(24, 300, W - 48, 56, SUN, 0); txt('한 판 더', W / 2, 329, 23, INK); txt('쇼핑하러 가기', 76, 390, 16, INK); rr(143, 374, 92, 32, 16, GROUND); txt('자랑하기', 189, 391, 16, INK); txt('홈으로', 291, 390, 16, MUTE); g.restore();
+  if (ready()) { hit(24, still + 296, W - 48, 68, again); hit(16, still + 368, 122, 48, () => openPanel('shop')); hit(140, still + 368, 98, 48, openShot); hit(244, still + 368, 96, 48, showRoom); }
 }
 // ---- 내 집 · 상점 · 뽑기 · 도감 화면 ----
 const $ = id => document.getElementById(id), cash = n => { n = Math.round(n); if (n < 1e8) return n.toLocaleString(); const man = Math.floor(n % 1e8 / 1e4); return `${Math.floor(n / 1e8).toLocaleString()}억${man ? ` ${man.toLocaleString()}만` : ''}`; }, won = n => cash(n) + '원';
@@ -1686,7 +1705,7 @@ function askLeave() {
 function modal(html, acts) {
   $('modal').firstElementChild.innerHTML = html + `<div class="acts">${acts.map(([n, , c = ''], i) => `<button class="btn ${c}" data-i="${i}">${n}</button>`).join('')}</div>`;
   $('modal').hidden = false;
-  $('modal').querySelectorAll('.acts button').forEach(b => { b.onclick = () => { $('modal').hidden = true; const f = acts[b.dataset.i][1]; if (f) f(); }; });
+  $('modal').querySelectorAll('.acts button').forEach(b => { b.onclick = () => { $('modal').hidden = true; closeShot(); const f = acts[b.dataset.i][1]; if (f) f(); }; });
   const b = $('modal').querySelector('.acts button'); if (b) b.focus();
 }
 function refresh() { drawPanel(); const w = $('wallet'); w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump'); }

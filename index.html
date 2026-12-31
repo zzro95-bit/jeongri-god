@@ -741,16 +741,36 @@ function playStep(name, i, at, len, hot = false) {   // hot: 5콤보 2배 시간
   if (quiet) mallet(musicBus, hz(c[1 + i % 3] + 12), at, len * 1.4, .06); else if (m) mallet(musicBus, hz(m), at, len * 1.9, .13);
   if (hot) mallet(musicBus, hz(c[1 + i % 3] + 24), at, len, .07);
 }
+// 음마다 소리 부품을 새로 만들면 1초에 100개 가까이 쌓여 아이폰이 힘들어한다. 여덟 마디를 한 번 녹음해 두고 마디씩 이어 튼다
+const REC_RATE = 22050, records = {};   // 값: undefined 아직, 0 녹음 중이거나 못 함, 아니면 녹음한 소리
+const stepLen = name => 30 / TUNES[name].bpm;
+function record(name, quiet) {
+  const key = name + (quiet ? '|q' : ''); if (records[key] !== undefined) return records[key];
+  records[key] = 0; const len = stepLen(name), old = [ac, musicBus];
+  try {
+    const off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, Math.ceil(len * 128 * REC_RATE), REC_RATE);
+    try { ac = off; musicBus = off.destination; for (let i = 0; i < 128; i++) playStep(name, (quiet ? 128 : 0) + i % 64, i * len, len); } finally { [ac, musicBus] = old; }
+    const done = full => { const half = Math.round(len * 64 * REC_RATE), b = old[0].createBuffer(1, half, REC_RATE); b.getChannelData(0).set(full.getChannelData(0).subarray(half, half * 2)); records[key] = b; };   // 두 번째 바퀴만 남긴다. 앞 바퀴의 여운이 들어 있어 이음새가 없다
+    off.startRendering().then(done).catch(() => {});
+  } catch (e) {}
+  return 0;
+}
+let barNow = null;
+function stopBar(at) { if (barNow) { try { barNow.stop(at); } catch (e) {} barNow = null; } }
+function playBar(b, at, len, i) {
+  const o = ac.createBufferSource(); o.buffer = b; o.connect(musicBus); o.start(at, i % 64 * len, len * 8); o.onended = () => { o.disconnect(); if (barNow === o) barNow = null; }; barNow = o;
+}
 let nowTune = '', stepAt = 0, stepNo = 0;
 setInterval(() => {   // 조금 앞의 음까지 미리 적어 두어, 화면이 바빠도 박자가 밀리지 않는다
   if (!ac || ac.state !== 'running' || !(ac instanceof (window.AudioContext || window.webkitAudioContext))) return;
   const want = !SAVE.music ? '' : S.mode === 'play' || S.mode === 'pause' ? 'play' : 'home', n = ac.currentTime;
-  if (want !== nowTune) { nowTune = want; stepNo = 0; stepAt = n + (S.mode === 'over' ? 2 : .45); }
+  if (want !== nowTune) { stopBar(n + .03); nowTune = want; stepNo = 0; stepAt = n + (S.mode === 'over' ? 2 : .45); }
   musicBus.gain.setTargetAtTime(S.mode === 'pause' ? MUSIC_VOL * .35 : MUSIC_VOL, n, .12);
   if (!want) return;
   if (stepAt < n) stepAt = n + .05;
   while (stepAt < n + .24) {
-    const len = 30 / (TUNES[want].bpm * (want === 'play' && S.mode === 'play' && S.time < 10 ? 1.22 : 1));   // 시간이 얼마 안 남으면 빨라진다
+    const fast = want === 'play' && S.mode === 'play' && !S.endless && S.time < 10, len = stepLen(want) / (fast ? 1.22 : 1), bar = stepNo % 8 === 0 && !fast && !(want === 'play' && S.fever > 0) && record(want, Math.floor(stepNo / 64) % 3 === 2);   // 시간이 얼마 안 남으면 빨라진다
+    if (bar) { playBar(bar, stepAt, len, stepNo); stepNo += 8; stepAt += len * 8; continue; }
     playStep(want, stepNo++, stepAt, len, S.fever > 0); stepAt += len;
   }
 }, 60);
@@ -765,14 +785,17 @@ function openSound() {
 // ---- 입력 ----
 let hits = [];   // 화면을 그릴 때 누를 수 있는 자리를 함께 적어 둔다
 const hit = (x, y, w, h, run) => hits.push({ x, y, w, h, run });
+let tapAt = 0;
 function act(x, y) {
+  const now = performance.now(), quick = now - tapAt < 600; tapAt = now;
+  if (S.mode === 'over' && (!ready() || (quick && now - S.overAt < 3500))) return;   // '서랍 더 꺼내기'를 두드리던 손이 '홈으로'를 누르지 않게, 잠깐 쉰 뒤의 누름만 받는다
   if (S.mode !== 'play') { const b = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (b) b.run(); else if (tab === 'deco' && S.mode === 'title') grab(x, y); return; }
   if (x < 60 && y < SAFE_T + 54) { S.mode = 'pause'; return; }
   if (S.lesson) return lessonTap(x, y);
   if (y > FLOOR + 6) return pullRow();
   if (y > TOP - 10) tapCol(Math.max(0, Math.min(2, Math.floor(x / (W / 3)))));
 }
-const ready = () => performance.now() - S.overAt > 700;   // 끝나자마자 잘못 누르지 않게
+const ready = () => performance.now() - S.overAt > 1000;   // 끝나자마자 잘못 누르지 않게
 const spot = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * (W + EDGE * 2) / r.width - EDGE, (e.clientY - r.top) * H / r.height]; };
 cv.addEventListener('pointermove', e => { if (!dragging) return; const [x, y] = spot(e), t = dragging.t; [t[1], t[2]] = clampThing(t[0], x + dragging.dx, y + dragging.dy); });
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { if (dragging) { dragging = null; store(); drawPanel(); } });

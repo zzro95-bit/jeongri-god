@@ -56,7 +56,7 @@
   .stage{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:10px 16px 0 6px;border-radius:24px;background:var(--wall)} .stage #me{flex:none;width:168px;height:140px;margin:0} .stage>div{flex:1;min-width:0;padding-bottom:12px} .stage label{display:block;margin-bottom:5px;font-size:13.5px}
   .stage input,#addFriend input{box-sizing:border-box;min-width:0;border:0;border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:17px} .stage input{width:100%;margin-bottom:9px;padding:9px 12px} #panel input:focus{outline:3px solid #2f6fe0} .stage .btn{width:100%}
   .look{padding:5px 2px 11px;border:0;border-radius:19px;background:#fff;font-size:13.5px} .look canvas{display:block;width:84px;height:76px;margin:0 auto 6px} .look[aria-pressed=true]{background:var(--sun);box-shadow:inset 0 0 0 3px var(--ink)}
-  .switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:22px 0 12px;padding:4px;border-radius:17px;background:#e4dfd4} .switch button{min-height:42px;border:0;border-radius:13px;background:none;color:var(--mute);font-size:15.5px} .switch button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:900}
+  .switch{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:22px 0 12px;padding:4px;border-radius:17px;background:#e4dfd4} .switch button{min-height:42px;border:0;border-radius:13px;background:none;color:var(--mute);font-size:15.5px} .switch button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:900}
   .rank{display:flex;align-items:center;gap:8px;margin-bottom:7px;padding:5px 15px 5px 8px;border-radius:18px;background:#fff;font-size:15.5px} .rank.mine{background:var(--sun)} .rank b{flex:none;display:grid;place-items:center;min-width:32px;height:32px;border-radius:99px;font-weight:900}
   .rank .p1,.rank .p2,.rank .p3{background:var(--ink);color:var(--sun)} .rank .p2,.rank .p3{color:#fff} .rank canvas{flex:none;width:52px;height:48px} .rank span{flex:1;min-width:0} .rank em{font-style:normal;font-weight:900;font-variant-numeric:tabular-nums} .rank button,.quiet{border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline;padding:13px 4px}
   .quiet{display:block;margin:18px auto 0} #addFriend{display:flex;gap:8px;margin-top:12px} #addFriend input{flex:1;padding:8px 13px;background:var(--ground);text-transform:uppercase}
@@ -311,7 +311,7 @@ SERIES.forEach((s, si) => { s.items = s.items.map(([id, name, kind, price]) => (
 
 // ---- 저장: 지갑, 집, 가진 아이템 ----
 const DEFAULT_ME = { sex: 0, hair: 13, color: 0, eye: 0, skin: 1, nose: 0, mouth: 0 }, NICK_MAX = 8;   // 내 캐릭터 생김새
-const NEW_SAVE = { learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
+const NEW_SAVE = { week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
 const OLD_HOMES = [0, 1, 3, 5, 7];   // 집이 5단계이던 때의 저장을 지금 단계로 옮긴다. 살던 집은 그대로
 function loadSave() {
   try {
@@ -358,6 +358,15 @@ function today() {   // 날짜가 바뀌면 퀘스트와 구매 한도를 새로
   if (!SAVE.day || SAVE.day.date !== date) SAVE.day = { date, plays: 0, clears: 0, combo: 0, claimed: [], bought: 0 };
   return SAVE.day;
 }
+// 주간 순위: 한국 시간 월요일 0시마다 새 번호가 된다. 서버 규칙(firestore.rules)도 같은 계산을 쓴다
+const WEEK = 6048e5, weekClock = () => Date.now() + (3 * 24 + 9) * 36e5, weekNow = () => Math.floor(weekClock() / WEEK);
+const WEEK_GIFT = place => place <= 3 ? 3 : place <= 10 ? 2 : 1;   // 등수마다 받는 뽑기권
+function week() {   // sent: 서버에 올라간 기록. 올린 적이 있는 주만 끝난 뒤 보상을 받는다
+  const id = weekNow(), w = SAVE.week;
+  if (!w || w.id !== id) { if (w && w.sent && w.id < id) SAVE.lastWeek = { id: w.id, score: w.score }; SAVE.week = { id, score: 0, sent: '' }; store(); }
+  return SAVE.week;
+}
+const weekLeft = () => { const d = Math.ceil((WEEK - weekClock() % WEEK) / 864e5); return d > 1 ? `${d}일 남음` : '오늘까지'; };
 const claimable = q => today()[q.key] >= q.need && !today().claimed.includes(q.key);
 function claim(key) {
   const q = QUESTS.find(x => x.key === key);
@@ -578,7 +587,7 @@ function end(reason) {
   if (S.newBest) { best = S.score; save('drawer-best', best); }
   total += S.score; save('drawer-total', total); SAVE.wallet += S.score;
   const d = today(); if (S.elapsed >= 20) d.plays++; d.clears += S.clears; d.combo = Math.max(d.combo, S.maxCombo);
-  if (S.ranked) SAVE.rank = Math.max(SAVE.rank, S.score);
+  if (S.ranked) { SAVE.rank = Math.max(SAVE.rank, S.score); const w = week(); w.score = Math.max(w.score, S.score); }
   store(); report(); if (S.ranked) { board = null; syncMe().catch(() => {}); }
   if (S.newBest) confetti();
   ring(S.newBest && S.score ? 'best' : 'over');
@@ -1334,7 +1343,7 @@ function drawPanel() {
   const sub = tab === 'me' || tab === 'house' || tab === 'guest'; $('panel').classList.toggle('room', tab === 'home' || tab === 'deco'); $('panel').classList.toggle('deco', tab === 'deco'); $('close').hidden = !sub; if (tab !== 'home' && tab !== 'deco') chrome(GROUND); $('panel').style.setProperty('--wall', HOMES[SAVE.home].wall);
   $('title').textContent = tab === 'guest' ? '오늘의 손님' : tab === 'me' ? '내 캐릭터' : tab === 'house' ? (SAVE.nick ? SAVE.nick + '의 집' : '내 집') : TABS[tab]; $('wallet').hidden = tab === 'me'; $('wallet').innerHTML = coinIcon + cash(SAVE.wallet); $('tickets').innerHTML = ticketIcon + SAVE.tickets;
   $('tickets').hidden = tab !== 'gacha';
-  $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab || (sub && k === 'home')}" class="${k === 'gacha' && (SAVE.tickets || QUESTS.some(claimable)) ? 'dot' : ''}"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="${NAV[k]}"/></svg>${n}</button>`).join('');
+  $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab || (sub && k === 'home')}" class="${(k === 'gacha' && (SAVE.tickets || QUESTS.some(claimable))) || (k === 'rank' && week() && SAVE.lastWeek) ? 'dot' : ''}"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="${NAV[k]}"/></svg>${n}</button>`).join('');
   const next = HOMES[SAVE.home + 1], owned = Object.keys(SAVE.items).filter(id => ITEMS[id]).length, page = $('page');
   if (tab === 'home') { page.innerHTML = ''; return; }
   if (tab === 'deco') { const y = page.scrollTop; drawDeco(page); page.scrollTop = y; return; }
@@ -1400,7 +1409,7 @@ const FB = { key: 'AIzaSyAy9MmYOutdz6JqUSQiUdwbwMFB0WcUgfU', project: 'jeongri-g
 const RANK_TOP = 50, CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const online = () => !!(FB.key && FB.project), docs = () => `projects/${FB.project}/databases/(default)/documents`;
-let board = null, rankAt = 'all', authJob = null;   // board: { top, rank, friends, at } 또는 { error }
+let board = null, rankAt = 'week', weekOff = false, authJob = null;   // board: { top, rank, friends, week, prize, at } 또는 { error }. weekOff: 서버에 주간 순위 규칙이 아직 없다
 async function call(url, body, method = 'POST', token) {
   const form = typeof body === 'string';
   const r = await fetch(url, { method, headers: { ...(body ? { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: form ? body : body && JSON.stringify(body) });
@@ -1433,42 +1442,65 @@ function readPlayer(doc) {
 async function syncMe() {
   if (!online() || !SAVE.code || !SAVE.nick) return;
   const a = await signIn(), me = cleanMe(SAVE.me), key = JSON.stringify([a.uid, SAVE.nick, SAVE.rank, SAVE.code, me]);
-  if (key === SAVE.sent) return;
-  await store1('/players/' + a.uid, { fields: { nick: { stringValue: SAVE.nick }, score: int(Math.round(SAVE.rank / 100)), code: { stringValue: SAVE.code }, me: { mapValue: { fields: Object.fromEntries(Object.entries(me).map(([k, v]) => [k, int(v)])) } } } }, 'PATCH', a.id);
-  SAVE.sent = key; store();
+  const card = score => ({ nick: { stringValue: SAVE.nick }, score: int(Math.round(score / 100)), me: { mapValue: { fields: Object.fromEntries(Object.entries(me).map(([k, v]) => [k, int(v)])) } } });
+  if (key !== SAVE.sent) { await store1('/players/' + a.uid, { fields: { ...card(SAVE.rank), code: { stringValue: SAVE.code } } }, 'PATCH', a.id); SAVE.sent = key; store(); }
+  const w = week(), score = w.score, wkey = JSON.stringify([a.uid, SAVE.nick, score, me]);
+  if (weekOff || !score || w.sent === wkey) return;
+  try {
+    if (!SAVE.weeks.includes(w.id)) { SAVE.weeks = [...SAVE.weeks, w.id]; store(); }   // 나중에 지울 수 있게 적어 둔다
+    await store1(`/weeks/${w.id}/entries/${a.uid}`, { fields: card(score) }, 'PATCH', a.id); w.sent = wkey; store();
+  } catch (e) { if (e.status !== 403) throw e; }   // 규칙이 아직 없거나 기기 시계가 틀리면 역대 순위만 쓴다
 }
 const query = q => store1(':runQuery', { structuredQuery: { from: [{ collectionId: 'players' }], ...q } }).then(r => r.filter(x => x.document).map(x => readPlayer(x.document)));
+// 그 주에 나보다 점수가 높은 사람 수 + 1
+const weekPlace = (id, score) => store1(`/weeks/${id}:runAggregationQuery`, { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'entries' }], where: where('score', 'GREATER_THAN', int(Math.round(score / 100))) }, aggregations: [{ alias: 'n', count: {} }] } }).then(r => Number(r[0].result.aggregateFields.n.integerValue) + 1);
+async function loadWeek() {
+  const w = week(), last = SAVE.lastWeek;
+  try {
+    const [top, rank, place] = await Promise.all([
+      store1(`/weeks/${w.id}:runQuery`, { structuredQuery: { from: [{ collectionId: 'entries' }], orderBy: [{ field: { fieldPath: 'score' }, direction: 'DESCENDING' }], limit: RANK_TOP } }).then(r => r.filter(x => x.document).map(x => readPlayer(x.document))),
+      w.sent ? weekPlace(w.id, w.score) : 0, last ? weekPlace(last.id, last.score) : 0]);
+    weekOff = false; return { id: w.id, top, rank, prize: last && { ...last, place } };
+  } catch (e) { if (e.status !== 403) throw e; weekOff = true; return null; }
+}
+function givePrize(p) {   // 지난주 보상은 한 번만
+  if (!p || !SAVE.lastWeek || SAVE.lastWeek.id !== p.id) return;
+  const n = WEEK_GIFT(p.place); SAVE.lastWeek = null; SAVE.tickets += n; store(); refresh(); fanfare();
+  modal(`<h4>지난주 ${p.place.toLocaleString()}위!</h4><p>${won(p.score)}을 벌었어요.</p><div class="pay">${ticketIcon}뽑기권 ${n}장을 받았어요</div>`, [['좋아요', null]]);
+}
 const where = (field, op, value) => ({ fieldFilter: { field: { fieldPath: field }, op, value } });
 async function loadBoard() {
   await syncMe();
   const joined = SAVE.code && SAVE.sent, uid = joined ? (await signIn()).uid : '', ids = joined ? [uid, ...SAVE.friends] : [];
-  const [top, above, friends] = await Promise.all([
+  const [top, above, friends, week] = await Promise.all([
     query({ orderBy: [{ field: { fieldPath: 'score' }, direction: 'DESCENDING' }], limit: RANK_TOP }),
     joined ? store1(':runAggregationQuery', { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'players' }], where: where('score', 'GREATER_THAN', int(Math.round(SAVE.rank / 100))) }, aggregations: [{ alias: 'n', count: {} }] } }) : null,
     ids.length ? store1(':batchGet', { documents: ids.map(id => `${docs()}/players/${id}`) }) : [],
+    loadWeek(),
   ]);
-  return { uid, top, rank: above ? Number(above[0].result.aggregateFields.n.integerValue) + 1 : 0, friends: friends.filter(x => x.found).map(x => readPlayer(x.found)).sort((p, q) => q.score - p.score), at: Date.now() };
+  return { uid, top, week, rank: above ? Number(above[0].result.aggregateFields.n.integerValue) + 1 : 0, friends: friends.filter(x => x.found).map(x => readPlayer(x.found)).sort((p, q) => q.score - p.score), at: Date.now() };
 }
 let boardJob = 0;
 async function refreshBoard() {
   const job = ++boardJob; let next;
   try { next = await loadBoard(); } catch (e) { next = { error: true, at: Date.now() }; }
   if (job !== boardJob) return;
-  board = next; if (panelOpen() && tab === 'rank') drawPanel();
+  board = next; if (panelOpen() && tab === 'rank') { drawPanel(); if (board.week && $('modal').hidden) givePrize(board.week.prize); }
 }
 function rankRows(list) {   // 점수가 같으면 같은 등수
   return list.map((p, i) => { const place = list.findIndex(q => q.score === p.score) + 1; return `<div class="rank${p.uid === board.uid ? ' mine' : ''}"><b class="p${place}">${place}</b><canvas width="156" height="144" data-face="${i}"></canvas><span>${esc(p.nick)}</span><em>${won(p.score)}</em>${rankAt === 'friends' && p.uid !== board.uid ? `<button data-unfriend="${esc(p.uid)}" aria-label="${esc(p.nick)} 친구 빼기">빼기</button>` : ''}</div>`; }).join('');
 }
 function drawRank(page) {
-  const top = `<div class="hero sun"><div class="count">${board && board.rank ? `전국 ${board.rank.toLocaleString()}위` : '내 순위전 최고'}</div><p class="score">${won(SAVE.rank)}</p><button class="btn" data-act="ranked" style="min-width:200px;min-height:52px;font-size:18px">순위전 시작</button></div><p class="note">순위전에서는 아이템과 집 효과가 모두 꺼져요. 누구나 같은 조건에서 실력으로만 겨뤄요. 번 돈은 그대로 지갑에 들어와요.</p>`;
+  const w = week(), at = rankAt === 'week' && weekOff ? 'all' : rankAt, mine = at === 'week' ? board && board.week && board.week.rank : board && board.rank;
+  const top = `<div class="hero sun"><div class="count">${at === 'week' ? (mine ? `이번 주 ${mine.toLocaleString()}위` : '이번 주 내 최고') + ' · ' + weekLeft() : mine ? `전국 ${mine.toLocaleString()}위` : '내 순위전 최고'}</div><p class="score">${won(at === 'week' ? w.score : SAVE.rank)}</p><button class="btn" data-act="ranked" style="min-width:200px;min-height:52px;font-size:18px">순위전 시작</button></div><p class="note">순위전에서는 아이템과 집 효과가 모두 꺼져요. 누구나 같은 조건에서 실력으로만 겨뤄요. 번 돈은 그대로 지갑에 들어와요.</p>`;
   if (!online()) { page.innerHTML = top + `<h3>전국 순위<small>준비 중</small></h3><p class="set">다른 사람의 점수를 모으는 서버를 연결하면 열려요.</p><h3>친구 순위<small>준비 중</small></h3><p class="set">친구 코드로 서로 추가할 수 있게 돼요.</p>`; return; }
-  const join = SAVE.code ? '' : `<div class="set"><b>순위에 참여할까요?</b><div class="on">닉네임, 캐릭터 모습, 순위전 최고 점수가 모든 사람에게 보여요. 닉네임에 실명이나 연락처는 쓰지 마세요.</div><button class="btn" data-act="${SAVE.nick ? 'join' : 'dress'}" style="margin-top:12px">${SAVE.nick ? '참여하기' : '닉네임 정하기'}</button></div>`;
+  const join = SAVE.code ? '' : `<div class="set"><b>순위에 참여할까요?</b><div class="on">닉네임, 캐릭터 모습, 순위전 점수가 모든 사람에게 보여요. 닉네임에 실명이나 연락처는 쓰지 마세요.</div><button class="btn" data-act="${SAVE.nick ? 'join' : 'dress'}" style="margin-top:12px">${SAVE.nick ? '참여하기' : '닉네임 정하기'}</button></div>`;
   const friendBox = SAVE.code ? `<div class="set" ><b>내 친구 코드<span>${esc(SAVE.code)}</span></b><form id="addFriend"><input id="friendCode" maxlength="6" placeholder="친구 코드 6자리" aria-label="친구 코드" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">추가</button></form></div>` : '';
-  const list = board && !board.error ? (rankAt === 'all' ? board.top : board.friends) : [];
+  const list = board && !board.error ? (at === 'week' ? (board.week ? board.week.top : []) : at === 'all' ? board.top : board.friends) : [];
   const body = !board ? '<p class="note">순위를 불러오는 중이에요…</p>' : board.error ? '<div class="set"><b>순위를 불러오지 못했어요</b><div class="on">인터넷 연결을 확인해 주세요.</div><button class="btn" data-act="reload" style="margin-top:12px">다시 시도</button></div>'
-    : list.length ? rankRows(list) : `<p class="note">${rankAt === 'all' ? '아직 아무도 없어요. 첫 번째 주인공이 되어보세요!' : '참여하면 친구 코드를 받을 수 있어요.'}</p>`;
+    : list.length ? rankRows(list) : `<p class="note">${at === 'week' ? '이번 주에는 아직 아무도 없어요. 첫 번째 주인공이 되어보세요!' : at === 'all' ? '아직 아무도 없어요. 첫 번째 주인공이 되어보세요!' : '참여하면 친구 코드를 받을 수 있어요.'}</p>`;
   const typed = $('friendCode') ? $('friendCode').value : '';
-  page.innerHTML = top + join + `<div class="switch"><button data-rank="all" aria-pressed="${rankAt === 'all'}">전국 순위</button><button data-rank="friends" aria-pressed="${rankAt === 'friends'}">친구 순위</button></div>` + (rankAt === 'friends' ? friendBox : '') + body + (SAVE.code ? '<button class="quiet" data-act="leave">순위에서 내 기록 지우기</button>' : '');
+  page.innerHTML = top + join + `<div class="switch">${weekOff ? '' : `<button data-rank="week" aria-pressed="${at === 'week'}">이번 주</button>`}<button data-rank="all" aria-pressed="${at === 'all'}">${weekOff ? '전국 순위' : '역대 최고'}</button><button data-rank="friends" aria-pressed="${at === 'friends'}">${weekOff ? '친구 순위' : '친구'}</button></div>` + (at === 'week' ? '<p class="note">월요일마다 새로 시작해요. 끝나면 3위까지 뽑기권 3장, 10위까지 2장, 참여한 모두에게 1장을 드려요.</p>' : '') + (at === 'friends' ? friendBox : '') + body + (SAVE.code ? '<button class="quiet" data-act="leave">순위에서 내 기록 지우기</button>' : '');
   if ($('friendCode')) { $('friendCode').value = typed; $('addFriend').onsubmit = e => { e.preventDefault(); addFriend($('friendCode').value); }; }
   const main = g; page.querySelectorAll('[data-face]').forEach(c => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(26, 50, 'still', .5, { ...list[c.dataset.face].me, still: true }); }); g = main;
 }
@@ -1491,7 +1523,9 @@ async function addFriend(text) {
 }
 function askLeave() {
   modal('<h4>순위에서 지울까요?</h4>서버에 있는 내 닉네임, 캐릭터, 점수가 지워져요. 이 기기의 기록과 돈은 그대로예요.', [['지우기', async () => {
-    try { const a = await signIn(); await store1('/players/' + a.uid, null, 'DELETE', a.id); SAVE.code = ''; SAVE.sent = ''; store(); board = null; drawPanel(); await refreshBoard(); say('지웠어요'); }
+    try {
+      const a = await signIn(); for (const id of SAVE.weeks) await store1(`/weeks/${id}/entries/${a.uid}`, null, 'DELETE', a.id).catch(e => { if (e.status !== 403 || !weekOff) throw e; });
+      await store1('/players/' + a.uid, null, 'DELETE', a.id); SAVE.code = ''; SAVE.sent = ''; SAVE.weeks = []; SAVE.lastWeek = null; week().sent = ''; store(); board = null; drawPanel(); await refreshBoard(); say('지웠어요'); }
     catch (e) { say('지우지 못했어요', '인터넷 연결을 확인하고 다시 눌러주세요.'); }
   }, 'red'], ['취소', null, 'white']]);
 }

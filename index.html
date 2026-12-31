@@ -630,28 +630,33 @@ function end(reason) {
 // ---- 하던 판 지키기: 앱이 갑자기 꺼지거나 뒤로 가기로 나가도, 다시 열면 멈춘 자리에서 이어 한다 ----
 let runAt = 0;
 function dropRun() { try { localStorage.removeItem('drawer-run'); } catch (e) {} }
-function keepRun() {
+function keepRun(left) {   // left: 게임이 제대로 가려지거나 닫혔다는 표시. 이 표시 없이 다시 열리면 갑자기 꺼진 것이다
   if ((S.mode !== 'play' && S.mode !== 'pause') || S.lesson) return;
   const { fx, pops, shut, coins, quest, cols, ...rest } = S; runAt = performance.now();
-  save('drawer-run', JSON.stringify({ ...rest, cols: cols.map(col => col.map(b => b.t)), ask: quest ? { id: quest.id, n: quest.n } : null }));
+  save('drawer-run', JSON.stringify({ ...rest, left: left === true, saved: Date.now(), cols: cols.map(col => col.map(b => b.t)), ask: quest ? { id: quest.id, n: quest.n } : null }));
 }
 function loadRun() {
   let r = null; try { r = JSON.parse(localStorage.getItem('drawer-run')); } catch (e) {}
   if (!r) return;
   const okay = Array.isArray(r.cols) && r.cols.length === 3 && r.cols.every(col => Array.isArray(col) && col.length <= MAX_ROWS && col.every(t => KINDS[t] || Object.hasOwn(TIP, t))) && HOMES[r.home] && ['score', 'time', 'full', 'elapsed', 'tidied', 'pushT', 'clears', 'broom'].every(k => Number.isFinite(r[k]));
   if (!okay) return dropRun();
-  const { ask, ...rest } = r; start(!!r.ranked, undefined, false, !!r.endless);
+  const { ask, ...rest } = r, soon = r.left === false && Date.now() - r.saved < 20000 && !(r.crashes >= 3); start(!!r.ranked, undefined, false, !!r.endless);
   const list = guestsToday(), at = ask ? list.findIndex(x => x.id === ask.id) : -1;
-  Object.assign(S, rest, { mode: 'pause', back: true, sel: null, shake: 0, shown: r.score, pops: [], quest: at < 0 ? null : { at, id: ask.id, ...GUESTS[ask.id], n: ask.n, done: list[at].done, pay: guestPay(), visit: list[at] },
+  Object.assign(S, rest, { mode: soon ? 'play' : 'pause', back: !soon, hold: soon ? 3 : 0, crashes: soon ? (r.crashes || 0) + 1 : 0, why: r.left === false ? 'crash' : '', sel: null, shake: 0, shown: r.score, pops: [], quest: at < 0 ? null : { at, id: ask.id, ...GUESTS[ask.id], n: ask.n, done: list[at].done, pay: guestPay(), visit: list[at] },
     cols: r.cols.map(col => col.map((t, i) => ({ t, y: rowY(i) }))) });
+  if (soon) keepRun();   // 방금 저절로 다시 열린 것이면 3초 세고 바로 이어 간다. 세 번 되풀이되면 멈춘 화면에서 기다린다
 }
-addEventListener('pagehide', keepRun);
+addEventListener('pagehide', () => keepRun(true));
+const pauseFor = why => { S.mode = 'pause'; S.why = why; S.hold = 0; };   // why: 저절로 멈춘 이유. 멈춘 화면에 보여 준다
+// 아이폰은 화면 양 끝을 쓸면 뒤로 가기가 되어 번쩍하고 게임이 멈춘다. 게임 중에는 양 끝에서 시작한 손짓을 막는다(누르기는 그대로 된다)
+document.addEventListener('touchstart', e => { const x = e.touches[0].clientX; if (S.mode === 'play' && e.target === cv && e.cancelable && (x < 32 || x > innerWidth - 32)) e.preventDefault(); }, { passive: false });
 // 뒤로 가기: 게임 중에는 앱이 닫히지 않고 잠깐 멈춘다. 멈춘 화면에서 한 번 더 누르면 나간다
-let guarded = false;
+let guarded = !!navigator.standalone;   // 아이폰 홈 화면 앱에는 뒤로 가기 버튼이 없다. 기록을 쌓으면 오히려 쓸어서 뒤로 갈 수 있게 되므로 쌓지 않는다
 addEventListener('click', () => { if (S.mode === 'play' && !guarded) try { history.pushState({ play: 1 }, ''); guarded = true; } catch (e) {} }, true);
-addEventListener('popstate', () => { guarded = false; if (S.mode === 'play') { S.mode = 'pause'; keepRun(); } else if ($('panel').classList.contains('photo')) closeShot(); else if (panelOpen()) showRoom(); });
+addEventListener('popstate', () => { guarded = false; if (S.mode === 'play') { pauseFor('back'); keepRun(); } else if ($('panel').classList.contains('photo')) closeShot(); else if (panelOpen()) showRoom(); });
 
 // ---- 효과 ----
+const bestNow = () => S.ranked ? SAVE.rank : S.endless ? SAVE.endless.score : SAVE.normal || 0;   // 지금 모드의 내 최고 기록
 function pop(text, x, y, color, size) { S.pops.push({ text, x, y, color, size, life: 1 }); }
 function puff(x, y, color, n = 7) {
   for (let i = 0; i < n; i++) S.fx.push({ x: x + (Math.random() - .5) * 90, y, vx: (Math.random() - .5) * 260, vy: -60 - Math.random() * 190, r: Math.random() * 6, color, star: i % 2 === 0, life: .6 });
@@ -790,7 +795,8 @@ function act(x, y) {
   const now = performance.now(), quick = now - tapAt < 600; tapAt = now;
   if (S.mode === 'over' && (!ready() || (quick && (now - S.overAt < 3500 || now - shotAt < 1500)))) return;   // '서랍 더 꺼내기'를 두드리던 손이 '홈으로'를 누르지 않게, 잠깐 쉰 뒤의 누름만 받는다
   if (S.mode !== 'play') { const b = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (b) b.run(); else if (tab === 'deco' && S.mode === 'title') grab(x, y); return; }
-  if (x < 60 && y < SAFE_T + 54) { S.mode = 'pause'; return; }
+  if (x < 60 && y < SAFE_T + 54) { pauseFor(''); return; }
+  if (S.hold > 0) return;
   if (S.lesson) return lessonTap(x, y);
   if (y > FLOOR + 6) return pullRow();
   if (y > TOP - 10) tapCol(Math.max(0, Math.min(2, Math.floor(x / (W / 3)))));
@@ -808,16 +814,22 @@ addEventListener('keydown', e => {
   if ($('panel').classList.contains('photo')) { if (e.key === 'Escape') closeShot(); return; }
   if (panelOpen()) { if (e.key === 'Escape') ($('modal').hidden ? $('close') : $('modal').querySelector('.acts button:last-child') || $('modal')).click(); return; }
   if (e.repeat || e.target.closest('button,input,textarea')) return;
+  if (S.mode === 'play' && S.hold > 0 && e.key !== 'Escape') return;
   const c = { '1': 0, '2': 1, '3': 2, ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 }[e.key];
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.mode === 'play') { if (!S.lesson) pullRow(); } else if (S.mode === 'pause') S.mode = 'play'; else if (S.mode === 'title' && tab === 'home') start(); else if (S.mode === 'over' && ready()) again(); }
-  else if (e.key === 'Escape' && S.mode === 'play') S.mode = 'pause'; else if (e.key === 'Escape' && S.mode === 'pause') S.mode = 'play';
+  else if (e.key === 'Escape' && S.mode === 'play') pauseFor(''); else if (e.key === 'Escape' && S.mode === 'pause') S.mode = 'play';
   else if (c !== undefined && S.mode === 'play' && !S.lesson) { e.preventDefault(); tapCol(c); }
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (S.mode === 'play') S.mode = 'pause'; keepRun(); });
+let hidAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (S.mode === 'play') { pauseFor('hide'); hidAt = Date.now(); } keepRun(true); }
+  else if (S.mode === 'pause' && S.why === 'hide' && Date.now() - hidAt < 10000) { S.mode = 'play'; S.hold = Date.now() - hidAt < 1500 ? 0 : 3; }   // 아주 잠깐이면 그대로, 10초 안이면 3초 세고 이어 간다
+});
 
 // ---- 진행 ----
 function update(dt) {
   if (S.mode === 'pause') return;
+  if (S.mode === 'play' && S.hold > 0) { S.hold -= dt; return; }
   for (const p of S.pops) { p.life -= dt * 1.05; p.y -= 26 * dt; }
   for (const p of S.fx) {
     p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += dt * 5;
@@ -843,6 +855,7 @@ function update(dt) {
   });
   S.bump = Math.max(0, (S.bump || 0) - dt * 6); S.press = Math.max(0, (S.press || 0) - dt * 7); S.timeUp = Math.max(0, (S.timeUp || 0) - dt * 2.2);
   if (S.mode === 'play' && S.score >= MILES[S.mile || 0]) { while (S.score >= MILES[S.mile || 0]) S.mile = (S.mile || 0) + 1; pop(`${price(MILES[S.mile - 1])} 돌파!`, W / 2, TOP + 104, '#ffd43b', 30); throwCoins(W / 2, TOP + 104, 8); ring('cash'); }
+  if (S.mode === 'play' && !S.beat && bestNow() > 0 && S.score > bestNow()) { S.beat = true; pop('내 최고 기록 넘었다!', W / 2, TOP + 164, '#ffd43b', 22); ring('best'); }   // 한 판에 한 번만
   if (S.score !== undefined) S.shown += (S.score - S.shown) * Math.min(1, dt * 9);
   if (S.mode !== 'play') return;
   if (S.lesson) return;
@@ -1406,7 +1419,12 @@ function render() {
   if (S.lesson && S.mode === 'play') drawLesson(t, by, bh);
   if (S.mode === 'pause') renderPause(home); else if (S.mode === 'over') renderResult(t);
   if (S.mode !== 'pause') drawFx();
+  if (S.mode === 'play' && S.hold > 0) drawHold();
   g.restore();
+}
+function drawHold() {   // 저절로 멈췄다가 이어질 때, 셋을 세는 동안 이유도 함께 보여 준다
+  const y = TOP + 190; g.globalAlpha = .5; g.fillStyle = INK; g.fillRect(-60, TOP - 8, W + 120, FLOOR - TOP + 8); g.globalAlpha = 1;
+  rr(44, y - 78, W - 88, 156, 24, '#fff', INK, 3); txt(S.why === 'crash' ? '게임이 다시 열렸어요' : '화면이 가려졌어요', W / 2, y - 46, 20, INK); txt(Math.ceil(S.hold), W / 2, y + 8, 54, INK); txt('곧 이어서 시작해요', W / 2, y + 54, 14, MUTE);
 }
 const clockText = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`, longText = n => n < 60 ? `${Math.floor(n)}초` : `${Math.floor(n / 60)}분 ${Math.floor(n % 60)}초`;
 const again = () => start(S.ranked, S.quest && !S.quest.done ? S.quest.at : undefined, undefined, S.endless);   // 못 들어준 부탁은 이어서 도전
@@ -1415,7 +1433,7 @@ function renderPause(home) {
   hits = []; chrome(home.wall); g.fillStyle = home.wall; g.fillRect(-60, -10, W + 120, H + 20); 
   pillSwitch(14, SAFE_T + 14, 100, SAVE.music ? '음악 켬' : '음악 끔', SAVE.music, () => toggleSound('music')); pillSwitch(122, SAFE_T + 14, 112, SAVE.sfx ? '효과음 켬' : '효과음 끔', SAVE.sfx, () => toggleSound('sfx')); pillSwitch(242, SAFE_T + 14, 104, !canBuzz ? '진동 불가' : SAVE.buzz ? '진동 켬' : '진동 끔', canBuzz && SAVE.buzz, toggleBuzz);
   tenant(148, sheet, 'normal', 1.5); cat(250, sheet, 'normal', 1.35); rr(-EDGE - 4, sheet, W + EDGE * 2 + 8, H, 28, '#fff', INK, 3);
-  txt(S.back ? '하던 판이 남아 있어요' : '잠깐 쉬는 중', 26, sheet + 42, 27, INK, 'left'); txt(S.endless ? '무한모드는 이렇게 해요' : '이렇게 하면 시간이 늘어나요', 26, sheet + 73, 14, MUTE, 'left');
+  txt({ crash: '게임이 다시 열렸어요', back: '뒤로 가기로 멈췄어요', hide: '화면이 가려져 멈췄어요' }[S.why] || (S.back ? '하던 판이 남아 있어요' : '잠깐 쉬는 중'), 26, sheet + 42, 27, INK, 'left'); txt(S.endless ? '무한모드는 이렇게 해요' : '이렇게 하면 시간이 늘어나요', 26, sheet + 73, 14, MUTE, 'left');
   if (S.endless) [['시간 제한', '없음'], ['끝나는 때', '서랍이 넘칠 때'], ['서랍 속도', '조금씩 빨라져요'], ['시계 서랍 옮기기', `서랍 ${trim(CALM + B.clock)}초 멈춤`], ['내 최고 기록', won(SAVE.endless.score)]].forEach(([a, n], i) => { const y = sheet + 107 + i * 31; txt(a, 26, y, 16, INK, 'left'); txt(n, W - 26, y, 16, INK, 'right'); });
   else [['착착착 할 때마다', TIME_CLEAR], ['3콤보 만들기', TIME_COMBO3], ['5콤보마다', TIME_COMBO5], ['한 줄 싹 비우기', TIME_EMPTY], ['시계 서랍 옮기기', trim(TIME_CLOCK + B.clock)]].forEach(([a, n], i) => { const y = sheet + 107 + i * 31; txt(a, 26, y, 16, INK, 'left'); txt(`+${n}초`, W - 26, y, 17, INK, 'right'); });
   button(24, sheet + 266, W - 48, 56, SUN, 0); txt('이어하기', W / 2, sheet + 295, 22, INK); hit(24, sheet + 262, W - 48, 68, () => { S.mode = 'play'; S.back = false; });
@@ -1429,7 +1447,7 @@ function renderResult(t) {
   tenant(came ? 112 : 146, sheet, good || (came && glad) ? 'happy' : came ? 'panic' : 'normal', 1.35); if (came && ask) tenant(248, sheet, glad ? 'happy' : 'normal', 1.35, ask.me); else if (came) guest(248, sheet, glad, 1.35); else cat(250, sheet, good ? 'happy' : 'normal', 1.3);
   rr(-EDGE - 4, sheet, W + EDGE * 2 + 8, H, 28, '#fff', INK, 3); g.save(); g.translate(0, sheet);
   txt(S.ranked ? '순위전에서 번 돈' : S.endless ? '무한모드에서 번 돈' : '이번에 번 돈', 26, 34, 15, MUTE, 'left');
-  if (good) { rr(W - 112, 19, 86, 29, 14.5, RED); txt('최고 기록', W - 69, 34.5, 15, '#fff'); } else txt(`최고 ${(S.ranked ? SAVE.rank : S.endless ? SAVE.endless.score : SAVE.normal).toLocaleString()}원`, W - 26, 34, 14, MUTE, 'right');
+  if (good) { rr(W - 112, 19, 86, 29, 14.5, RED); txt('최고 기록', W - 69, 34.5, 15, '#fff'); } else { const top = bestNow(), near = S.score < top && S.score >= top * .7; txt(near ? `최고 기록까지 ${(top - S.score).toLocaleString()}원` : `최고 ${top.toLocaleString()}원`, W - 26, 34, 14, near ? INK : MUTE, 'right'); }   // 거의 다 왔을 때만 남은 만큼을 보여 준다
   const money = Math.round(S.shown).toLocaleString(), size = money.length > 10 ? 38 : money.length > 8 ? 42 : 52; txt(money, 24, 80, size, INK, 'left'); font(size, 'left'); const mw = g.measureText(money).width; txt('원', 28 + mw, 87, 25, INK, 'left');
   g.fillStyle = LANE; g.fillRect(26, 116, W - 52, 1.5);
   [['정리한 블럭', `${S.tidied.toLocaleString()}개${S.bags ? ` · 복주머니 +${S.bags}` : ''}`], ['가장 긴 콤보', `${S.maxCombo}콤보`], [S.endless ? '버틴 시간' : '정리한 시간', S.endless ? longText(S.elapsed) : `${Math.floor(S.elapsed)}초`], S.endless ? ['가장 오래 버틴 시간', longText(SAVE.endless.time)] : ask ? [`${ask.name}의 부탁`, ask.done ? `완료 +${price(ask.pay)}${ask.bonus ? ' · 뽑기권 1장' : ''}` : `${askShort(ask)} ${ask.n} / ${ask.need}`] : ['그중 늘린 시간', `+${Math.round(S.gained)}초`]].forEach(([k, v], i) => { txt(k, 26, 134 + i * 24, 15, MUTE, 'left'); txt(v, W - 26, 134 + i * 24, 17, INK, 'right'); });
@@ -1859,6 +1877,14 @@ async function openNew() {
   } catch (e) {}
 }
 const resting = () => S.mode === 'title' && tab === 'home' && $('modal').hidden && !dragging && !calls && !document.hidden;
+// 게임 중 가만히 생각하는 동안 휴대폰 화면이 저절로 꺼지지 않게 한다. 안 되는 기기에서는 아무 일도 없다
+let awake = null, askedAt = -99999;
+setInterval(() => {
+  const want = S.mode === 'play' && !document.hidden;
+  if (!want) { if (awake) { awake.release().catch(() => {}); awake = null; } return; }
+  if (awake || !navigator.wakeLock || performance.now() - askedAt < 5000) return;
+  askedAt = performance.now(); navigator.wakeLock.request('screen').then(l => { awake = l; l.addEventListener('release', () => { if (awake === l) awake = null; }); }).catch(() => {});
+}, 1000);
 setInterval(() => { homeFor = resting() ? homeFor + 1 : 0; if (newer && homeFor > 1) openNew(); }, 500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNew(); }); addEventListener('pageshow', checkNew);
 let last = performance.now();

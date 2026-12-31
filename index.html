@@ -13,6 +13,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700;900&display=swap">
+<script>   // 아이폰은 켜질 때의 바탕색으로 맨 위 상태 표시줄을 칠하므로, 지난번 방 색을 가장 먼저 입힌다
+  try { const c = localStorage.getItem('drawer-wall'); if (/^#[0-9a-f]{6}$/i.test(c)) { document.documentElement.style.setProperty('--chrome', c); document.querySelector('meta[name=theme-color]').content = c; } } catch (e) {}
+</script>
 <style>
   html,body{margin:0;height:100%;background:var(--chrome,#bfe6d9);overflow:hidden;overscroll-behavior:none}
   body{display:flex;align-items:center;justify-content:center}
@@ -64,6 +67,9 @@
   .move{margin-top:18px;padding:16px 16px 18px;border-radius:22px;background:#fff;font-size:17px;font-weight:900} .move>div:first-child{display:flex;align-items:center;gap:12px} .move p{flex:1;margin:0;line-height:1.35} .move small{display:block;font-size:13px;color:var(--mute)}
   .hero{padding:20px 16px 22px;border-radius:26px;background:#dccffa;text-align:center} .hero.sun{background:var(--sun)} .hero svg{display:block;width:142px;height:159px;margin:0 auto 10px}
   .pulls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px} .pulls .btn{min-height:52px;font-size:17px}
+  .podium{display:grid;grid-template-columns:1fr 1.1fr 1fr;align-items:end;gap:6px;margin-bottom:9px;padding:16px 10px 0;border-radius:26px;background:var(--sun);text-align:center;overflow:hidden} .podium>div{min-width:0} .podium canvas{display:block;width:96px;max-width:100%;margin:0 auto} .podium>div>svg{display:block;width:38px;height:38px;margin:0 auto -5px}
+  .podium strong,.podium small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .podium strong{margin-top:5px;font-size:15px;font-weight:900;line-height:1.3} .podium small{margin-bottom:6px;font-size:12px;letter-spacing:-.05em} .podium i{display:grid;place-items:center;width:58px;height:58px;margin:0 auto;border:2.5px dashed var(--ink);border-radius:50%;font-style:normal;font-weight:900;font-size:24px;opacity:.45}
+  .podium b{display:grid;place-items:center;border-radius:14px 14px 0 0;background:#fff;font-weight:900;font-size:30px} .podium .s1 b{height:92px;background:var(--ink);color:var(--sun);font-size:42px} .podium .s2 b{height:66px} .podium .s3 b{height:46px;font-size:25px}
   .count{display:inline-block;padding:5px 14px 6px;border-radius:99px;background:var(--ink);color:#fff;font-size:14px} .score{margin:9px 0 13px;font-size:44px;font-weight:900;line-height:1.1;letter-spacing:-.05em}
   .rates{width:100%;border-collapse:collapse;font-size:14px} .rates td{padding:11px 4px;border-bottom:1.5px solid var(--line)} .rates td:last-child{text-align:right}
   .note{margin:11px 2px 0;font-size:13px;line-height:1.6;color:var(--mute)}
@@ -312,7 +318,7 @@ SERIES.forEach((s, si) => { s.items = s.items.map(([id, name, kind, price]) => (
 
 // ---- 저장: 지갑, 집, 가진 아이템 ----
 const DEFAULT_ME = { sex: 0, hair: 13, color: 0, eye: 0, skin: 1, nose: 0, mouth: 0 }, NICK_MAX = 8;   // 내 캐릭터 생김새
-const NEW_SAVE = { endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
+const NEW_SAVE = { normal: null, modeSent: {}, endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
 const OLD_HOMES = [0, 1, 3, 5, 7];   // 집이 5단계이던 때의 저장을 지금 단계로 옮긴다. 살던 집은 그대로
 function loadSave() {
   try {
@@ -331,6 +337,7 @@ if (SAVE.unit !== 100) {   // 물가를 100배로 올렸다. 예전 지갑과 �
   SAVE.unit = 100; SAVE.wallet *= 100; SAVE.rank *= 100; best *= 100; total *= 100;
   store(); save('drawer-best', best); save('drawer-total', total);
 }
+if (SAVE.normal === null) SAVE.normal = best > SAVE.rank ? best : 0;   // 예전에는 보통 모드와 순위전의 최고 기록이 섞여 있었다. 순위전 기록과 같으면 보통 모드는 새로 시작한다
 if (!SAVE.tips) SAVE.tips = best ? { cash: 1, clock: 1, broom: 1 } : {};   // 이미 해 본 사람에게는 특수 서랍 설명을 보이지 않는다
 const optOf = (it, lv = SAVE.items[it.id] || 1) => [it.opt[0], it.opt[1] * (1 + (lv - 1) * .25)];
 const setCount = s => s.items.filter(it => SAVE.items[it.id]).length;
@@ -587,13 +594,13 @@ function quit() {   // 중간에 그만두고 홈으로. 그때까지 번 돈은
 function end(reason) {
   if (S.mode !== 'play') return;
   S.mode = 'over'; S.reason = reason; S.overAt = performance.now(); S.sel = null; S.pops = [];
-  S.newBest = S.score > (S.endless ? SAVE.endless.score : best);
+  S.newBest = S.score > (S.endless ? SAVE.endless.score : S.ranked ? SAVE.rank : SAVE.normal);
   if (S.endless) SAVE.endless = { score: Math.max(SAVE.endless.score, S.score), time: Math.max(SAVE.endless.time, Math.floor(S.elapsed)) };
-  else if (S.newBest) { best = S.score; save('drawer-best', best); }
+  else { if (!S.ranked) SAVE.normal = Math.max(SAVE.normal, S.score); if (S.score > best) { best = S.score; save('drawer-best', best); } }
   total += S.score; save('drawer-total', total); SAVE.wallet += S.score;
   const d = today(); if (S.elapsed >= 20) d.plays++; d.clears += S.clears; d.combo = Math.max(d.combo, S.maxCombo);
   if (S.ranked) { SAVE.rank = Math.max(SAVE.rank, S.score); const w = week(); w.score = Math.max(w.score, S.score); }
-  store(); report(); if (S.ranked) { board = null; syncMe().catch(() => {}); }
+  store(); report(); if (S.ranked || S.newBest) { board = null; syncMe().catch(() => {}); }
   if (S.newBest) confetti();
   ring(S.newBest && S.score ? 'best' : 'over');
 }
@@ -1125,6 +1132,28 @@ function renderDeco() {   // 첫 화면의 방을 그대로 두고, 물건을 �
   }
   const ink = wallNow().dark ? '#fff' : INK, y = SAFE_T + 12;
   wallText('방 꾸미기', 18, y + 21, 23, ink); rr(W - 88, y, 74, 40, 14, INK); txt('완료', W - 51, y + 21, 16, '#fff'); hit(W - 96, y - 8, 96, 56, showRoom); pillText(W - 96, y + 3, cash(SAVE.wallet));
+  if (!dragging) { rr(W - 96, y + 48, 82, 30, 15, '#fff'); txt('사진 찍기', W - 55, y + 64, 13, INK); hit(W - 102, y + 44, 98, 42, openPhoto); }
+}
+// 내 방 사진: 방만 따로 한 장으로 그려서 저장하거나 보낸다. 서버에는 올리지 않는다
+function roomPhoto() {
+  const top = SAFE_T + 66, { T } = layout(), foot = 58, c = document.createElement('canvas'), old = g; c.width = W * 3; c.height = Math.round((T - top + foot) * 3);
+  try {
+    g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, -top * 3); drawRoom(); tenant(150, T, 'happy', 1.7); cat(262, T, 'happy', 1.42);
+    g.fillStyle = '#fffaf0'; g.fillRect(0, T, W, foot + 2); line(`M-4 ${T}H${W + 4}`, 3);
+    const name = `${SAVE.nick ? SAVE.nick + '의 ' : ''}${HOMES[SAVE.home].name}`; let z = 22; for (font(z, 'left'); z > 13 && g.measureText(name).width > 212; font(--z, 'left')); txt(name, 18, T + 30, z, INK, 'left');
+    rr(W - 114, T + 13, 98, 34, 17, SUN, INK, 2.6); txt('정리의 신', W - 65, T + 31, 16, INK);
+  } finally { g = old; }
+  return c;
+}
+function openPhoto() {
+  picked = -1; const c = roomPhoto(), url = c.toDataURL('image/png'), pic = `<img src="${url}" alt="내 방 사진" style="display:block;width:min(100%,38vh);margin:0 auto;border:3px solid var(--ink);border-radius:18px">`; let file = null; ring('pick');
+  try { file = new File([Uint8Array.from(atob(url.split(',')[1]), x => x.charCodeAt(0))], 'my-room.png', { type: 'image/png' }); } catch (e) {}   // 누르기 전에 미리 만들어 둬야 공유 창이 열린다
+  const byHand = () => modal(`<h4>사진을 길게 누르세요</h4>${pic}<p>사진을 길게 눌러 저장할 수 있어요.</p>`, [['닫기', null]]);
+  modal(`<h4>찰칵!</h4>${pic}`, [['저장·공유', () => {
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).catch(e => { if (e.name !== 'AbortError') byHand(); });   // 글을 함께 넣으면 안 되는 아이폰이 있어 사진만 보낸다
+    else if (matchMedia('(pointer:fine)').matches) { const a = document.createElement('a'); a.href = url; a.download = 'my-room.png'; a.click(); }
+    else byHand();
+  }], ['닫기', null, 'white']]);
 }
 const ownThings = () => { if (!SAVE.room.things) SAVE.room.things = autoThings(); SAVE.room.things = SAVE.room.things.filter(([id]) => id === 'shelf' || SAVE.items[id]); return SAVE.room.things; };
 function dropThing(id) { SAVE.room.things = ownThings().filter(t => t[0] !== id); picked = -1; store(); beep(240, .06); drawPanel(); }
@@ -1168,14 +1197,14 @@ function pickDeco(i) {
 function renderTitle(t) {
   if (tab === 'deco') return renderDeco();
   const h = HOMES[SAVE.home], next = HOMES[SAVE.home + 1], cardY = H - NAV_H - 72, T = cardY - 122, floor = T - 44, c = t % 6, yay = c > 1 && c < 2.6;
-  drawRoom(); const ink = wallNow().dark ? '#fff' : INK;
+  drawRoom(); keepWall(); const ink = wallNow().dark ? '#fff' : INK;
   tenant(150, T, yay ? 'happy' : 'normal', 1.7); cat(262, T, yay ? 'happy' : 'normal', 1.42);
   if (!best) { const tip = ['맨 아래 서랍을 골라 옆줄로!', '같은 서랍 3개면 착착착', '검은 서랍은 옮기면 펑!'][Math.floor(t / 3.5) % 3]; bubble(168, T - 172, tip, 15); }
   // 서랍장이 곧 시작 버튼
   rr(18, T + 5, W - 36, 104, 16, '#fffaf0', INK, 3); rr(9, T - 4, W - 18, 15, 7.5, '#fffaf0', INK, 3);
   button(33, T + 27, 134, 58, SUN, 0); txt('정리 시작', 100, T + 57, 25, INK); hit(33, T + 24, 134, 68, () => start());
   button(176, T + 27, 78, 58, '#bfe6ff', 0); txt('무한모드', 215, T + 57, 16, INK); hit(176, T + 24, 78, 68, () => start(false, undefined, undefined, true));
-  button(263, T + 27, 64, 58, '#fff', 0); txt('순위전', 295, T + 57, 16, INK); hit(263, T + 24, 64, 68, () => openPanel('rank'));
+  button(263, T + 27, 64, 58, '#fff', 0); txt('순위전', 295, T + 57, 16, INK); hit(263, T + 24, 64, 68, () => start(true));
   // 다음 집
   rr(14, cardY, W - 28, 60, 20, '#fff'); hit(14, cardY, W - 28, 60, () => openPanel('house'));
   house(next ? SAVE.home + 1 : SAVE.home, 44, cardY + 50, .78);
@@ -1190,9 +1219,12 @@ function renderTitle(t) {
   rr(W - 182, y + 46, 80, 30, 15, '#fff'); txt('출석 도장', W - 142, y + 62, 13, INK); if (canAttend()) oval(W - 106, y + 49, 6, 6, RED); hit(W - 186, y + 42, 86, 40, openAttend);
   rr(W - 266, y + 46, 76, 30, 15, '#fff'); txt('방 꾸미기', W - 228, y + 62, 13, INK); hit(W - 270, y + 42, 82, 40, () => { picked = -1; openPanel('deco'); });
 }
-const BORN = performance.now(), SPLASH = 1500;   // 앱을 켜면 로고가 잠깐 나온다
+let justNew = false; try { justNew = !!sessionStorage.getItem('drawer-new'); sessionStorage.removeItem('drawer-new'); } catch (e) {}
+const BORN = performance.now(), SPLASH = justNew ? 2200 : 1500;   // 앱을 켜면 로고가 잠깐 나온다
+let wallKept = ''; const keepWall = () => { const c = wallNow().c; if (c !== wallKept) save('drawer-wall', wallKept = c); };
 function renderSplash(since) {
-  chrome('#bfe6d9'); g.fillStyle = '#bfe6d9'; g.fillRect(-60, 0, W + 120, H); g.save(); g.translate(0, H / 2 - 150); logo(.35 + since / 1000); g.restore();
+  const wall = wallNow(); chrome(wall.c); keepWall(); g.fillStyle = wall.c; g.fillRect(-60, 0, W + 120, H); g.save(); g.translate(0, H / 2 - 150); logo(.35 + since / 1000); g.restore();
+  if (justNew) txt('새 버전으로 바꿨어요', W / 2, H / 2 + 146, 17, wall.dark ? '#fff' : INK);
 }
 function drawFx() {
   for (const p of S.fx) {
@@ -1304,7 +1336,7 @@ function renderResult(t) {
   tenant(came ? 112 : 146, sheet, good || (came && glad) ? 'happy' : came ? 'panic' : 'normal', 1.35); if (came && ask) tenant(248, sheet, glad ? 'happy' : 'normal', 1.35, ask.me); else if (came) guest(248, sheet, glad, 1.35); else cat(250, sheet, good ? 'happy' : 'normal', 1.3);
   rr(-EDGE - 4, sheet, W + EDGE * 2 + 8, H, 28, '#fff', INK, 3); g.save(); g.translate(0, sheet);
   txt(S.ranked ? '순위전에서 번 돈' : S.endless ? '무한모드에서 번 돈' : '이번에 번 돈', 26, 34, 15, MUTE, 'left');
-  if (good) { rr(W - 112, 19, 86, 29, 14.5, RED); txt('최고 기록', W - 69, 34.5, 15, '#fff'); } else txt(`최고 ${(S.ranked ? SAVE.rank : S.endless ? SAVE.endless.score : best).toLocaleString()}원`, W - 26, 34, 14, MUTE, 'right');
+  if (good) { rr(W - 112, 19, 86, 29, 14.5, RED); txt('최고 기록', W - 69, 34.5, 15, '#fff'); } else txt(`최고 ${(S.ranked ? SAVE.rank : S.endless ? SAVE.endless.score : SAVE.normal).toLocaleString()}원`, W - 26, 34, 14, MUTE, 'right');
   const money = Math.round(S.shown).toLocaleString(), size = money.length > 10 ? 38 : money.length > 8 ? 42 : 52; txt(money, 24, 80, size, INK, 'left'); font(size, 'left'); const mw = g.measureText(money).width; txt('원', 28 + mw, 87, 25, INK, 'left');
   g.fillStyle = LANE; g.fillRect(26, 116, W - 52, 1.5);
   [['정리한 블럭', `${S.tidied.toLocaleString()}개`], ['가장 긴 콤보', `${S.maxCombo}콤보`], [S.endless ? '버틴 시간' : '정리한 시간', S.endless ? longText(S.elapsed) : `${Math.floor(S.elapsed)}초`], S.endless ? ['가장 오래 버틴 시간', longText(SAVE.endless.time)] : ask ? [`${ask.name}의 부탁`, ask.done ? `완료 +${price(ask.pay)}${ask.bonus ? ' · 뽑기권 1장' : ''}` : `${askShort(ask)} ${ask.n} / ${ask.need}`] : ['그중 늘린 시간', `+${Math.round(S.gained)}초`]].forEach(([k, v], i) => { txt(k, 26, 134 + i * 24, 15, MUTE, 'left'); txt(v, W - 26, 134 + i * 24, 17, INK, 'right'); });
@@ -1418,7 +1450,11 @@ const RANK_TOP = 50, CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const online = () => !!(FB.key && FB.project), docs = () => `projects/${FB.project}/databases/(default)/documents`;
 let board = null, rankAt = 'week', weekOff = false, authJob = null;   // board: { top, rank, friends, week, prize, at } 또는 { error }. weekOff: 서버에 주간 순위 규칙이 아직 없다
-async function call(url, body, method = 'POST', token) {
+const MODES = { normal: '보통', endless: '무한모드', ranked: '순위전' }, modeScore = m => m === 'ranked' ? SAVE.rank : m === 'endless' ? SAVE.endless.score : SAVE.normal;
+let rankMode = 'ranked';   // 순위 화면에서 보고 있는 모드. 순위전은 players와 weeks, 나머지는 modes에 저장한다
+let calls = 0;   // 서버와 이야기하는 중인 일의 수. 이때는 새 버전으로 바꾸지 않는다
+const call = (...a) => { calls++; return callNow(...a).finally(() => { calls--; }); };
+async function callNow(url, body, method = 'POST', token) {
   const form = typeof body === 'string';
   const r = await fetch(url, { method, headers: { ...(body ? { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: form ? body : body && JSON.stringify(body) });
   if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status });
@@ -1452,6 +1488,10 @@ async function syncMe() {
   const a = await signIn(), me = cleanMe(SAVE.me), key = JSON.stringify([a.uid, SAVE.nick, SAVE.rank, SAVE.code, me]);
   const card = score => ({ nick: { stringValue: SAVE.nick }, score: int(Math.round(score / 100)), me: { mapValue: { fields: Object.fromEntries(Object.entries(me).map(([k, v]) => [k, int(v)])) } } });
   if (key !== SAVE.sent) { await store1('/players/' + a.uid, { fields: { ...card(SAVE.rank), code: { stringValue: SAVE.code } } }, 'PATCH', a.id); SAVE.sent = key; store(); }
+  for (const m of ['normal', 'endless']) {
+    const score = modeScore(m), mkey = JSON.stringify([a.uid, SAVE.nick, score, me]); if (!score || SAVE.modeSent[m] === mkey) continue;
+    try { await store1(`/modes/${m}/entries/${a.uid}`, { fields: card(score) }, 'PATCH', a.id); SAVE.modeSent = { ...SAVE.modeSent, [m]: mkey }; store(); } catch (e) { if (e.status !== 403) throw e; break; }   // 서버에 새 규칙이 아직 없다
+  }
   const w = week(), score = w.score, wkey = JSON.stringify([a.uid, SAVE.nick, score, me]);
   if (weekOff || !score || w.sent === wkey) return;
   try {
@@ -1471,6 +1511,20 @@ async function loadWeek() {
     weekOff = false; return { id: w.id, top, rank, prize: last && { ...last, place } };
   } catch (e) { if (e.status !== 403) throw e; weekOff = true; return null; }
 }
+async function loadMode(m, uid, ids) {   // 보통, 무한모드의 순위
+  try {
+    const [top, above, friends] = await Promise.all([
+      store1(`/modes/${m}:runQuery`, { structuredQuery: { from: [{ collectionId: 'entries' }], orderBy: [{ field: { fieldPath: 'score' }, direction: 'DESCENDING' }], limit: RANK_TOP } }).then(r => r.filter(x => x.document).map(x => readPlayer(x.document))),
+      uid && SAVE.modeSent[m] ? store1(`/modes/${m}:runAggregationQuery`, { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'entries' }], where: where('score', 'GREATER_THAN', int(Math.round(modeScore(m) / 100))) }, aggregations: [{ alias: 'n', count: {} }] } }) : null,
+      ids.length ? store1(':batchGet', { documents: ids.map(id => `${docs()}/modes/${m}/entries/${id}`) }) : []]);
+    return { top, rank: above ? Number(above[0].result.aggregateFields.n.integerValue) + 1 : 0, friends: friends.filter(x => x.found).map(x => readPlayer(x.found)).sort((p, q) => q.score - p.score) };
+  } catch (e) { return e.status === 403 ? { off: true } : { error: true }; }
+}
+async function showMode(m) {   // 처음 여는 모드만 그때 불러온다
+  rankMode = m; drawPanel(); $('page').scrollTop = 0; const b = board;
+  if (m === 'ranked' || !b || b.error || (b.modes[m] && !b.modes[m].error)) return;
+  b.modes[m] = null; b.modes[m] = await loadMode(m, b.uid, b.ids); if (b === board && panelOpen() && tab === 'rank' && rankMode === m) drawPanel();
+}
 function givePrize(p) {   // 지난주 보상은 한 번만
   if (!p || !SAVE.lastWeek || SAVE.lastWeek.id !== p.id) return;
   const n = WEEK_GIFT(p.place); SAVE.lastWeek = null; SAVE.tickets += n; store(); refresh(); fanfare();
@@ -1480,37 +1534,44 @@ const where = (field, op, value) => ({ fieldFilter: { field: { fieldPath: field 
 async function loadBoard() {
   await syncMe();
   const joined = SAVE.code && SAVE.sent, uid = joined ? (await signIn()).uid : '', ids = joined ? [uid, ...SAVE.friends] : [];
-  const [top, above, friends, week] = await Promise.all([
+  const m = rankMode, [top, above, friends, week, extra] = await Promise.all([
     query({ orderBy: [{ field: { fieldPath: 'score' }, direction: 'DESCENDING' }], limit: RANK_TOP }),
     joined ? store1(':runAggregationQuery', { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'players' }], where: where('score', 'GREATER_THAN', int(Math.round(SAVE.rank / 100))) }, aggregations: [{ alias: 'n', count: {} }] } }) : null,
     ids.length ? store1(':batchGet', { documents: ids.map(id => `${docs()}/players/${id}`) }) : [],
-    loadWeek(),
+    loadWeek(), m === 'ranked' ? null : loadMode(m, uid, ids),
   ]);
-  return { uid, top, week, rank: above ? Number(above[0].result.aggregateFields.n.integerValue) + 1 : 0, friends: friends.filter(x => x.found).map(x => readPlayer(x.found)).sort((p, q) => q.score - p.score), at: Date.now() };
+  return { uid, ids, top, week, modes: extra ? { [m]: extra } : {}, rank: above ? Number(above[0].result.aggregateFields.n.integerValue) + 1 : 0, friends: friends.filter(x => x.found).map(x => readPlayer(x.found)).sort((p, q) => q.score - p.score), at: Date.now() };
 }
 let boardJob = 0;
 async function refreshBoard() {
   const job = ++boardJob; let next;
   try { next = await loadBoard(); } catch (e) { next = { error: true, at: Date.now() }; }
   if (job !== boardJob) return;
-  board = next; if (panelOpen() && tab === 'rank') { drawPanel(); if (board.week && $('modal').hidden) givePrize(board.week.prize); }
+  board = next; if (panelOpen() && tab === 'rank') { drawPanel(); if (!board.error && rankMode !== 'ranked' && !board.modes[rankMode]) showMode(rankMode); if (board.week && $('modal').hidden) givePrize(board.week.prize); }
 }
-function rankRows(list) {   // 점수가 같으면 같은 등수
-  return list.map((p, i) => { const place = list.findIndex(q => q.score === p.score) + 1; return `<div class="rank${p.uid === board.uid ? ' mine' : ''}"><b class="p${place}">${place}</b><canvas width="156" height="144" data-face="${i}"></canvas><span>${esc(p.nick)}</span><em>${won(p.score)}</em>${rankAt === 'friends' && p.uid !== board.uid ? `<button data-unfriend="${esc(p.uid)}" aria-label="${esc(p.nick)} 친구 빼기">빼기</button>` : ''}</div>`; }).join('');
+function rankRows(list, from, at) {   // from: 몇 번째 사람부터 줄로 보여 줄지. 앞의 셋은 시상대에 있다
+  return list.map((p, i) => { const place = placeIn(list, p); return i < from ? '' : `<div class="rank${p.uid === board.uid ? ' mine' : ''}"><b class="p${place}">${place}</b><canvas width="156" height="144" data-face="${i}"></canvas><span>${esc(p.nick)}</span><em>${won(p.score)}</em>${at === 'friends' && p.uid !== board.uid ? `<button data-unfriend="${esc(p.uid)}" aria-label="${esc(p.nick)} 친구 빼기">빼기</button>` : ''}</div>`; }).join('');
+}
+const placeIn = (list, p) => list.findIndex(q => q.score === p.score) + 1;   // 점수가 같으면 같은 등수
+function podium(list) {   // 왼쪽부터 2등, 1등, 3등
+  return `<div class="podium">${[1, 0, 2].map(i => { const p = list[i]; return `<div class="s${i + 1}${p && p.uid === board.uid ? ' mine' : ''}">${i ? '' : art('crown')}${p ? `<canvas width="288" height="252" data-stand="${i}"></canvas><strong>${esc(p.nick)}</strong><small>${won(p.score)}</small>` : '<i>?</i><strong>빈자리</strong><small>도전해 보세요</small>'}<b>${p ? placeIn(list, p) : i + 1}</b></div>`; }).join('')}</div>`;
 }
 function drawRank(page) {
-  const w = week(), at = rankAt === 'week' && weekOff ? 'all' : rankAt, mine = at === 'week' ? board && board.week && board.week.rank : board && board.rank;
-  const top = `<div class="hero sun"><div class="count">${at === 'week' ? (mine ? `이번 주 ${mine.toLocaleString()}위` : '이번 주 내 최고') + ' · ' + weekLeft() : mine ? `전국 ${mine.toLocaleString()}위` : '내 순위전 최고'}</div><p class="score">${won(at === 'week' ? w.score : SAVE.rank)}</p><button class="btn" data-act="ranked" style="min-width:200px;min-height:52px;font-size:18px">순위전 시작</button></div><p class="note">순위전에서는 아이템과 집 효과가 모두 꺼져요. 누구나 같은 조건에서 실력으로만 겨뤄요. 번 돈은 그대로 지갑에 들어와요.</p>`;
-  if (!online()) { page.innerHTML = top + `<h3>전국 순위<small>준비 중</small></h3><p class="set">다른 사람의 점수를 모으는 서버를 연결하면 열려요.</p><h3>친구 순위<small>준비 중</small></h3><p class="set">친구 코드로 서로 추가할 수 있게 돼요.</p>`; return; }
-  const join = SAVE.code ? '' : `<div class="set"><b>순위에 참여할까요?</b><div class="on">닉네임, 캐릭터 모습, 순위전 점수가 모든 사람에게 보여요. 닉네임에 실명이나 연락처는 쓰지 마세요.</div><button class="btn" data-act="${SAVE.nick ? 'join' : 'dress'}" style="margin-top:12px">${SAVE.nick ? '참여하기' : '닉네임 정하기'}</button></div>`;
+  const w = week(), ranked = rankMode === 'ranked', at = rankAt === 'week' && (weekOff || !ranked) ? 'all' : rankAt, ok = board && !board.error, data = !ok ? null : !ranked ? board.modes[rankMode] : at === 'week' ? board.week || { top: [] } : board;
+  const list = data && !data.off && !data.error ? (at === 'friends' ? data.friends : data.top) : [], mine = data && data.rank, score = at === 'week' ? w.score : modeScore(rankMode);
+  const top = chips('mode', Object.entries(MODES), rankMode) + podium(list) + `<div class="row"><p>${at === 'week' ? '이번 주 내 기록' : '내 최고 기록'}<span>${mine ? `${at === 'week' ? '이번 주' : '전국'} ${mine.toLocaleString()}위` : score ? MODES[rankMode] : '아직 기록이 없어요'}${at === 'week' ? ' · ' + weekLeft() : ''}</span></p><b style="font-size:19px;font-weight:900">${won(score)}</b></div>`;
+  const about = `<p class="note">${ranked ? '순위전에서는 아이템과 집 효과가 모두 꺼져요. 누구나 같은 조건에서 실력으로만 겨뤄요.' : '이 모드에서는 아이템과 집 효과가 점수에 더해져요.'}</p>`;
+  if (!online()) { page.innerHTML = top + '<p class="set">다른 사람의 점수를 모으는 서버를 연결하면 열려요.</p>'; return; }
+  const join = SAVE.code ? '' : `<div class="set"><b>순위에 참여할까요?</b><div class="on">닉네임, 캐릭터 모습, 모드별 최고 점수가 모든 사람에게 보여요. 닉네임에 실명이나 연락처는 쓰지 마세요.</div><button class="btn" data-act="${SAVE.nick ? 'join' : 'dress'}" style="margin-top:12px">${SAVE.nick ? '참여하기' : '닉네임 정하기'}</button></div>`;
   const friendBox = SAVE.code ? `<div class="set" ><b>내 친구 코드<span>${esc(SAVE.code)}</span></b><form id="addFriend"><input id="friendCode" maxlength="6" placeholder="친구 코드 6자리" aria-label="친구 코드" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">추가</button></form></div>` : '';
-  const list = board && !board.error ? (at === 'week' ? (board.week ? board.week.top : []) : at === 'all' ? board.top : board.friends) : [];
-  const body = !board ? '<p class="note">순위를 불러오는 중이에요…</p>' : board.error ? '<div class="set"><b>순위를 불러오지 못했어요</b><div class="on">인터넷 연결을 확인해 주세요.</div><button class="btn" data-act="reload" style="margin-top:12px">다시 시도</button></div>'
-    : list.length ? rankRows(list) : `<p class="note">${at === 'week' ? '이번 주에는 아직 아무도 없어요. 첫 번째 주인공이 되어보세요!' : at === 'all' ? '아직 아무도 없어요. 첫 번째 주인공이 되어보세요!' : '참여하면 친구 코드를 받을 수 있어요.'}</p>`;
+  const body = !board || (ok && !data) ? '<p class="note">순위를 불러오는 중이에요…</p>' : board.error || data.error ? '<div class="set"><b>순위를 불러오지 못했어요</b><div class="on">인터넷 연결을 확인해 주세요.</div><button class="btn" data-act="reload" style="margin-top:12px">다시 시도</button></div>'
+    : data.off ? `<div class="set"><b>${MODES[rankMode]} 순위는 곧 열려요</b><div class="on">내 기록은 이 기기에 잘 남아 있어요. 순위가 열리면 그 기록으로 참여해요.</div></div>`
+    : list.length ? rankRows(list, at === 'friends' ? 0 : 3, at) : `<p class="note">${at === 'friends' ? (SAVE.code ? '친구 코드로 친구를 추가해 보세요.' : '참여하면 친구 코드를 받을 수 있어요.') : '아직 아무도 없어요. 첫 번째 주인공이 되어보세요!'}</p>`;
   const typed = $('friendCode') ? $('friendCode').value : '';
-  page.innerHTML = top + join + `<div class="switch">${weekOff ? '' : `<button data-rank="week" aria-pressed="${at === 'week'}">이번 주</button>`}<button data-rank="all" aria-pressed="${at === 'all'}">${weekOff ? '전국 순위' : '역대 최고'}</button><button data-rank="friends" aria-pressed="${at === 'friends'}">${weekOff ? '친구 순위' : '친구'}</button></div>` + (at === 'week' ? '<p class="note">월요일마다 새로 시작해요. 끝나면 3위까지 뽑기권 3장, 10위까지 2장, 참여한 모두에게 1장을 드려요.</p>' : '') + (at === 'friends' ? friendBox : '') + body + (SAVE.code ? '<button class="quiet" data-act="leave">순위에서 내 기록 지우기</button>' : '');
+  page.innerHTML = top + join + `<div class="switch">${weekOff || !ranked ? '' : `<button data-rank="week" aria-pressed="${at === 'week'}">이번 주</button>`}<button data-rank="all" aria-pressed="${at === 'all'}">${weekOff || !ranked ? '전국 순위' : '역대 최고'}</button><button data-rank="friends" aria-pressed="${at === 'friends'}">${weekOff || !ranked ? '친구 순위' : '친구'}</button></div>` + (at === 'week' ? '<p class="note">월요일마다 새로 시작해요. 끝나면 3위까지 뽑기권 3장, 10위까지 2장, 참여한 모두에게 1장을 드려요.</p>' : '') + (at === 'friends' ? friendBox : '') + body + about + (SAVE.code ? '<button class="quiet" data-act="leave">순위에서 내 기록 지우기</button>' : '');
   if ($('friendCode')) { $('friendCode').value = typed; $('addFriend').onsubmit = e => { e.preventDefault(); addFriend($('friendCode').value); }; }
-  const main = g; page.querySelectorAll('[data-face]').forEach(c => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(26, 50, 'still', .5, { ...list[c.dataset.face].me, still: true }); }); g = main;
+  const main = g; page.querySelectorAll('[data-face]').forEach(c => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(26, 50, 'still', .5, { ...list[c.dataset.face].me, still: true }); });
+  page.querySelectorAll('[data-stand]').forEach(c => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(48, 86, 'still', .84, { ...list[c.dataset.stand].me, still: true }); }); g = main;
 }
 const say = (title, text = '') => modal(`<h4>${title}</h4>${text}`, [['확인', null]]);
 async function join() {
@@ -1533,7 +1594,8 @@ function askLeave() {
   modal('<h4>순위에서 지울까요?</h4>서버에 있는 내 닉네임, 캐릭터, 점수가 지워져요. 이 기기의 기록과 돈은 그대로예요.', [['지우기', async () => {
     try {
       const a = await signIn(); for (const id of SAVE.weeks) await store1(`/weeks/${id}/entries/${a.uid}`, null, 'DELETE', a.id).catch(e => { if (e.status !== 403 || !weekOff) throw e; });
-      await store1('/players/' + a.uid, null, 'DELETE', a.id); SAVE.code = ''; SAVE.sent = ''; SAVE.weeks = []; SAVE.lastWeek = null; week().sent = ''; store(); board = null; drawPanel(); await refreshBoard(); say('지웠어요'); }
+      for (const m of Object.keys(SAVE.modeSent)) await store1(`/modes/${m}/entries/${a.uid}`, null, 'DELETE', a.id);
+      await store1('/players/' + a.uid, null, 'DELETE', a.id); SAVE.modeSent = {}; SAVE.code = ''; SAVE.sent = ''; SAVE.weeks = []; SAVE.lastWeek = null; week().sent = ''; store(); board = null; drawPanel(); await refreshBoard(); say('지웠어요'); }
     catch (e) { say('지우지 못했어요', '인터넷 연결을 확인하고 다시 눌러주세요.'); }
   }, 'red'], ['취소', null, 'white']]);
 }
@@ -1583,10 +1645,11 @@ $('panel').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.item) showItem(b.dataset.item);
   else if (b.dataset.rank) { rankAt = b.dataset.rank; beep(300, .05); drawPanel(); }
+  else if (b.dataset.mode) { beep(300, .05); showMode(b.dataset.mode); }
   else if (b.dataset.act === 'join') join();
   else if (b.dataset.act === 'leave') askLeave();
   else if (b.dataset.act === 'reload') { board = null; drawPanel(); refreshBoard(); }
-  else if (b.dataset.unfriend) { SAVE.friends = SAVE.friends.filter(id => id !== b.dataset.unfriend); board.friends = board.friends.filter(p => p.uid !== b.dataset.unfriend); store(); drawPanel(); }
+  else if (b.dataset.unfriend) { SAVE.friends = SAVE.friends.filter(id => id !== b.dataset.unfriend); for (const x of [board, ...Object.values(board.modes)]) if (x && x.friends) x.friends = x.friends.filter(p => p.uid !== b.dataset.unfriend); board.ids = board.ids.filter(id => id !== b.dataset.unfriend); store(); drawPanel(); }
   else if (b.dataset.act === 'dress') { tab = 'me'; drawPanel(); $('page').scrollTop = 0; }
   else if (b.dataset.guest) { guestAt = Number(b.dataset.guest); beep(300, .05); const y = $('page').scrollTop; drawPanel(); $('page').scrollTop = y; }
   else if (b.dataset.deco) { decoAt = b.dataset.deco; picked = -1; beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
@@ -1602,7 +1665,6 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.buy) askBuy(b.dataset.buy);
   else if (b.dataset.act === 'move') askMove();
   else if (b.dataset.act === 'ticket') { if (buyTicket()) { refresh(); beep(780, .15); } }
-  else if (b.dataset.act === 'ranked') { $('panel').hidden = true; start(true); }
   else if (b.dataset.claim) { if (claim(b.dataset.claim)) { refresh(); fanfare(); } }
   else if (b.dataset.pull) doPull(Number(b.dataset.pull));
 });
@@ -1623,6 +1685,28 @@ function renderPanel() {   // 지붕 위로 고개를 내민 주인공
 // 게임 모음 화면 안에서 열렸으면 최고 기록을 알려준다
 function report() { if (window.parent !== window) window.parent.postMessage({ type: 'best', score: best }, '*'); }
 report();
+// 새 버전 확인: 서버에 있는 파일이 지금 열린 것보다 새것이면, 첫 화면에서 쉬고 있을 때 다시 연다. 기록은 기기에 남아 있다
+const MADE = Date.parse(document.lastModified); let freshAt = 0, newer = 0, homeFor = 0;
+async function checkNew() {
+  if (!location.protocol.startsWith('http') || newer || Date.now() - freshAt < 60000) return;
+  freshAt = Date.now();
+  try {
+    const r = await fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }), at = r.ok ? Date.parse(r.headers.get('Last-Modified')) : 0;
+    if (at > MADE + 5000 && localStorage.getItem('drawer-fresh') !== String(at)) newer = at;   // 같은 버전으로는 한 번만 다시 연다
+  } catch (e) {}
+}
+async function openNew() {
+  const at = newer; newer = 0;
+  try {
+    const r = await fetch(location.href.split('#')[0], { cache: 'reload' }); if (!r.ok || !(await r.text()).includes('drawer-save')) return;   // 기억해 둔 예전 파일을 새것으로 바꾼다
+    if (!resting()) { newer = at; return; }
+    localStorage.setItem('drawer-fresh', at); if (localStorage.getItem('drawer-fresh') !== String(at)) return;
+    sessionStorage.setItem('drawer-new', 1); location.reload();
+  } catch (e) {}
+}
+const resting = () => S.mode === 'title' && tab === 'home' && $('modal').hidden && !dragging && !calls && !document.hidden;
+setInterval(() => { homeFor = resting() ? homeFor + 1 : 0; if (newer && homeFor > 1) openNew(); }, 500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNew(); }); addEventListener('pageshow', checkNew);
 let last = performance.now();
 function frame(now) { const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; if (panelOpen()) renderPanel(); else { update(dt); render(); } requestAnimationFrame(frame); }
 requestAnimationFrame(frame);

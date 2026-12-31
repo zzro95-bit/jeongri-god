@@ -72,6 +72,8 @@
   #modal h4{margin:0 0 14px;font-weight:900;font-size:23px;line-height:1.3} #modal .big{width:156px;margin:0 auto 14px;font-size:15px} #modal .big svg{width:120px;height:120px}
   #modal .grid .card{animation:flip .35s backwards;animation-delay:calc(var(--i)*90ms)} #modal .grid.ten{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))} @keyframes flip{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.1)}}
   #modal .set{margin:16px 0 0;text-align:left} #modal .acts{display:flex;gap:9px;margin-top:20px} #modal .acts .btn{flex:1;min-height:50px;font-size:16px}
+  #panel.room.deco{height:var(--sheet)} #panel.room.deco #page{display:block;pointer-events:auto;padding:4px 16px calc(24px + env(safe-area-inset-bottom));border-top:3px solid var(--ink);border-radius:26px 26px 0 0;background:var(--ground)} #panel.deco #tabs{display:none} #panel.deco .chipbar{top:-4px;margin-top:-4px} #panel.deco .note{margin:0 2px 11px}
+  .thing svg{display:block;width:58px;height:58px;margin:4px auto 3px} .look small{display:block;font-size:12px;color:var(--mute)} .look[aria-pressed=true] small{color:var(--ink)} .swatch{padding:7px 6px 10px} .swatch canvas{width:100%;height:auto;border-radius:13px} .swatch.lock canvas{opacity:.6}
   #visit{display:block;width:calc(100% + 32px);margin:-8px -16px 0} .ask{position:relative;margin:-22px -16px 16px;padding:22px 22px 20px;border-radius:26px 26px 22px 22px} .ask b{font-size:21px} .ask .pay{display:flex;align-items:center;gap:6px;margin:12px 0 14px;font-size:17px;font-weight:900} .ask .pay svg{width:23px;height:23px} .ask .btn{width:100%;min-height:54px;font-size:19px}
   .book .look{text-align:center} .look.no{background:#e9e4d8;color:var(--mute)} .look.no i{display:grid;place-items:center;height:82px;font-style:normal;font-weight:900;font-size:30px;opacity:.5}
   .stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px} .stamps div{padding:9px 2px 10px;border-radius:16px;background:#fff;font-size:13px;line-height:1.3} .stamps div:last-child{grid-column:span 2} .stamps svg{display:block;width:34px;height:34px;margin:3px auto 4px}
@@ -115,7 +117,11 @@ const KINDS = [   // 서랍 색, 옷의 포인트 색
   { c: '#ffd43b', deco: '#ff7eb6' },   // 장갑
   { c: '#3ecf8e', deco: '#4d96ff' },   // 모자
   { c: '#a27bff', deco: '#58e0b0' },   // 바지
+  { c: '#8a5834', deco: '#ffd43b' },   // 가방
+  { c: '#ffffff', deco: '#ff8fc4' },   // 원피스. 흰 서랍이라 옷에 색을 칠한다
 ];
+// 정리한 서랍이 이만큼 쌓이면 그 색이 나온다. 늦게 나오는 색일수록 돈을 더 준다
+const KIND_AT = [0, 0, 0, 35, 70, 100, 140], KIND_PAY = [1, 1, 1, 2, 3, 4, 5], KIND_RATE = [1, 1, 1, .8, .65, .55, .45];   // RATE: 나오는 비율. 비싼 색은 조금 드물게
 // 번 돈을 내고 이사한다. bonus: 그 집에 사는 동안 늘어나는 정리 수익
 const HOMES = [
   { name: '원룸', to: '원룸으로', price: 0, bonus: 0, look: 0, wall: '#ffdcb2', roof: '#ff6b6b' },
@@ -138,7 +144,7 @@ probe.style.cssText = 'position:fixed;inset:0;box-sizing:border-box;visibility:h
 function resize() {
   const { width: vw, height: vh } = probe.getBoundingClientRect(), css = getComputedStyle(probe), st = parseFloat(css.paddingTop) || 0, sb = parseFloat(css.paddingBottom) || 0, d = window.devicePixelRatio || 1;
   const s = Math.min(vw / W, (vh - st - sb) / MIN_H);
-  H = vh / s; EDGE = Math.min(40, Math.max(0, (vw / s - W) / 2)); const wide = W + EDGE * 2; SAFE_T = st / s; SAFE_B = sb / s; NAV_H = (66 + sb) / s;
+  H = vh / s; EDGE = Math.min(40, Math.max(0, (vw / s - W) / 2)); const wide = W + EDGE * 2; SAFE_T = st / s; SAFE_B = sb / s; NAV_H = (66 + sb) / s; document.documentElement.style.setProperty('--sheet', (NAV_H + 194) * s + 'px');
   const extra = H - SAFE_T - SAFE_B - MIN_H; ROOMY = Math.max(0, Math.min(1, extra / 45));
   TOP = SAFE_T + 126 + ROOMY * 38; FLOOR = TOP + BOARD;
   cv.style.width = wide * s + 'px'; cv.style.height = vh + 'px'; document.documentElement.style.setProperty('--w', wide * s + 'px');
@@ -246,7 +252,7 @@ const art = id => `<svg viewBox="-25 -25 50 50" aria-hidden="true"><g stroke="${
 
 // ---- 아이템과 세트 ----
 // 아이템 효과는 소박하게: BASE(기본값) x 등급 배수. 뽑기 아이템은 겹치면 레벨이 올라 조금씩 커진다
-const trim = v => +v.toFixed(2), pct = v => `+${trim(v * 100)}%`, sec = v => `+${trim(v)}초`, KIND_NAMES = ['양말', '셔츠', '장갑', '모자', '바지'];
+const trim = v => +v.toFixed(2), pct = v => `+${trim(v * 100)}%`, sec = v => `+${trim(v)}초`, KIND_NAMES = ['양말', '셔츠', '장갑', '모자', '바지', '가방', '원피스'];
 const OPT = {
   money: ['정리 수익', pct], combo: ['콤보당 추가 수익', pct], cash: ['비상금', pct], broom: ['대청소 수익', pct],
   empty: ['한 줄 비우기', v => `+${Math.round(v)}원`], start: ['시작 시간', sec], fever: ['2배 시간', sec], clock: ['시계 서랍', sec], feverX: ['2배 보너스 배율', v => `+${trim(v)}배`],
@@ -287,11 +293,11 @@ const GUESTS = [
   ['루나', [0, 3, 6, 0, 0, 0, 5, '#7c6bd6'], '장갑 한 짝이 없어요', 'k2', 18], ['태오', [1, 6, 0, 3, 1, 4, 3, '#4d96ff'], '늦잠 잤어요…', 'clock', 1],
   ['코코', [0, 13, 2, 0, 3, 0, 2, '#ff6b6b'], '모자 쇼를 열 거예요', 'k3', 9], ['강철 코치', [1, 11, 1, 5, 4, 3, 1, '#e23f4f'], '끝까지 버텨 봐요!', 'time', 90],
   ['봄이', [0, 14, 4, 4, 0, 1, 0, '#8fd16a'], '한 줄을 싹 비워 줘요', 'empty', 1], ['준', [1, 7, 8, 0, 1, 1, 5, '#ffb43b'], '콤보가 보고 싶어요', 'combo', 7],
-  ['미도리', [0, 2, 8, 3, 1, 0, 4, '#1f9d68'], '바지 좀 부탁해요', 'k4', 3], ['박 셰프', [1, 12, 0, 1, 2, 2, 2, '#77717f'], '손님 오기 전에 빨리!', 'clears', 25],
+  ['미도리', [0, 2, 8, 3, 1, 0, 4, '#1f9d68'], '모자 좀 부탁해요', 'k3', 6], ['박 셰프', [1, 12, 0, 1, 2, 2, 2, '#77717f'], '손님 오기 전에 빨리!', 'clears', 25],
   ['아리', [0, 1, 5, 2, 4, 0, 1, '#5aa9ff'], '양말 짝을 맞춰 줘요', 'k0', 22], ['불꽃 형', [1, 8, 3, 1, 3, 1, 2, '#e8623f'], '펑펑 터뜨려 주세요', 'broom', 2],
   ['은하', [0, 0, 7, 0, 5, 0, 2, '#a27bff'], '시계를 찾아 주세요', 'clock', 2], ['선비', [1, 15, 1, 3, 1, 4, 3, '#dfe6f2'], '정갈함이 으뜸이오', 'time', 100],
   ['라떼', [0, 4, 2, 5, 5, 1, 0, '#c98a4b'], '셔츠 다림질했어요', 'k1', 22], ['민재', [1, 6, 9, 0, 0, 0, 2, '#3b7fd1'], '용돈이 필요해요', 'cash', 3],
-  ['체리', [0, 3, 4, 2, 1, 3, 5, '#ff7eb6'], '장갑 인형 만들래요', 'k2', 22], ['해적 킹', [1, 8, 1, 5, 2, 2, 1, '#34486f'], '보물 모자를 찾아라!', 'k3', 12],
+  ['체리', [0, 3, 4, 2, 1, 3, 5, '#ff7eb6'], '장갑 인형 만들래요', 'k2', 22], ['해적 킹', [1, 8, 1, 5, 2, 2, 1, '#34486f'], '보물 모자를 찾아라!', 'k3', 9],
   ['달님', [0, 1, 9, 4, 0, 0, 1, '#5560b0'], '두 줄이나 비워요?', 'empty', 2], ['왕별이', [1, 7, 5, 0, 4, 1, 2, '#ffd43b'], '8콤보, 할 수 있죠?', 'combo', 8],
 ].map(([name, [sex, hair, color, eye, skin, nose, mouth, coat], say, type, need]) => ({ name, say, type, need, me: { sex, hair, color, eye, skin, nose, mouth, coat } }));
 const GUEST_DAILY = 3;
@@ -304,7 +310,7 @@ SERIES.forEach((s, si) => { s.items = s.items.map(([id, name, kind, price]) => (
 
 // ---- 저장: 지갑, 집, 가진 아이템 ----
 const DEFAULT_ME = { sex: 0, hair: 13, color: 0, eye: 0, skin: 1, nose: 0, mouth: 0 }, NICK_MAX = 8;   // 내 캐릭터 생김새
-const NEW_SAVE = { guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
+const NEW_SAVE = { room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
 const OLD_HOMES = [0, 1, 3, 5, 7];   // 집이 5단계이던 때의 저장을 지금 단계로 옮긴다. 살던 집은 그대로
 function loadSave() {
   try {
@@ -404,12 +410,17 @@ function start(ranked = false, at) {   // ranked: 순위전. 아이템과 집 �
   B = bonuses(); if (ranked) for (const k in B) B[k] = 0;
   cache.clear(); $('panel').hidden = true;
   S = { mode: 'play', ranked, quest: ranked ? null : takeAsk(at), cols: [[], [], []], sel: null, home: SAVE.home, score: 0, time: START_TIME + B.start, full: START_TIME + B.start, elapsed: 0,
-        combo: 0, maxCombo: 0, comboT: 0, fever: 0, broom: 0, broomReady: false, clears: 0, clockReady: false, gained: 0, timeUp: 0, pushT: PUSH_START,
+        tidied: 0, newKind: -1, combo: 0, maxCombo: 0, comboT: 0, fever: 0, broom: 0, broomReady: false, clears: 0, clockReady: false, gained: 0, timeUp: 0, pushT: PUSH_START,
         happy: 0, comboPop: 0, shown: 0, bump: 0, press: 0, fx: [], pops: [], shut: [], coins: [], shake: 0, reason: '', newBest: false, overAt: 0 };
   for (let i = 0; i < 4; i++) pushRow();
   pop(ranked ? '순위전 시작!' : '정리 시작!', W / 2, TOP + 248, '#ffd43b', 40); beep(520, .1); beep(780, .18, .12);
 }
-const kindCount = () => S.elapsed < 25 ? 3 : S.elapsed < 70 ? 4 : 5;
+const kindCount = () => KIND_AT.filter(n => S.tidied >= n).length;
+function pickKind() {
+  const n = kindCount(); let r = Math.random() * KIND_RATE.slice(0, n).reduce((a, b) => a + b, 0);
+  for (let i = 0; i < n; i++) if ((r -= KIND_RATE[i]) < 0) return i;
+  return 0;
+}
 // 시간을 많이 벌어 오래 버티면(2분부터) 서랍이 조금씩 더 빨리 나온다
 const pushEvery = () => Math.max(PUSH_MIN, PUSH_START - S.elapsed * PUSH_SPEEDUP) - Math.min(PUSH_MIN - PUSH_LAST, Math.max(0, S.elapsed - 120) * PUSH_LATE);
 
@@ -422,10 +433,14 @@ function pushRow() {
     if (c === broomCol) t = 'broom';
     else if (c === clockCol) t = 'clock';
     else if (S.elapsed > 5 && Math.random() < CASH_CHANCE) t = 'cash';
-    else do { t = Math.floor(Math.random() * kindCount()); }
+    else do { t = pickKind(); }
       while (col.length > 1 && col[0].t === t && col[1].t === t);  // 저절로 3개가 되지 않게
     col.unshift({ t, y: TOP - ROW });
   });
+  if (S.newKind >= 0) {   // 새로 열린 색은 바로 다음 줄에 꼭 하나 보여 준다
+    const c = Math.floor(Math.random() * 3), at = [0, 1, 2].map(i => (c + i) % 3).find(i => typeof S.cols[i][0].t === 'number');
+    if (at !== undefined) { S.cols[at][0].t = S.newKind; S.newKind = -1; }
+  }
   S.pushT = pushEvery();
   if (S.cols.some(col => col.length > MAX_ROWS)) end('서랍이 넘쳤어요!');
 }
@@ -464,12 +479,15 @@ function earn(base, x, y, kind) {   // kind: 정리한 서랍 종류. 아이템 
 }
 // 맨 아래에서 n개를 차례로 착, 착, 착 닫는다
 function shutBottom(c, n) {
-  const col = S.cols[c], out = col.splice(Math.max(0, col.length - n));
+  const col = S.cols[c], out = col.splice(Math.max(0, col.length - n)), kinds = kindCount();
   out.forEach((b, i) => {
     if (typeof b.t === 'number') note('k' + b.t, 1);
     S.shut.push({ t: b.t, x: colX(c) + (b.dx || 0), tx: colX(c), y: b.y, ty: rowY(col.length + i), wait: .09 + i * .085, life: 1, puffed: false, word: typeof b.t === 'number' && out.length >= 3 });
     if (typeof b.t === 'number') beep(300 + i * 110 + Math.min(S.combo, 10) * 25, .07, .09 + i * .085);
   });
+  S.tidied += out.filter(b => typeof b.t === 'number').length;
+  const now = kindCount() - 1;
+  if (now >= kinds) { S.newKind = now; pop(`새 서랍! ${KIND_NAMES[now]} ${KIND_PAY[now]}배`, W / 2, TOP + 150, '#ffd43b', 28); beep(700, .12, .3); beep(1050, .2, .42); }
 }
 function resolve(c) {
   let n;
@@ -477,7 +495,7 @@ function resolve(c) {
     const y = rowY(S.cols[c].length);
     const kind = S.cols[c][S.cols[c].length - 1].t;
     shutBottom(c, n);
-    earn(100 * n + (n - 3) * 100, colX(c) + COLW / 2, y + 10, kind);
+    earn((100 * n + (n - 3) * 100) * KIND_PAY[kind], colX(c) + COLW / 2, y + 10, kind);
     if (++S.broom >= BROOM_NEED) { S.broom = 0; S.broomReady = true; }
     addTime(TIME_CLEAR + n - 3); S.pushT = Math.min(pushEvery(), S.pushT + PUSH_REST);   // 정리하면 다음 서랍도 조금 늦게 나온다
     note('clears', 1);
@@ -535,7 +553,7 @@ function puff(x, y, color, n = 7) {
   for (let i = 0; i < n; i++) S.fx.push({ x: x + (Math.random() - .5) * 90, y, vx: (Math.random() - .5) * 260, vy: -60 - Math.random() * 190, r: Math.random() * 6, color, star: i % 2 === 0, life: .6 });
 }
 function confetti() {
-  for (let i = 0; i < 70; i++) S.fx.push({ x: Math.random() * W, y: -20 - Math.random() * 260, vx: (Math.random() - .5) * 60, vy: 90 + Math.random() * 90, r: Math.random() * 6, color: KINDS[i % 5].c, paper: true, life: 4 });
+  for (let i = 0; i < 70; i++) S.fx.push({ x: Math.random() * W, y: -20 - Math.random() * 260, vx: (Math.random() - .5) * 60, vy: 90 + Math.random() * 90, r: Math.random() * 6, color: KINDS[i % KINDS.length].c, paper: true, life: 4 });
 }
 function throwCoins(x, y, n) {
   for (let i = 0; i < n; i++) S.coins.push({ x: x + (Math.random() - .5) * 60, y: y + (Math.random() - .5) * 20, t: -i * .05 });
@@ -564,12 +582,15 @@ function beep(f, d, delay = 0) {
 let hits = [];   // 화면을 그릴 때 누를 수 있는 자리를 함께 적어 둔다
 const hit = (x, y, w, h, run) => hits.push({ x, y, w, h, run });
 function act(x, y) {
-  if (S.mode !== 'play') { const b = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (b) b.run(); return; }
+  if (S.mode !== 'play') { const b = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (b) b.run(); else if (tab === 'deco' && S.mode === 'title') grab(x, y); return; }
   if (x < 60 && y < SAFE_T + 54) { S.mode = 'pause'; return; }
   if (y > FLOOR + 6) return pullRow();
   if (y > TOP - 10) tapCol(Math.max(0, Math.min(2, Math.floor(x / (W / 3)))));
 }
 const ready = () => performance.now() - S.overAt > 700;   // 끝나자마자 잘못 누르지 않게
+const spot = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * (W + EDGE * 2) / r.width - EDGE, (e.clientY - r.top) * H / r.height]; };
+cv.addEventListener('pointermove', e => { if (!dragging) return; const [x, y] = spot(e), t = dragging.t; [t[1], t[2]] = clampThing(t[0], x + dragging.dx, y + dragging.dy); });
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { if (dragging) { dragging = null; store(); drawPanel(); } });
 cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   const r = cv.getBoundingClientRect();
@@ -579,7 +600,7 @@ addEventListener('keydown', e => {
   if (panelOpen()) { if (e.key === 'Escape') ($('modal').hidden ? $('close') : $('modal').querySelector('.acts button:last-child') || $('modal')).click(); return; }
   if (e.repeat || e.target.closest('button,input')) return;
   const c = { '1': 0, '2': 1, '3': 2, ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 }[e.key];
-  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.mode === 'play') pullRow(); else if (S.mode === 'pause') S.mode = 'play'; else if (S.mode === 'title') start(); else if (S.mode === 'over' && ready()) again(); }
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.mode === 'play') pullRow(); else if (S.mode === 'pause') S.mode = 'play'; else if (S.mode === 'title' && tab === 'home') start(); else if (S.mode === 'over' && ready()) again(); }
   else if (e.key === 'Escape' && S.mode === 'play') S.mode = 'pause'; else if (e.key === 'Escape' && S.mode === 'pause') S.mode = 'play';
   else if (c !== undefined && S.mode === 'play') { e.preventDefault(); tapCol(c); }
 });
@@ -699,6 +720,8 @@ function garment(t) {   // 가운데가 (0,0). 흰 옷에 포인트 색 하나�
   if (t === 2) { shape('M-8 13V-3Q-8-14 0-14T8-4V0Q12-7 15-3T8 9V13Z', '#fff'); shape('M-9 7H9V14H-9Z', c); }
   if (t === 3) { shape('M-13 6Q-13-11 0-11T13 6Z', '#fff'); shape('M-3 6Q15 0 20 9 10 13-3 11Z', c); oval(0, -11.5, 2.6, 2.4, c, 2); }
   if (t === 4) { shape('M-10-13H10L12 13H3L0-1-3 13H-12Z', '#fff'); shape('M-10.4-13H10.4V-7H-10.4Z', c); }
+  if (t === 6) { shape('M-7-14L-3-9H3L7-14 9-5 5 0 13 13H-13L-5 0-9-5Z', c); shape('M-5.500-2H5.500L7 3H-7Z', '#fff', 2.2); }
+  if (t === 5) { line('M-6-4V-8Q-6-14 0-14T6-8V-4', 3); rr(-14, -5, 28, 18, 4, '#fff', INK, 2.6); rr(-14, -5, 28, 7, 3, c, INK, 2.4); rr(-3, -1, 6, 6, 2, '#fff', INK, 2.2); }
 }
 const PAD = 5;
 // 손잡이 대신 반달 홈이 파인 납작한 서랍. 특수 서랍만 검은색이라 바로 눈에 띈다
@@ -889,21 +912,129 @@ function movingBox(x, y, s) {   // 가구가 없을 때 쌓여 있는 이삿짐
   g.save(); g.translate(x, y); g.scale(s, s); rr(-24, -36, 48, 36, 3, '#dba86c', INK, 3); shape('M-6-36H6V-24L3-27 0-24-3-27-6-24Z', '#fff3cf', 2.2); line('M9-9H16', 2.6); g.restore();
 }
 function pillText(right, y, text) { font(15, 'left'); const w = g.measureText(text).width + 43, x = right - w; rr(x, y, w, 34, 17, '#fff'); coin(x + 18, y + 17, 9.5); txt(text, x + 32, y + 18, 15, INK, 'left'); return x; }
+// 방 꾸미기. price: 돈으로 사는 것, met: 손님 수첩에 그만큼 모으면 열리는 것, 둘 다 없으면 처음부터 있는 것
+const DECO = {
+  wall: [{ name: '우리 집 벽' }, { name: '줄무늬', c: '#ffe3d3', p: 'stripe', d: '#ffd3bd', price: 20000 }, { name: '땡땡이', c: '#d9ddff', p: 'dot', d: '#bcc2f7', price: 20000 }, { name: '체크', c: '#fff0bf', p: 'check', d: '#ffe28f', price: 40000 },
+    { name: '구름', c: '#c5e6fb', p: 'cloud', d: '#fff', price: 60000 }, { name: '벽돌', c: '#e79a7c', p: 'brick', d: '#f6d3c0', price: 80000 }, { name: '벚꽃', c: '#ffe1ea', p: 'petal', d: '#ffaac5', met: 5 }, { name: '밤하늘', c: '#2f3566', p: 'star', d: '#ffd43b', dark: true, met: 12 }, { name: '神의 황금', c: '#ffdf70', p: 'ray', d: '#ffd043', met: 24 }],
+  floor: [{ name: '나무 마루', c: '#e9cfa6' }, { name: '짙은 마루', c: '#b98658', p: 'plank', d: '#9d6f46', price: 15000 }, { name: '민트 타일', c: '#dff3ec', p: 'tile', d: '#a9dccd', price: 25000 }, { name: '체스 타일', c: '#fffaf0', p: 'tile', d: '#4a4658', price: 50000 }, { name: '보라 카펫', c: '#a78bd0', p: 'dot', d: '#b9a0dd', price: 30000 }, { name: '잔디밭', c: '#a9d97f', p: 'grass', d: '#7fbb57', met: 8 }],
+  win: [{ name: '아치 창', p: 'M-46 104V46A46 46 0 0 1 46 46V104Z' }, { name: '네모 창', p: 'M-46 0H46V104H-46Z', price: 15000 }, { name: '동그란 창', p: 'M0 0A52 52 0 0 1 0 104A52 52 0 0 1 0 0Z', price: 30000 }, { name: '하트 창', p: 'M0 104Q-54 66-52 30-48 0-22 0-4 2 0 18 4 2 22 0 48 0 52 30 54 66 0 104Z', met: 16 }],
+};
+const DECO_TABS = { things: '가구', wall: '벽지', floor: '바닥', win: '창문' }, THINGS_MAX = 12;
+const hasDeco = (kind, i) => { const d = DECO[kind][i]; return !!d && (d.met ? metCount() >= d.met : !d.price || SAVE.room.own.includes(kind + i)); };
+const wallNow = () => { const w = DECO.wall[SAVE.room.wall] || DECO.wall[0]; return w.c ? w : { ...w, c: HOMES[SAVE.home].wall }; };
+function pattern(o, w, h) {   // (0,0)부터 w x h를 무늬로 채운다
+  g.save(); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.fillStyle = o.c; g.fillRect(0, 0, w, h); g.fillStyle = o.d;
+  if (o.p === 'stripe') for (let i = 0; i < w; i += 36) g.fillRect(i, 0, 18, h);
+  else if (o.p === 'check') { g.globalAlpha = .55; for (let i = 0; i < w; i += 40) g.fillRect(i, 0, 20, h); for (let j = 0; j < h; j += 40) g.fillRect(0, j, w, 20); }
+  else if (o.p === 'brick') for (let j = 0, k = 0; j < h; j += 20, k++) { g.fillRect(0, j, w, 2.5); for (let i = k % 2 ? 22 : 0; i < w; i += 44) g.fillRect(i, j, 2.5, 20); }
+  else if (o.p === 'plank') for (let j = 0, k = 0; j < h; j += 18, k++) { g.fillRect(0, j, w, 2); for (let i = k * 47 % 90; i < w; i += 90) g.fillRect(i, j, 2, 18); }
+  else if (o.p === 'tile') for (let j = 0, k = 0; j < h; j += 22, k++) for (let i = k % 2 * 22; i < w; i += 44) g.fillRect(i, j, 22, 22);
+  else if (o.p === 'ray') { for (let a = 0; a < 24; a += 2) { g.beginPath(); g.moveTo(w / 2, h * .55); g.lineTo(w / 2 + Math.cos(a * PI2 / 24) * 900, h * .55 + Math.sin(a * PI2 / 24) * 900); g.lineTo(w / 2 + Math.cos((a + 1) * PI2 / 24) * 900, h * .55 + Math.sin((a + 1) * PI2 / 24) * 900); g.fill(); } }
+  else if (o.p) for (let j = 8, k = 0; j < h + 30; j += o.p === 'cloud' ? 58 : 32, k++) for (let i = k % 2 ? 34 : 12; i < w + 30; i += o.p === 'cloud' ? 92 : 44) {
+    if (o.p === 'dot') oval(i, j, 4.2, 4.2, o.d);
+    if (o.p === 'star') star(i, j, (i + k) % 3 ? 2.8 : 5, o.d, i);
+    if (o.p === 'petal') for (let a = 0; a < 5; a++) oval(i + Math.cos(a * 1.257) * 4, j + Math.sin(a * 1.257) * 4, 3, 3, o.d);
+    if (o.p === 'cloud') { oval(i, j, 13, 9, o.d); oval(i - 13, j + 4, 9, 6.5, o.d); oval(i + 14, j + 4, 10, 6.5, o.d); }
+    if (o.p === 'grass') line(`M${i - 5} ${j - 5}L${i - 2} ${j}M${i + 5} ${j - 5}L${i + 2} ${j}`, 2.2, o.d);
+  }
+  g.restore();
+}
+function spread(key, o, y, h) {   // 무늬는 한 번만 그려 두고 다시 쓴다
+  const w = W + 120, k = `${key}|${o.name}|${o.c}|${Math.round(h)}`;
+  g.drawImage(sprite(k, w, h, () => pattern(o, w, h)), -60, y, w, h);
+}
+const placeOf = id => Object.keys(PLACES).find(k => PLACES[k].includes(id)), sizeOf = id => id === 'shelf' ? 122 : { big: 104, wall: 88, small: 40 }[placeOf(id)] || 60;
+const layout = () => { const T = H - NAV_H - 194, air = T - 156 - (SAFE_T + 80); return { T, floor: T - 44, wy: SAFE_T + 84 + Math.max(0, air - 100) * .45 }; };
+function autoThings() {   // 직접 꾸미기 전에는 알아서 놓아 준다. 위치는 [이름, x, 바닥 선에서 떨어진 높이]
+  const { floor, wy } = layout(), list = [], small = own('small', 3), big = own('big', 2), [hung] = own('wall', 1);
+  if (hung) list.push([hung, 292, wy + 44 - floor]);
+  if (small.length) { list.push(['shelf', 287, wy + 150 - floor]); small.forEach((id, i) => list.push([id, 250 + i * 37, wy + 128 - floor])); }
+  if (big[0]) list.push([big[0], 54, -36]); if (big[1]) list.push([big[1], 316, -34]);
+  return list;
+}
+const thingsNow = () => (SAVE.room.things || autoThings()).filter(([id]) => id === 'shelf' || SAVE.items[id]);
+function clampThing(id, x, dy) {
+  const { floor, T } = layout(), z = sizeOf(id) / 2, tall = id === 'shelf' ? 4 : z;
+  return [Math.max(20, Math.min(W - 20, x)), Math.max(SAFE_T + 90 + tall, Math.min(T + 4 - tall, floor + dy)) - floor];
+}
+let picked = -1, dragging = null, decoAt = 'things';
+function drawRoom() {
+  const { T, floor, wy } = layout(), deco = tab === 'deco', wall = wallNow(), pane = (DECO.win[SAVE.room.win] || DECO.win[0]).p, auto = !SAVE.room.things;
+  chrome(wall.c); spread('wall', wall, 0, floor); spread('floor', DECO.floor[SAVE.room.floor] || DECO.floor[0], floor, H - floor); line(`M-60 ${floor}H${W + 60}`, 3);
+  const car = PLACES.car.includes(SAVE.room.car) && SAVE.items[SAVE.room.car] ? SAVE.room.car : own('car', 1)[0], asks = deco ? [] : guestsToday().filter(x => !x.done);
+  g.save(); g.translate(74, wy); shape(pane, wall.dark ? '#7f8fe0' : '#fff6da', 0); g.save(); g.clip(new Path2D(pane));
+  if (asks.length) { g.fillStyle = '#c9e8f7'; g.fillRect(-60, 0, 120, 110); tenant(0, 106, 'normal', .92, GUESTS[asks[0].id].me); }
+  else { if (car) { g.fillStyle = '#b9b3a6'; g.fillRect(-60, 88, 120, 20); item(car, 0, 70, 76); } line('M0 0V104M-60 52H60', 3); }
+  g.restore(); line(pane, 3.4);
+  if (!deco) { rr(-46, 96, 92, 28, 14, asks.length ? INK : '#fff'); txt(asks.length ? `부탁 ${asks.length}개 ›` : '손님 수첩 ›', 0, 111, 13, asks.length ? SUN : INK); hit(24, wy - 4, 100, 136, () => openPanel('guest')); }
+  g.restore();
+  if (!deco && !Object.keys(SAVE.items).length) { g.setLineDash([6, 7]); rr(214, wy + 14, 132, 82, 18, '#ffffffa0', INK, 2.2); g.setLineDash([]); txt('가구 놓을 자리', 280, wy + 45, 15, INK); txt('상점에서 골라요 ›', 280, wy + 67, 12, '#3d3947'); hit(214, wy + 14, 132, 82, () => openPanel('shop')); }
+  if (auto) { const n = own('big', 2).length; if (!n) { movingBox(44, floor + 12, 1.35); movingBox(40, floor - 36, .95); } if (n < 2) movingBox(328, floor + 10, 1.1); }
+  const list = thingsNow();
+  list.forEach(([id, x, dy], i) => {
+    const [cx, cy] = clampThing(id, x, dy), z = sizeOf(id);
+    if (id === 'shelf') rr(cx - 61, floor + cy - 4, 122, 8, 4, '#fffaf0', INK, 2.6); else item(id, cx, floor + cy, z);
+  });
+  return { T, floor, list };
+}
+function wallText(text, x, y, size, color) {   // 무늬 벽지 위에서도 잘 읽히게 벽 색으로 테두리를 두른다
+  const w = wallNow(); if (w.p) { font(size, 'left'); g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = w.c; g.strokeText(text, x, y); }
+  txt(text, x, y, size, color, 'left');
+}
+function renderDeco() {   // 첫 화면의 방을 그대로 두고, 물건을 끌어서 옮긴다
+  const { T, floor, list } = drawRoom(); if (!dragging) { tenant(150, T, 'still', 1.7, { ...SAVE.me, still: true }); cat(262, T, 'normal', 1.42); }   // 옮기는 동안은 비켜 준다
+  const now = list[picked];
+  if (now) {
+    const [x, dy] = clampThing(...now), z = sizeOf(now[0]) / 2 + 4, k = now[0] === 'shelf' ? 14 : z, y = floor + dy, bx = Math.min(W - 16, x + z), by = Math.max(SAFE_T + 60, y - k);
+    g.setLineDash([6, 6]); rr(x - z, y - k, z * 2, k * 2, 16, null, wallNow().dark ? '#fff' : INK, 2.6); g.setLineDash([]);
+    if (!dragging) { oval(bx, by, 13, 13, RED); line(`M${bx - 4.5} ${by - 4.5}l9 9m0-9l-9 9`, 2.8, '#fff'); hit(bx - 22, by - 22, 44, 44, () => dropThing(now[0])); }
+  }
+  const ink = wallNow().dark ? '#fff' : INK, y = SAFE_T + 12;
+  wallText('방 꾸미기', 18, y + 21, 23, ink); rr(W - 88, y, 74, 40, 14, INK); txt('완료', W - 51, y + 21, 16, '#fff'); hit(W - 96, y - 8, 96, 56, showRoom); pillText(W - 96, y + 3, Math.round(SAVE.wallet).toLocaleString());
+}
+const ownThings = () => { if (!SAVE.room.things) SAVE.room.things = autoThings(); SAVE.room.things = SAVE.room.things.filter(([id]) => id === 'shelf' || SAVE.items[id]); return SAVE.room.things; };
+function dropThing(id) { SAVE.room.things = ownThings().filter(t => t[0] !== id); picked = -1; store(); beep(240, .06); drawPanel(); }
+function putThing(id) {   // 목록에서 누르면 놓고, 다시 누르면 치운다
+  if (placeOf(id) === 'car') { SAVE.room.car = id; store(); beep(420, .06); drawPanel(); return; }
+  const list = ownThings();
+  if (list.some(t => t[0] === id)) return dropThing(id);
+  if (list.length >= THINGS_MAX) return modal(`<h4>방이 꽉 찼어요</h4>한 번에 ${THINGS_MAX}개까지 놓을 수 있어요. 하나를 치우고 놓아주세요.`, [['확인', null]]);
+  const place = placeOf(id), n = list.filter(t => t[0] !== 'shelf' && placeOf(t[0]) === place).length, x = place === 'big' ? [54, 316, 230][n % 3] : place === 'wall' ? [292, 190, 74][n % 3] : [250, 287, 324, 190][n % 4];
+  list.push([id, ...clampThing(id, x, place === 'big' ? -36 : place === 'wall' ? -290 : id === 'shelf' ? -150 : -172)]); picked = list.length - 1; store(); beep(420, .06); drawPanel();
+}
+function grab(x, y) {   // 위에 보이는 것부터 찾는다. 작은 물건도 손가락으로 잡히게 넉넉히 본다
+  const { floor, T } = layout(), list = thingsNow(); if (y > T) return;
+  let i = list.length - 1;
+  for (; i >= 0; i--) { const [cx, dy] = clampThing(...list[i]), z = sizeOf(list[i][0]), hw = z / 2, hh = list[i][0] === 'shelf' ? 12 : hw; if (Math.abs(x - cx) < Math.max(20, hw * .92) && Math.abs(y - floor - dy) < Math.max(12, hh * .92)) break; }
+  picked = -1; if (i < 0) return;
+  const id = list[i][0], all = ownThings(), t = all.splice(all.findIndex(v => v[0] === id), 1)[0]; if (id === 'shelf') all.unshift(t); else all.push(t);   // 잡은 물건이 앞으로 온다. 선반은 늘 뒤에
+  [t[1], t[2]] = clampThing(...t); picked = all.indexOf(t); dragging = { t, dx: t[1] - x, dy: t[2] - y }; beep(300, .04);
+}
+function drawDeco(page) {
+  const kind = decoAt, tabs = `<div class="chipbar">${Object.entries(DECO_TABS).map(([k, n]) => `<button data-deco="${k}" aria-pressed="${k === kind}">${n}</button>`).join('')}</div>`;
+  if (kind === 'things') {
+    const on = thingsNow().map(t => t[0]), mine = [...PLACES.big, ...PLACES.wall, ...PLACES.small, ...PLACES.car].filter(id => SAVE.items[id]), car = mine.filter(id => PLACES.car.includes(id)), nowCar = car.includes(SAVE.room.car) ? SAVE.room.car : car[0];
+    page.innerHTML = tabs + `<p class="note">${mine.length ? '방에서 끌어 옮기고, 아래에서 눌러 놓거나 치워요.' : '아직 가구가 없어요. 상점에서 사거나 뽑기로 모아보세요.'}</p><div class="grid">${['shelf', ...mine].map(id => `<button class="look thing" data-thing="${id}" aria-pressed="${on.includes(id) || id === nowCar}">${id === 'shelf' ? `<svg viewBox="-25 -25 50 50" aria-hidden="true"><rect x="-22" y="-3" width="44" height="7" rx="3.500" fill="#fffaf0" stroke="${K}" stroke-width="2.600"/></svg>선반` : art(id) + ITEMS[id].name}${car.includes(id) ? '<small>창밖</small>' : ''}</button>`).join('')}</div>`;
+    return;
+  }
+  page.innerHTML = tabs + `<div class="grid">${DECO[kind].map((d, i) => `<button class="look swatch${hasDeco(kind, i) ? '' : ' lock'}" data-swatch="${i}" aria-pressed="${SAVE.room[kind] === i}"><canvas width="300" height="198"></canvas>${d.name}<small>${SAVE.room[kind] === i ? '쓰는 중' : hasDeco(kind, i) ? '보유' : d.met ? `손님 ${d.met}명 만나기` : price(d.price)}</small></button>`).join('')}</div>`;
+  const main = g; page.querySelectorAll('.swatch canvas').forEach((c, i) => {
+    g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); const d = DECO[kind][i];
+    if (kind === 'win') { g.fillStyle = wallNow().c; g.fillRect(0, 0, 100, 66); g.translate(50, 7); g.scale(.5, .5); shape(d.p, '#fff6da', 0); g.save(); g.clip(new Path2D(d.p)); line('M0 0V104M-60 52H60', 4); g.restore(); line(d.p, 5); }
+    else pattern(d.c ? d : { ...d, c: HOMES[SAVE.home].wall }, 100, 66);
+  }); g = main;
+}
+function pickDeco(i) {
+  const kind = decoAt, d = DECO[kind][i], use = () => { SAVE.room[kind] = i; store(); beep(420, .06); const y = $('page').scrollTop; drawPanel(); $('page').scrollTop = y; };
+  if (hasDeco(kind, i)) return use();
+  if (d.met) return modal(`<h4>${d.name}</h4>손님 수첩에 ${d.met}명을 모으면 열려요. 지금은 ${metCount()}명이에요.`, [['확인', null]]);
+  if (SAVE.wallet < d.price) return modal(`<h4>${d.name}</h4>${won(d.price - SAVE.wallet)}이 더 필요해요.`, [['확인', null]]);
+  modal(`<h4>${d.name} 살까요?</h4>${won(SAVE.wallet)} → ${won(SAVE.wallet - d.price)}`, [['살게요', () => { if (SAVE.wallet < d.price || hasDeco(kind, i)) return; SAVE.wallet -= d.price; SAVE.room.own = [...SAVE.room.own, kind + i]; use(); fanfare(); }], ['다음에', null, 'white']]);
+}
 function renderTitle(t) {
+  if (tab === 'deco') return renderDeco();
   const h = HOMES[SAVE.home], next = HOMES[SAVE.home + 1], cardY = H - NAV_H - 72, T = cardY - 122, floor = T - 44, c = t % 6, yay = c > 1 && c < 2.6;
-  chrome(h.wall); g.fillStyle = h.wall; g.fillRect(-60, 0, W + 120, H); g.fillStyle = '#e9cfa6'; g.fillRect(-60, floor, W + 120, H); line(`M-60 ${floor}H${W + 60}`, 3);
-  // 벽: 창문, 벽걸이, 선반
-  const air = T - 156 - (SAFE_T + 70), wy = SAFE_T + 74 + Math.max(0, air - 100) * .45, [car] = own('car', 1), [hung] = own('wall', 1), things = own('small', 3), bigs = own('big', 2);
-  g.save(); g.translate(74, wy); const pane = 'M-46 104V46A46 46 0 0 1 46 46V104Z'; shape(pane, '#fff6da', 0); if (car) { g.save(); g.clip(new Path2D(pane)); g.fillStyle = '#b9b3a6'; g.fillRect(-50, 88, 100, 20); item(car, 0, 70, 76); g.restore(); }
-  const asks = guestsToday().filter(x => !x.done);
-  if (asks.length) { g.save(); g.clip(new Path2D(pane)); g.fillStyle = '#c9e8f7'; g.fillRect(-50, 0, 100, 110); tenant(0, 106, 'normal', .92, GUESTS[asks[0].id].me); g.restore(); line(pane, 3.4); }
-  else { line('M0 1V104M-46 52H46', 3); line(pane, 3.4); }
-  rr(-46, 96, 92, 28, 14, asks.length ? INK : '#fff'); txt(asks.length ? `부탁 ${asks.length}개 ›` : '손님 수첩 ›', 0, 111, 13, asks.length ? SUN : INK); g.restore(); hit(24, wy - 4, 100, 136, () => openPanel('guest'));
-  if (!Object.keys(SAVE.items).length) { g.setLineDash([6, 7]); rr(214, wy + 14, 132, 82, 18, '#ffffff70', INK, 2.2); g.setLineDash([]); txt('가구 놓을 자리', 280, wy + 45, 15, INK); txt('상점에서 골라요 ›', 280, wy + 67, 12, '#3d3947'); hit(214, wy + 14, 132, 82, () => openPanel('shop')); }
-  if (hung) item(hung, 292, wy + 44, 92);
-  if (things.length) { const y = wy + 146; rr(226, y, 122, 8, 4, '#fffaf0', INK, 2.6); things.forEach((id, i) => item(id, 250 + i * 37, y - 18, 37)); }
-  if (bigs[0]) item(bigs[0], 52, floor - 40, 112); else { movingBox(44, floor + 12, 1.35); movingBox(40, floor - 36, .95); }
-  if (bigs[1]) item(bigs[1], 320, floor - 28, 92); else movingBox(328, floor + 10, 1.1);
+  drawRoom(); const ink = wallNow().dark ? '#fff' : INK;
   tenant(150, T, yay ? 'happy' : 'normal', 1.7); cat(262, T, yay ? 'happy' : 'normal', 1.42);
   if (!best) { const tip = ['맨 아래 서랍을 골라 옆줄로!', '같은 서랍 3개면 착착착', '검은 서랍은 옮기면 펑!'][Math.floor(t / 3.5) % 3]; bubble(168, T - 172, tip, 15); }
   // 서랍장이 곧 시작 버튼
@@ -919,9 +1050,10 @@ function renderTitle(t) {
   const y = SAFE_T + 12, px = pillText(W - 14, y + 4, Math.round(SAVE.wallet).toLocaleString());
   g.save(); g.beginPath(); g.arc(35, y + 21, 21, 0, PI2); g.fillStyle = SUN; g.fill(); g.clip(); tenant(35, y + 62, 'still', .68, { ...SAVE.me, still: true }); g.restore();
   if (!SAVE.nick) oval(52, y + 5, 6, 6, RED);
-  let z = 17; const name = SAVE.nick || '닉네임 정하기'; for (font(z, 'left'); z > 11 && g.measureText(name).width > px - 72; font(--z, 'left')); txt(name, 64, y + 12, z, INK, 'left'); txt(`${h.name} · 꾸미기 ›`, 64, y + 32, 12, '#3d3947', 'left');
+  let z = 17; const name = SAVE.nick || '닉네임 정하기'; for (font(z, 'left'); z > 11 && g.measureText(name).width > px - 72; font(--z, 'left')); wallText(name, 64, y + 12, z, ink); wallText(`${h.name} · 꾸미기 ›`, 64, y + 32, 12, wallNow().dark ? '#e6e4f5' : '#3d3947');
   hit(8, y - 6, px - 14, 54, () => openPanel('me')); buzzButton(W - 94, y + 46);
   rr(W - 182, y + 46, 80, 30, 15, '#fff'); txt('출석 도장', W - 142, y + 62, 13, INK); if (canAttend()) oval(W - 106, y + 49, 6, 6, RED); hit(W - 186, y + 42, 86, 40, openAttend);
+  rr(W - 266, y + 46, 76, 30, 15, '#fff'); txt('방 꾸미기', W - 228, y + 62, 13, INK); hit(W - 270, y + 42, 82, 40, () => { picked = -1; openPanel('deco'); });
 }
 const BORN = performance.now(), SPLASH = 1500;   // 앱을 켜면 로고가 잠깐 나온다
 function renderSplash(since) {
@@ -940,7 +1072,9 @@ function drawFx() {
     const a = 1 - p.life, s = Math.max(.01, a < .1 ? a * 12.5 : a < .18 ? 1.25 - (a - .1) * 3.1 : 1), bare = p.color === '#fff';
     font(p.size, 'center'); const w = g.measureText(p.text).width + 26, h = p.size + 13, x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, p.x));
     g.save(); g.translate(x, p.y); g.rotate(-.04); g.scale(s, s);
-    if (bare) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 9; g.strokeText(p.text, 0, 0); } else { rr(-w / 2, -h / 2 + 3, w, h, h / 2, INK); rr(-w / 2, -h / 2 - 1, w, h, h / 2, p.color, INK, 3); }
+    if (bare) { g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 9; g.strokeText(p.text, 0, 0); }
+    else if (p.time) { const o = g.globalAlpha; g.globalAlpha = o * .65; rr(-w / 2, -h / 2 - 1, w, h, h / 2, p.color); g.globalAlpha = o; rr(-w / 2, -h / 2 - 1, w, h, h / 2, null, INK, 2.6); }   // 시간이 늘 때는 뒤의 서랍이 비치게
+    else { rr(-w / 2, -h / 2 + 3, w, h, h / 2, INK); rr(-w / 2, -h / 2 - 1, w, h, h / 2, p.color, INK, 3); }
     txt(p.text, 0, 0, p.size, INK); g.restore();
   }
   g.globalAlpha = 1;
@@ -1074,12 +1208,13 @@ const NAV = { home: 'M4 12 13 4l9 8v10H4Z', shop: 'M4 10H22L20 22H6ZM8 10Q8 4 13
 const card = (it, extra = '', i = 0) => { const lv = SAVE.items[it.id], g = gradeOf(it); return `<button class="card${lv ? '' : ' no'}" data-item="${it.id}" style="--c:${SERIES[it.series].color};--g:${it.grade ? g.color : 'var(--ink)'};--i:${i}">${art(it.id)}${it.name}${extra || (lv && !it.price ? `<span class="tag">Lv.${lv}</span>` : '')}</button>`; };
 const setBox = s => { const n = setCount(s), st = setStage(s); return `<div class="set dark"><b>${s.name} 세트<span>${n} / 6</span></b><div class="segs">${s.items.map((it, i) => `<i class="${i < n ? 'y' : ''}"></i>`).join('')}</div>${[1, 2].map(k => `<div class="fx${st >= k ? ' y' : ''}"><span>${k === 1 ? SET_HALF : SET_FULL}개</span>${optText(setOpt(s, k))}${st === k ? ' 적용 중' : ''}</div>`).join('')}</div>`; };
 function drawPanel() {
-  const sub = tab === 'me' || tab === 'house' || tab === 'guest'; $('panel').classList.toggle('room', tab === 'home'); $('close').hidden = !sub; if (tab !== 'home') chrome(GROUND); $('panel').style.setProperty('--wall', HOMES[SAVE.home].wall);
+  const sub = tab === 'me' || tab === 'house' || tab === 'guest'; $('panel').classList.toggle('room', tab === 'home' || tab === 'deco'); $('panel').classList.toggle('deco', tab === 'deco'); $('close').hidden = !sub; if (tab !== 'home' && tab !== 'deco') chrome(GROUND); $('panel').style.setProperty('--wall', HOMES[SAVE.home].wall);
   $('title').textContent = tab === 'guest' ? '오늘의 손님' : tab === 'me' ? '내 캐릭터' : tab === 'house' ? (SAVE.nick ? SAVE.nick + '의 집' : '내 집') : TABS[tab]; $('wallet').hidden = tab === 'me'; $('wallet').innerHTML = coinIcon + Math.round(SAVE.wallet).toLocaleString(); $('tickets').innerHTML = ticketIcon + SAVE.tickets;
   $('tickets').hidden = tab !== 'gacha';
   $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab || (sub && k === 'home')}" class="${k === 'gacha' && (SAVE.tickets || QUESTS.some(claimable)) ? 'dot' : ''}"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="${NAV[k]}"/></svg>${n}</button>`).join('');
   const next = HOMES[SAVE.home + 1], owned = Object.keys(SAVE.items).filter(id => ITEMS[id]).length, page = $('page');
   if (tab === 'home') { page.innerHTML = ''; return; }
+  if (tab === 'deco') { const y = page.scrollTop; drawDeco(page); page.scrollTop = y; return; }
   if (tab === 'guest') drawGuests(page);
   if (tab === 'house') {
     const list = Object.entries(B).filter(([, v]) => v > 0).map(e => `<li>${optText(e)}</li>`).join(''), short = next && SAVE.wallet < next.price;
@@ -1289,6 +1424,9 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.unfriend) { SAVE.friends = SAVE.friends.filter(id => id !== b.dataset.unfriend); board.friends = board.friends.filter(p => p.uid !== b.dataset.unfriend); store(); drawPanel(); }
   else if (b.dataset.act === 'dress') { tab = 'me'; drawPanel(); $('page').scrollTop = 0; }
   else if (b.dataset.guest) { guestAt = Number(b.dataset.guest); beep(300, .05); const y = $('page').scrollTop; drawPanel(); $('page').scrollTop = y; }
+  else if (b.dataset.deco) { decoAt = b.dataset.deco; picked = -1; beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
+  else if (b.dataset.thing) putThing(b.dataset.thing);
+  else if (b.dataset.swatch) pickDeco(Number(b.dataset.swatch));
   else if (b.dataset.act === 'ask') start(false, guestAt);
   else if (b.dataset.act === 'dice') { for (const k in PARTS) SAVE.me[k] = Math.floor(Math.random() * PARTS[k][1].length); changedMe(); }
   else if (b.dataset.part) { partAt = b.dataset.part; beep(300, .05); drawPanel(); }

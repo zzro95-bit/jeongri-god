@@ -256,6 +256,13 @@ const ART = {
   crystal: P('M-13 19H13L9 11H-9Z', GOLD) + C(0, -5, 16, '#d9c8ff') + P('M-8-9Q-5-15 1-15') + P('M3-6 5-1 10 0 5 2 3 7 1 2-4 0 1-1Z', '#fff'),
   carpet: P('M-20-4Q-10-14 0-4T20-6L15 9Q6 14-2 7T-22 11Z', '#ff4d4d') + P('M-14-3Q-7-8 0-1T14-1') + P('M-22 11-24 16M-18 12-19 17M15 9 17 14M10 11 11 16'),
   goldcar: P('M-23-9H-13M-19-9V0') + P('M-23 9V0L-11-3-2-12H7L15-3 23 1V9Z', GOLD) + P('M-6-4 0-9H5L10-4Z', K) + P('M12 3H20') + wheels(-13, 13, 9),
+  // 설날
+  tteokguk: P('M-21-3Q-19 17 0 17T21-3Z', '#fff') + P('M-18 5Q0 12 18 5') + C(0, -4, 21, '#fff', 8) + C(0, -4, 16, '#fff3cf', 5) + C(-7, -5, 4, '#fff', 2.4) + C(3, -2.500, 4, '#fff', 2.4) + P('M4-7 11-5', '#ffc21a') + P('M-7-16Q-10-19-7-22M3-15Q0-18 3-21'),
+  yut: P('M-20 10 8-20 14-15-14 16Z', '#e3b27a') + P('M-13 17 15-11 20-5-7 21Z', '#fff3cf') + P('M-3 8 1 12M1 8-3 12M6-1 10 3M10-1 6 3') + P('M-21-12-9-20-5-14-17-6Z', '#e3b27a'),
+  bok: P('M-10-6Q-25 6-17 16-10 21 0 21T17 16Q25 6 10-6Z', '#ff5a5a') + P('M-10-6-15-17-5-13 0-20 5-13 15-17 10-6Z', '#ff8f8f') + P('M-11-6H11') + C(0, 8, 7, GOLD) + P('M-3 6H3M0 6V11M-3 11H3') + P('M9-5 17-1 15 6'),
+  kite: P('M-8 15-13 23M8 15 13 23') + R(-16, -21, 32, 37, '#fff', 2) + P('M-16-21H16V-12H-16Z', '#ff6b6b') + P('M-16 8H16V16H-16Z', '#4d96ff') + P('M-16-12 16 8M16-12-16 8') + C(0, -2, 6, '#ffe3a8'),
+  hanbok: P('M-6-4-18 21H18L6-4Z', '#ff6b6b') + P('M-6 5-9 20M0 5V20M6 5 9 20') + P('M-6-19-22-7-17 1-8-5V-2H8V-5L17 1 22-7 6-19 0-12Z', '#ffe07a') + P('M-5-19 1-9 5-19') + P('M1-9-2 6M1-9 5 5', '#4d96ff'),
+  screen: P('M-23-17-12-20V17L-23 20Z', '#fffdf5') + P('M-12-20 0-17V20L-12 17Z', '#fff3cf') + P('M0-17 12-20V17L0 20Z', '#fffdf5') + P('M12-20 23-17V20L12 17Z', '#fff3cf') + P('M-22 9-17-1-12 8-6-6 0 9 6-3 12 8 17-1 22 9') + C(5, -11, 3, '#ff5a5a'),
 };
 const art = id => `<svg viewBox="-25 -25 50 50" aria-hidden="true"><g stroke="${K}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ART[id]}</g></svg>`;
 
@@ -317,9 +324,21 @@ const ATTEND = [{ money: 200000 }, { money: 300000 }, { ticket: 1 }, { money: 50
 const ITEMS = {};
 SERIES.forEach((s, si) => { s.items = s.items.map(([id, name, kind, price]) => (ITEMS[id] = { id, name, opt: [kind, BASE[kind] * (s.grade === undefined ? 1 : GRADES[s.grade].mul)], price, series: si, grade: s.grade })); });
 
+// ---- 계절 행사: 정리한 블럭 10개마다 복주머니 1개. 물건은 방을 꾸미는 장식이고 효과가 없다. 새 행사는 여기에 한 줄 더 적는다 ----
+const FEST_PER = 10, day = (y, m, d) => new Date(y, m - 1, d).getTime();   // to: 모으는 기간의 끝(그날 0시), until: 바꾸는 기간의 끝
+const FESTS = [
+  { id: 'seol27', name: '설날 복주머니', bag: '복주머니', from: day(2027, 2, 1), to: day(2027, 2, 15), until: day(2027, 2, 18), color: '#ffd9d2', items: [['tteokguk', '따끈 떡국', 10], ['yut', '윷놀이 윷', 15], ['bok', '큰 복주머니', 25], ['kite', '방패연', 30], ['hanbok', '색동 한복', 45], ['screen', '산수 병풍', 60]] },
+];
+for (const f of FESTS) for (const [id, name, need] of f.items) ITEMS[id] = { id, name, need, opt: ['money', 0], fest: true };
+const festNow = () => { const t = Date.now(); return FESTS.find(f => t >= f.from && t < f.until); };
+function festBag() { const f = festNow(); if (!f) return null; if (!SAVE.fest || SAVE.fest.id !== f.id) SAVE.fest = { id: f.id, n: 0 }; return SAVE.fest; }
+const festLeft = f => { const t = Date.now(), end = t < f.to ? f.to : f.until, d = Math.ceil((end - t) / 864e5); return `${t < f.to ? '모으기' : '바꾸기'} ${d > 1 ? `${d}일 남음` : '오늘까지'}`; };
+function festEarn(tidied) { const f = festNow(); if (!f || Date.now() >= f.to) return 0; const n = Math.floor(tidied / FEST_PER); festBag().n += n; return n; }
+function festBuy(id) { const f = festNow(), b = festBag(), it = f && f.items.find(x => x[0] === id); if (!it || SAVE.items[id] || b.n < it[2]) return false; b.n -= it[2]; SAVE.items[id] = 1; changed(); return true; }
+
 // ---- 저장: 지갑, 집, 가진 아이템 ----
 const DEFAULT_ME = { sex: 0, hair: 13, color: 0, eye: 0, skin: 1, nose: 0, mouth: 0 }, NICK_MAX = 8;   // 내 캐릭터 생김새
-const NEW_SAVE = { normal: null, modeSent: {}, endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
+const NEW_SAVE = { fest: null, normal: null, modeSent: {}, endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
 const OLD_HOMES = [0, 1, 3, 5, 7];   // 집이 5단계이던 때의 저장을 지금 단계로 옮긴다. 살던 집은 그대로
 function loadSave() {
   try {
@@ -600,6 +619,7 @@ function end(reason) {
   if (S.endless) SAVE.endless = { score: Math.max(SAVE.endless.score, S.score), time: Math.max(SAVE.endless.time, Math.floor(S.elapsed)) };
   else { if (!S.ranked) SAVE.normal = Math.max(SAVE.normal, S.score); if (S.score > best) { best = S.score; save('drawer-best', best); } }
   total += S.score; save('drawer-total', total); SAVE.wallet += S.score;
+  S.bags = festEarn(S.tidied);
   const d = today(); if (S.elapsed >= 20) d.plays++; d.clears += S.clears; d.combo = Math.max(d.combo, S.maxCombo);
   if (S.ranked) { SAVE.rank = Math.max(SAVE.rank, S.score); const w = week(); w.score = Math.max(w.score, S.score); }
   store(); report(); if (S.ranked || S.newBest) { board = null; syncMe().catch(() => {}); }
@@ -1070,8 +1090,8 @@ function guest(x, y, glad, s = 1) {
 // ---- 화면 ----
 // 산 물건을 방 안의 자리에 놓는다. 앞에 적힌 것일수록 먼저 놓인다. 차는 창밖에 세워 둔다
 const PLACES = {
-  car: ['goldcar', 'sports', 'camper', 'minicar', 'scooter', 'bike', 'kick'], wall: ['neon', 'planet', 'ufo', 'mirror', 'tv', 'guitar', 'towel'],
-  big: ['throne', 'golddrawer', 'cloudbed', 'treasure', 'dragonegg', 'toilet', 'jukebox', 'arcade', 'rocket', 'telescope', 'moonlamp', 'cattower', 'bathtub', 'washer', 'tent', 'sofa', 'bookshelf', 'plant', 'lamp', 'scratcher', 'cushion', 'chair', 'campfire', 'cooler', 'fridge', 'fan', 'rack', 'mattress', 'rug'],
+  car: ['goldcar', 'sports', 'camper', 'minicar', 'scooter', 'bike', 'kick'], wall: ['kite', 'neon', 'planet', 'ufo', 'mirror', 'tv', 'guitar', 'towel'],
+  big: ['screen', 'hanbok', 'throne', 'golddrawer', 'cloudbed', 'treasure', 'dragonegg', 'toilet', 'jukebox', 'arcade', 'rocket', 'telescope', 'moonlamp', 'cattower', 'bathtub', 'washer', 'tent', 'sofa', 'bookshelf', 'plant', 'lamp', 'scratcher', 'cushion', 'chair', 'campfire', 'cooler', 'fridge', 'fan', 'rack', 'mattress', 'rug'],
 };
 const placed = Object.values(PLACES).flat(); PLACES.small = Object.keys(ITEMS).filter(id => !placed.includes(id)).reverse();
 const own = (place, n) => PLACES[place].filter(id => SAVE.items[id]).slice(0, n), pics = {};
@@ -1248,6 +1268,7 @@ function renderTitle(t) {
   hit(8, y - 6, px - 14, 54, () => openPanel('me')); rr(W - 94, y + 46, 80, 30, 15, '#fff'); txt('소리·진동', W - 54, y + 62, 13, INK); hit(W - 98, y + 38, 88, 46, openSound);
   rr(W - 182, y + 46, 80, 30, 15, '#fff'); txt('출석 도장', W - 142, y + 62, 13, INK); if (canAttend()) oval(W - 106, y + 49, 6, 6, RED); hit(W - 186, y + 42, 86, 40, openAttend);
   rr(W - 266, y + 46, 76, 30, 15, '#fff'); txt('방 꾸미기', W - 228, y + 62, 13, INK); hit(W - 270, y + 42, 82, 40, () => { picked = -1; openPanel('deco'); });
+  const f = festNow(); if (f) { const n = festBag().n; rr(14, y + 46, 74, 30, 15, '#ff5a5a'); txt(f.bag, 51, y + 62, 13, '#fff'); if (f.items.some(([id, , need]) => !SAVE.items[id] && n >= need)) oval(84, y + 49, 6, 6, SUN, 2); hit(8, y + 48, 82, 36, () => openPanel('fest')); }
 }
 let justNew = false; try { justNew = !!sessionStorage.getItem('drawer-new'); sessionStorage.removeItem('drawer-new'); } catch (e) {}
 const BORN = performance.now(), SPLASH = justNew ? 2200 : 1500;   // 앱을 켜면 로고가 잠깐 나온다
@@ -1369,7 +1390,7 @@ function renderResult(t) {
   if (good) { rr(W - 112, 19, 86, 29, 14.5, RED); txt('최고 기록', W - 69, 34.5, 15, '#fff'); } else txt(`최고 ${(S.ranked ? SAVE.rank : S.endless ? SAVE.endless.score : SAVE.normal).toLocaleString()}원`, W - 26, 34, 14, MUTE, 'right');
   const money = Math.round(S.shown).toLocaleString(), size = money.length > 10 ? 38 : money.length > 8 ? 42 : 52; txt(money, 24, 80, size, INK, 'left'); font(size, 'left'); const mw = g.measureText(money).width; txt('원', 28 + mw, 87, 25, INK, 'left');
   g.fillStyle = LANE; g.fillRect(26, 116, W - 52, 1.5);
-  [['정리한 블럭', `${S.tidied.toLocaleString()}개`], ['가장 긴 콤보', `${S.maxCombo}콤보`], [S.endless ? '버틴 시간' : '정리한 시간', S.endless ? longText(S.elapsed) : `${Math.floor(S.elapsed)}초`], S.endless ? ['가장 오래 버틴 시간', longText(SAVE.endless.time)] : ask ? [`${ask.name}의 부탁`, ask.done ? `완료 +${price(ask.pay)}${ask.bonus ? ' · 뽑기권 1장' : ''}` : `${askShort(ask)} ${ask.n} / ${ask.need}`] : ['그중 늘린 시간', `+${Math.round(S.gained)}초`]].forEach(([k, v], i) => { txt(k, 26, 134 + i * 24, 15, MUTE, 'left'); txt(v, W - 26, 134 + i * 24, 17, INK, 'right'); });
+  [['정리한 블럭', `${S.tidied.toLocaleString()}개${S.bags ? ` · 복주머니 +${S.bags}` : ''}`], ['가장 긴 콤보', `${S.maxCombo}콤보`], [S.endless ? '버틴 시간' : '정리한 시간', S.endless ? longText(S.elapsed) : `${Math.floor(S.elapsed)}초`], S.endless ? ['가장 오래 버틴 시간', longText(SAVE.endless.time)] : ask ? [`${ask.name}의 부탁`, ask.done ? `완료 +${price(ask.pay)}${ask.bonus ? ' · 뽑기권 1장' : ''}` : `${askShort(ask)} ${ask.n} / ${ask.need}`] : ['그중 늘린 시간', `+${Math.round(S.gained)}초`]].forEach(([k, v], i) => { txt(k, 26, 134 + i * 24, 15, MUTE, 'left'); txt(v, W - 26, 134 + i * 24, 17, INK, 'right'); });
   const next = HOMES[SAVE.home + 1]; rr(20, 222, W - 40, 62, 18, GROUND);
   if (next) { const now = Math.min(1, SAVE.wallet / next.price), was = Math.max(0, Math.min(1, (SAVE.wallet - S.score) / next.price)); txt(now >= 1 ? `${next.to} 이사할 수 있어요!` : `${next.name}까지 ${Math.floor(now * 100)}%`, 36, 243, 16, INK, 'left'); txt(`+${((now - was) * 100).toFixed(now - was < .1 ? 1 : 0)}%`, W - 36, 243, 14, MUTE, 'right'); gauge(36, 261, W - 72, 9, was + (now - was) * Math.min(1, Math.max(0, (since - 500) / 700)), SUN, '#ddd7ca'); gauge(36, 261, W - 72, 9, was, INK, 'transparent'); }
   else txt('꿈의 집에 살고 있어요', W / 2, 254, 16, INK);
@@ -1399,7 +1420,7 @@ function houseView() {   // 집을 반으로 자른 단면. 가구가 있는 방
 }
 // 화면 상태와 작은 조각들
 let shopAt = 0, bookAt = 'all', partAt = 'sex', cheer = 0;
-const SHOP = SERIES.filter(s => s.grade === undefined), GACHA = SERIES.filter(s => s.grade !== undefined), TOTAL = Object.keys(ITEMS).length;
+const SHOP = SERIES.filter(s => s.grade === undefined), GACHA = SERIES.filter(s => s.grade !== undefined), TOTAL = Object.values(ITEMS).filter(it => !it.fest).length;
 const gradeOf = it => it.grade === undefined ? { name: '상점', color: '#1f9d68' } : GRADES[it.grade];
 const price = n => n >= 1e8 ? won(n) : n >= 10000 && n % 1000 === 0 ? `${Math.floor(n / 10000).toLocaleString()}만${n % 10000 ? ' ' + (n % 10000 / 1000) + '천' : ''}원` : won(n);
 const bar = (p, color) => `<div class="bar"><span style="width:${Math.min(100, p * 100)}%;--b:${color}"></span></div>`;
@@ -1410,14 +1431,15 @@ const NAV = { home: 'M4 12 13 4l9 8v10H4Z', shop: 'M4 10H22L20 22H6ZM8 10Q8 4 13
 const card = (it, extra = '', i = 0) => { const lv = SAVE.items[it.id], g = gradeOf(it); return `<button class="card${lv ? '' : ' no'}" data-item="${it.id}" style="--c:${SERIES[it.series].color};--g:${it.grade ? g.color : 'var(--ink)'};--i:${i}">${art(it.id)}${it.name}${extra || (lv && !it.price ? `<span class="tag">Lv.${lv}</span>` : '')}</button>`; };
 const setBox = s => { const n = setCount(s), st = setStage(s); return `<div class="set dark"><b>${s.name} 세트<span>${n} / 6</span></b><div class="segs">${s.items.map((it, i) => `<i class="${i < n ? 'y' : ''}"></i>`).join('')}</div>${[1, 2].map(k => `<div class="fx${st >= k ? ' y' : ''}"><span>${k === 1 ? SET_HALF : SET_FULL}개</span>${optText(setOpt(s, k))}${st === k ? ' 적용 중' : ''}</div>`).join('')}</div>`; };
 function drawPanel() {
-  const sub = tab === 'me' || tab === 'house' || tab === 'guest'; $('panel').classList.toggle('room', tab === 'home' || tab === 'deco'); $('panel').classList.toggle('deco', tab === 'deco'); $('close').hidden = !sub; if (tab !== 'home' && tab !== 'deco') chrome(GROUND); $('panel').style.setProperty('--wall', HOMES[SAVE.home].wall);
-  $('title').textContent = tab === 'guest' ? '오늘의 손님' : tab === 'me' ? '내 캐릭터' : tab === 'house' ? (SAVE.nick ? SAVE.nick + '의 집' : '내 집') : TABS[tab]; $('wallet').hidden = tab === 'me'; $('wallet').innerHTML = coinIcon + cash(SAVE.wallet); $('tickets').innerHTML = ticketIcon + SAVE.tickets;
+  const sub = tab === 'me' || tab === 'house' || tab === 'guest' || tab === 'fest'; $('panel').classList.toggle('room', tab === 'home' || tab === 'deco'); $('panel').classList.toggle('deco', tab === 'deco'); $('close').hidden = !sub; if (tab !== 'home' && tab !== 'deco') chrome(GROUND); $('panel').style.setProperty('--wall', HOMES[SAVE.home].wall);
+  $('title').textContent = tab === 'fest' ? (festNow() || FESTS[0]).name : tab === 'guest' ? '오늘의 손님' : tab === 'me' ? '내 캐릭터' : tab === 'house' ? (SAVE.nick ? SAVE.nick + '의 집' : '내 집') : TABS[tab]; $('wallet').hidden = tab === 'me'; $('wallet').innerHTML = coinIcon + cash(SAVE.wallet); $('tickets').innerHTML = ticketIcon + SAVE.tickets;
   $('tickets').hidden = tab !== 'gacha';
   $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab || (sub && k === 'home')}" class="${(k === 'gacha' && (SAVE.tickets || QUESTS.some(claimable))) || (k === 'rank' && week() && SAVE.lastWeek) ? 'dot' : ''}"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="${NAV[k]}"/></svg>${n}</button>`).join('');
-  const next = HOMES[SAVE.home + 1], owned = Object.keys(SAVE.items).filter(id => ITEMS[id]).length, page = $('page');
+  const next = HOMES[SAVE.home + 1], owned = Object.keys(SAVE.items).filter(id => ITEMS[id] && !ITEMS[id].fest).length, page = $('page');
   if (tab === 'home') { page.innerHTML = ''; return; }
   if (tab === 'deco') { const y = page.scrollTop; drawDeco(page); page.scrollTop = y; return; }
   if (tab === 'guest') drawGuests(page);
+  if (tab === 'fest') drawFest(page);
   if (tab === 'house') {
     const list = Object.entries(B).filter(([, v]) => v > 0).map(e => `<li>${optText(e)}</li>`).join(''), short = next && SAVE.wallet < next.price;
     page.innerHTML = `<canvas id="me" width="360" height="276"></canvas>${houseView()}<button class="btn white dress" data-act="dress">캐릭터 꾸미기</button>
@@ -1453,6 +1475,15 @@ function drawPanel() {
   const on = page.querySelector('.chipbar [aria-pressed=true]'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 90;
 }
 let guestAt = 0;
+const bagIcon = `<svg viewBox="-25 -25 50 50" aria-hidden="true"><g stroke="${K}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${ART.bok}</g></svg>`;
+function drawFest(page) {
+  const f = festNow(), b = festBag(); if (!f) { page.innerHTML = '<p class="note">행사가 끝났어요. 다음 행사에서 만나요!</p>'; return; }
+  page.innerHTML = `<div class="set"><b>내 ${f.bag}<span>${b.n.toLocaleString()}개</span></b><div class="on">${festLeft(f)}. 어느 모드에서든 블럭 ${FEST_PER}개를 정리할 때마다 1개씩 모여요.</div></div><div class="goods">${f.items.map(([id, name, need]) => { const got = SAVE.items[id]; return `<div class="good${got ? ' got' : ''}" style="--c:${f.color}"><div class="art">${art(id).replace('<svg', '<svg class="i"')}</div><p>${name}<span>${got ? '방 꾸미기에서 놓아요' : b.n >= need ? '바꿀 수 있어요' : `${need - b.n}개 더 모아요`}</span></p><button class="btn" data-fest="${id}" ${got || b.n < need ? 'disabled' : ''}>${got ? '보유 중' : `${need}개`}</button></div>`; }).join('')}</div><p class="note">방을 꾸미는 물건이라 수익이나 순위에는 영향이 없어요. 바꾸는 기간은 ${new Date(f.until - 1).getMonth() + 1}월 ${new Date(f.until - 1).getDate()}일까지예요. 못 모은 물건은 다음 설날에 다시 나와요.</p>`;
+}
+function askFest(id) {
+  const it = ITEMS[id], f = festNow(); if (!f) return drawPanel();
+  modal(`<h4>이 물건으로 바꿀까요?</h4><div class="card big" style="--c:${f.color}">${art(id)}${it.name}</div>${f.bag} ${festBag().n}개 → ${festBag().n - it.need}개`, [['바꿀게요', () => { if (!festBuy(id)) return drawPanel(); refresh(); fanfare(); modal(`<h4>${it.name} 받았어요!</h4><div class="card big" style="--c:${f.color}">${art(id)}</div>방 꾸미기에서 놓을 수 있어요.`, [['방 꾸미기', () => { picked = -1; decoAt = 'things'; openPanel('deco'); }], ['닫기', null, 'white']]); }], ['다음에', null, 'white']]);
+}
 function drawGuests(page) {
   const list = guestsToday(); if (!list[guestAt]) guestAt = 0;
   const v = list[guestAt], q = GUESTS[v.id], met = metCount(), left = list.filter(x => !x.done).length;
@@ -1639,7 +1670,7 @@ function refresh() { drawPanel(); const w = $('wallet'); w.classList.remove('bum
 function fanfare() { [523, 659, 784, 1046].forEach((f, i) => beep(f, .16, i * .1)); }
 const giftName = x => x.ticket ? `뽑기권 ${x.ticket}장` : price(x.money);
 // ---- 기록 보관: 기록을 글자 코드로 바꿔 두면 휴대폰을 바꾸거나 기록이 지워져도 되돌릴 수 있다. 순위 계정은 코드에 넣지 않는다 ----
-const KEEP = ['wallet', 'home', 'items', 'pity', 'tickets', 'rank', 'normal', 'endless', 'room', 'guests', 'att', 'me', 'hairOf', 'nick', 'learned', 'tips', 'friends'];
+const KEEP = ['fest', 'wallet', 'home', 'items', 'pity', 'tickets', 'rank', 'normal', 'endless', 'room', 'guests', 'att', 'me', 'hairOf', 'nick', 'learned', 'tips', 'friends'];
 const sumOf = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
 function keepCode() {
   const bytes = new TextEncoder().encode(JSON.stringify({ ...Object.fromEntries(KEEP.map(k => [k, SAVE[k]])), best, total }));
@@ -1656,7 +1687,7 @@ function readKeep(text) {   // 잘린 코드나 고친 코드는 받지 않고, 
     const r = isMap(x.room) ? x.room : {}, e = isMap(x.endless) ? x.endless : {}, a = isMap(x.att) ? x.att : {}, own = Array.isArray(r.own) ? r.own.filter(k => typeof k === 'string' && /^(wall|floor|win)\d+$/.test(k)) : [];
     const deco = k => Number.isInteger(r[k]) && DECO[k][r[k]] ? r[k] : 0;
     return {
-      wallet: count(x.wallet), home: Number(x.home), pity: count(x.pity, 999), tickets: count(x.tickets, 99999), rank: count(x.rank), normal: count(x.normal), best: count(x.best), total: count(x.total),
+      fest: isMap(x.fest) && FESTS.some(f => f.id === x.fest.id) ? { id: x.fest.id, n: count(x.fest.n, 99999) } : null, wallet: count(x.wallet), home: Number(x.home), pity: count(x.pity, 999), tickets: count(x.tickets, 99999), rank: count(x.rank), normal: count(x.normal), best: count(x.best), total: count(x.total),
       items: Object.fromEntries(Object.entries(x.items).filter(([id, lv]) => Object.hasOwn(ITEMS, id) && count(lv, 99)).map(([id, lv]) => [id, count(lv, 99)])),
       endless: { score: count(e.score), time: Number.isFinite(e.time) ? Math.max(0, e.time) : 0 },
       room: { wall: deco('wall'), floor: deco('floor'), win: deco('win'), own, things: Array.isArray(r.things) ? r.things.filter(t => Array.isArray(t) && (t[0] === 'shelf' || Object.hasOwn(ITEMS, t[0])) && t.slice(1).every(Number.isFinite)) : null, car: Object.hasOwn(ITEMS, r.car) ? r.car : '' },
@@ -1743,6 +1774,7 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.book) { bookAt = b.dataset.book; beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
   else if (b.dataset.tab) { beep(300, .05); openPanel(b.dataset.tab); }
   else if (b.dataset.buy) askBuy(b.dataset.buy);
+  else if (b.dataset.fest) askFest(b.dataset.fest);
   else if (b.dataset.act === 'move') askMove();
   else if (b.dataset.act === 'ticket') { if (buyTicket()) { refresh(); beep(780, .15); } }
   else if (b.dataset.claim) { if (claim(b.dataset.claim)) { refresh(); fanfare(); } }

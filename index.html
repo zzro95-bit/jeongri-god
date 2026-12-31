@@ -75,6 +75,7 @@
   .note{margin:11px 2px 0;font-size:13px;line-height:1.6;color:var(--mute)}
   #modal{position:absolute;inset:0;z-index:3;display:flex;padding:20px;background:rgba(29,27,38,.72);overflow:auto}
   #modal>div{box-sizing:border-box;margin:auto;width:100%;max-width:390px;padding:26px 18px 20px;border-radius:28px;background:var(--ground);text-align:center;line-height:1.55;animation:pop .22s} @keyframes pop{0%{transform:scale(.9);opacity:0}}
+  #modal textarea{box-sizing:border-box;width:100%;height:96px;margin-top:14px;padding:12px;border:0;border-radius:16px;background:#fff;color:var(--ink);font-family:inherit;font-size:16px;line-height:1.4;resize:none;word-break:break-all;user-select:text;-webkit-user-select:text}
   #modal h4{margin:0 0 14px;font-weight:900;font-size:23px;line-height:1.3} #modal .big{width:156px;margin:0 auto 14px;font-size:15px} #modal .big svg{width:120px;height:120px}
   #modal .grid .card{animation:flip .35s backwards;animation-delay:calc(var(--i)*90ms)} #modal .grid.ten{grid-template-columns:repeat(auto-fill,minmax(82px,1fr))} @keyframes flip{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.1)}}
   #modal .set{margin:16px 0 0;text-align:left} #modal .acts{display:flex;gap:9px;margin-top:20px} #modal .acts .btn{flex:1;min-height:50px;font-size:16px}
@@ -593,6 +594,7 @@ function quit() {   // 중간에 그만두고 홈으로. 그때까지 번 돈은
 }
 function end(reason) {
   if (S.mode !== 'play') return;
+  dropRun();
   S.mode = 'over'; S.reason = reason; S.overAt = performance.now(); S.sel = null; S.pops = [];
   S.newBest = S.score > (S.endless ? SAVE.endless.score : S.ranked ? SAVE.rank : SAVE.normal);
   if (S.endless) SAVE.endless = { score: Math.max(SAVE.endless.score, S.score), time: Math.max(SAVE.endless.time, Math.floor(S.elapsed)) };
@@ -604,6 +606,30 @@ function end(reason) {
   if (S.newBest) confetti();
   ring(S.newBest && S.score ? 'best' : 'over');
 }
+
+// ---- 하던 판 지키기: 앱이 갑자기 꺼지거나 뒤로 가기로 나가도, 다시 열면 멈춘 자리에서 이어 한다 ----
+let runAt = 0;
+function dropRun() { try { localStorage.removeItem('drawer-run'); } catch (e) {} }
+function keepRun() {
+  if ((S.mode !== 'play' && S.mode !== 'pause') || S.lesson) return;
+  const { fx, pops, shut, coins, quest, cols, ...rest } = S; runAt = performance.now();
+  save('drawer-run', JSON.stringify({ ...rest, cols: cols.map(col => col.map(b => b.t)), ask: quest ? { id: quest.id, n: quest.n } : null }));
+}
+function loadRun() {
+  let r = null; try { r = JSON.parse(localStorage.getItem('drawer-run')); } catch (e) {}
+  if (!r) return;
+  const okay = Array.isArray(r.cols) && r.cols.length === 3 && r.cols.every(col => Array.isArray(col) && col.length <= MAX_ROWS && col.every(t => KINDS[t] || Object.hasOwn(TIP, t))) && HOMES[r.home] && ['score', 'time', 'full', 'elapsed', 'tidied', 'pushT', 'clears', 'broom'].every(k => Number.isFinite(r[k]));
+  if (!okay) return dropRun();
+  const { ask, ...rest } = r; start(!!r.ranked, undefined, false, !!r.endless);
+  const list = guestsToday(), at = ask ? list.findIndex(x => x.id === ask.id) : -1;
+  Object.assign(S, rest, { mode: 'pause', back: true, sel: null, shake: 0, shown: r.score, pops: [], quest: at < 0 ? null : { at, id: ask.id, ...GUESTS[ask.id], n: ask.n, done: list[at].done, pay: guestPay(), visit: list[at] },
+    cols: r.cols.map(col => col.map((t, i) => ({ t, y: rowY(i) }))) });
+}
+addEventListener('pagehide', keepRun);
+// 뒤로 가기: 게임 중에는 앱이 닫히지 않고 잠깐 멈춘다. 멈춘 화면에서 한 번 더 누르면 나간다
+let guarded = false;
+addEventListener('click', () => { if (S.mode === 'play' && !guarded) try { history.pushState({ play: 1 }, ''); guarded = true; } catch (e) {} }, true);
+addEventListener('popstate', () => { guarded = false; if (S.mode === 'play') { S.mode = 'pause'; keepRun(); } else if (panelOpen()) showRoom(); });
 
 // ---- 효과 ----
 function pop(text, x, y, color, size) { S.pops.push({ text, x, y, color, size, life: 1 }); }
@@ -711,8 +737,9 @@ setInterval(() => {   // 조금 앞의 음까지 미리 적어 두어, 화면이
 const toggleSound = key => { SAVE[key] = !SAVE[key]; store(); if (key === 'sfx') ring('start'); };
 function openSound() {
   const rows = [['music', '음악', SAVE.music], ['sfx', '효과음', SAVE.sfx], ['buzz', '진동', canBuzz && SAVE.buzz]];
-  modal(`<h4>소리와 진동</h4><div class="toggles">${rows.map(([k, n, on]) => `<button data-sound="${k}" role="switch" aria-checked="${on}"${k === 'buzz' && !canBuzz ? ' disabled' : ''}>${n}<small>${k === 'buzz' && !canBuzz ? '이 기기는 안 돼요' : on ? '켬' : '끔'}</small><i></i></button>`).join('')}</div>`, [['닫기', null], ['게임 방법 다시 보기', () => start(false, undefined, true), 'white']]);
+  modal(`<h4>소리와 진동</h4><div class="toggles">${rows.map(([k, n, on]) => `<button data-sound="${k}" role="switch" aria-checked="${on}"${k === 'buzz' && !canBuzz ? ' disabled' : ''}>${n}<small>${k === 'buzz' && !canBuzz ? '이 기기는 안 돼요' : on ? '켬' : '끔'}</small><i></i></button>`).join('')}</div><button class="quiet" id="keep">기록 보관하고 옮기기</button>`, [['닫기', null], ['게임 방법 다시 보기', () => start(false, undefined, true), 'white']]);
   $('modal').querySelectorAll('[data-sound]').forEach(b => { b.onclick = () => { if (b.dataset.sound === 'buzz') toggleBuzz(); else toggleSound(b.dataset.sound); openSound(); }; });
+  $('keep').onclick = openKeep;
 }
 
 // ---- 입력 ----
@@ -736,13 +763,13 @@ cv.addEventListener('pointerdown', e => {
 });
 addEventListener('keydown', e => {
   if (panelOpen()) { if (e.key === 'Escape') ($('modal').hidden ? $('close') : $('modal').querySelector('.acts button:last-child') || $('modal')).click(); return; }
-  if (e.repeat || e.target.closest('button,input')) return;
+  if (e.repeat || e.target.closest('button,input,textarea')) return;
   const c = { '1': 0, '2': 1, '3': 2, ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 }[e.key];
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.mode === 'play') { if (!S.lesson) pullRow(); } else if (S.mode === 'pause') S.mode = 'play'; else if (S.mode === 'title' && tab === 'home') start(); else if (S.mode === 'over' && ready()) again(); }
   else if (e.key === 'Escape' && S.mode === 'play') S.mode = 'pause'; else if (e.key === 'Escape' && S.mode === 'pause') S.mode = 'play';
   else if (c !== undefined && S.mode === 'play' && !S.lesson) { e.preventDefault(); tapCol(c); }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden && S.mode === 'play') S.mode = 'pause'; });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (S.mode === 'play') S.mode = 'pause'; keepRun(); });
 
 // ---- 진행 ----
 function update(dt) {
@@ -775,6 +802,7 @@ function update(dt) {
   if (S.score !== undefined) S.shown += (S.score - S.shown) * Math.min(1, dt * 9);
   if (S.mode !== 'play') return;
   if (S.lesson) return;
+  if (performance.now() - runAt > 2000) keepRun();
   if (S.time < 6 && Math.ceil(S.time) !== Math.ceil(S.time - dt)) ring('tick');
   S.elapsed += dt; note('time', Math.floor(S.elapsed), true); if (!S.endless) S.time -= dt; if (S.calm > 0) S.calm -= dt; else S.pushT -= dt;
   S.shake = Math.max(0, S.shake - dt); S.fever = Math.max(0, S.fever - dt); S.happy = Math.max(0, S.happy - dt);
@@ -801,15 +829,17 @@ function rr(x, y, w, h, r, fill, stroke, lw) {
   if (fill) { g.fillStyle = fill; g.fill(); }
   if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 3; g.stroke(); }
 }
+const paths = new Map();   // 그림 길을 화면마다 새로 만들면 휴대폰 메모리가 빨리 찬다. 한 번 만든 것을 다시 쓴다
+function pathOf(d) { let p = paths.get(d); if (!p) { if (paths.size > 1200) paths.clear(); paths.set(d, p = new Path2D(d)); } return p; }
 function shape(d, fill, lw = 2.6) {
-  const p = new Path2D(d); g.fillStyle = fill; g.fill(p);
+  const p = pathOf(d); g.fillStyle = fill; g.fill(p);
   if (lw) { g.strokeStyle = INK; g.lineWidth = lw; g.lineJoin = 'round'; g.stroke(p); }
 }
 function oval(x, y, a, b, fill, lw) {
   g.beginPath(); g.ellipse(x, y, a, b, 0, 0, PI2); g.fillStyle = fill; g.fill();
   if (lw) { g.strokeStyle = INK; g.lineWidth = lw; g.stroke(); }
 }
-function line(d, lw = 3, color = INK) { g.strokeStyle = color; g.lineWidth = lw; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(d)); }
+function line(d, lw = 3, color = INK) { g.strokeStyle = color; g.lineWidth = lw; g.lineCap = g.lineJoin = 'round'; g.stroke(pathOf(d)); }
 function font(size, align) { g.font = `${size < 16 ? 700 : 900} ${size}px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif`; if ('letterSpacing' in g) g.letterSpacing = -size * .035 + 'px'; g.textAlign = align; g.textBaseline = 'middle'; }
 function txt(s, x, y, size, color, align = 'center') { font(size, align); g.fillStyle = color; g.fillText(s, x, y); }
 // 자주 그리는 그림은 한 번만 그려 두고 다시 쓴다
@@ -993,7 +1023,7 @@ function tenant(x, y, mood, size = 1, me = SAVE.me) {
     const head = HEADS[sex], bangs = typeof style.front === 'string';
     if (sex === 1 || me.hair === 9 || me.hair === 10) { oval(-26, -40, 4.5, 6, skin, 2.8); oval(26, -40, 4.5, 6, skin, 2.8); }
     shape(head, skin, 2.8);
-    if (bangs) { g.save(); g.clip(new Path2D(head)); g.translate(0, 3); g.globalAlpha = .38; shape(style.front, tone[2], 0); g.restore(); }   // 앞머리 그림자
+    if (bangs) { g.save(); g.clip(pathOf(head)); g.translate(0, 3); g.globalAlpha = .38; shape(style.front, tone[2], 0); g.restore(); }   // 앞머리 그림자
     face(mood, !me.still && t % 3.4 < .13, me);
     if (bangs) shape(style.front, HAIR, 0); else style.front(HAIR, LIGHT);
     if (style.shine !== false) line('M-19-61Q-14-69-4-70', 3.4, LIGHT);
@@ -1013,7 +1043,7 @@ function cat(x, y, mood, s = 1) {
   g.save(); g.translate(-4, (sit ? -27 : -16) + b);
   if (sit) { line('M-12 13Q0 19 12 13', 7); line('M-12 13Q0 19 12 13', 3, '#3fd9b4'); }
   const head = 'M-21 1Q-22-9-19-18-17-23-12-19L-6-14H6L12-19Q17-23 19-18 22-9 21 1 19 15 0 15T-21 1Z';
-  shape(head, FUR, 2.8); g.save(); g.clip(new Path2D(head)); oval(17, -13, 13, 14, TAN); oval(-19, -19, 8, 8, TAN); g.restore(); line(head + 'M0-13V-8M-5-12V-9M5-12V-9', 2.6);
+  shape(head, FUR, 2.8); g.save(); g.clip(pathOf(head)); oval(17, -13, 13, 14, TAN); oval(-19, -19, 8, 8, TAN); g.restore(); line(head + 'M0-13V-8M-5-12V-9M5-12V-9', 2.6);
   g.globalAlpha = .7; oval(-13, 6, 3.4, 2.2, '#ff9fae'); oval(13, 6, 3.4, 2.2, '#ff9fae'); g.globalAlpha = 1;
   if (mood === 'panic') { eye(-8, 0, .95); eye(8, 0, .95); } else line(sit ? 'M-12 1Q-8-5-4 1M4 1Q8-5 12 1' : 'M-12 0Q-8 4-4 0M4 0Q8 4 12 0', 2.5, EYE);
   oval(0, 4, 1.8, 1.3, '#e8455f'); line('M-3.500 7Q-1.500 9.500 0 7Q1.500 9.500 3.500 7', 1.9, EYE); g.restore();
@@ -1103,7 +1133,7 @@ function drawRoom() {
   const { T, floor, wy } = layout(), deco = tab === 'deco', wall = wallNow(), pane = (DECO.win[SAVE.room.win] || DECO.win[0]).p, auto = !SAVE.room.things;
   chrome(wall.c); spread('wall', wall, 0, floor); spread('floor', DECO.floor[SAVE.room.floor] || DECO.floor[0], floor, H - floor); line(`M-60 ${floor}H${W + 60}`, 3);
   const car = PLACES.car.includes(SAVE.room.car) && SAVE.items[SAVE.room.car] ? SAVE.room.car : own('car', 1)[0], asks = deco ? [] : guestsToday().filter(x => !x.done);
-  g.save(); g.translate(74, wy); shape(pane, wall.dark ? '#7f8fe0' : '#fff6da', 0); g.save(); g.clip(new Path2D(pane));
+  g.save(); g.translate(74, wy); shape(pane, wall.dark ? '#7f8fe0' : '#fff6da', 0); g.save(); g.clip(pathOf(pane));
   if (asks.length) { g.fillStyle = '#c9e8f7'; g.fillRect(-60, 0, 120, 110); tenant(0, 106, 'normal', .92, GUESTS[asks[0].id].me); }
   else { if (car) { g.fillStyle = '#b9b3a6'; g.fillRect(-60, 88, 120, 20); item(car, 0, 70, 76); } line('M0 0V104M-60 52H60', 3); }
   g.restore(); line(pane, 3.4);
@@ -1183,7 +1213,7 @@ function drawDeco(page) {
   page.innerHTML = tabs + `<div class="grid">${DECO[kind].map((d, i) => `<button class="look swatch${hasDeco(kind, i) ? '' : ' lock'}" data-swatch="${i}" aria-pressed="${SAVE.room[kind] === i}"><canvas width="300" height="198"></canvas>${d.name}<small>${SAVE.room[kind] === i ? '쓰는 중' : hasDeco(kind, i) ? '보유' : d.met ? `손님 ${d.met}명 만나기` : price(d.price)}</small></button>`).join('')}</div>`;
   const main = g; page.querySelectorAll('.swatch canvas').forEach((c, i) => {
     g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); const d = DECO[kind][i];
-    if (kind === 'win') { g.fillStyle = wallNow().c; g.fillRect(0, 0, 100, 66); g.translate(50, 7); g.scale(.5, .5); shape(d.p, '#fff6da', 0); g.save(); g.clip(new Path2D(d.p)); line('M0 0V104M-60 52H60', 4); g.restore(); line(d.p, 5); }
+    if (kind === 'win') { g.fillStyle = wallNow().c; g.fillRect(0, 0, 100, 66); g.translate(50, 7); g.scale(.5, .5); shape(d.p, '#fff6da', 0); g.save(); g.clip(pathOf(d.p)); line('M0 0V104M-60 52H60', 4); g.restore(); line(d.p, 5); }
     else pattern(d.c ? d : { ...d, c: HOMES[SAVE.home].wall }, 100, 66);
   }); g = main;
 }
@@ -1322,10 +1352,10 @@ function renderPause(home) {
   hits = []; chrome(home.wall); g.fillStyle = home.wall; g.fillRect(-60, -10, W + 120, H + 20); 
   pillSwitch(14, SAFE_T + 14, 100, SAVE.music ? '음악 켬' : '음악 끔', SAVE.music, () => toggleSound('music')); pillSwitch(122, SAFE_T + 14, 112, SAVE.sfx ? '효과음 켬' : '효과음 끔', SAVE.sfx, () => toggleSound('sfx')); pillSwitch(242, SAFE_T + 14, 104, !canBuzz ? '진동 불가' : SAVE.buzz ? '진동 켬' : '진동 끔', canBuzz && SAVE.buzz, toggleBuzz);
   tenant(148, sheet, 'normal', 1.5); cat(250, sheet, 'normal', 1.35); rr(-EDGE - 4, sheet, W + EDGE * 2 + 8, H, 28, '#fff', INK, 3);
-  txt('잠깐 쉬는 중', 26, sheet + 42, 27, INK, 'left'); txt(S.endless ? '무한모드는 이렇게 해요' : '이렇게 하면 시간이 늘어나요', 26, sheet + 73, 14, MUTE, 'left');
+  txt(S.back ? '하던 판이 남아 있어요' : '잠깐 쉬는 중', 26, sheet + 42, 27, INK, 'left'); txt(S.endless ? '무한모드는 이렇게 해요' : '이렇게 하면 시간이 늘어나요', 26, sheet + 73, 14, MUTE, 'left');
   if (S.endless) [['시간 제한', '없음'], ['끝나는 때', '서랍이 넘칠 때'], ['서랍 속도', '조금씩 빨라져요'], ['시계 서랍 옮기기', `서랍 ${trim(CALM + B.clock)}초 멈춤`], ['내 최고 기록', won(SAVE.endless.score)]].forEach(([a, n], i) => { const y = sheet + 107 + i * 31; txt(a, 26, y, 16, INK, 'left'); txt(n, W - 26, y, 16, INK, 'right'); });
   else [['착착착 할 때마다', TIME_CLEAR], ['3콤보 만들기', TIME_COMBO3], ['5콤보마다', TIME_COMBO5], ['한 줄 싹 비우기', TIME_EMPTY], ['시계 서랍 옮기기', trim(TIME_CLOCK + B.clock)]].forEach(([a, n], i) => { const y = sheet + 107 + i * 31; txt(a, 26, y, 16, INK, 'left'); txt(`+${n}초`, W - 26, y, 17, INK, 'right'); });
-  button(24, sheet + 266, W - 48, 56, SUN, 0); txt('이어하기', W / 2, sheet + 295, 22, INK); hit(24, sheet + 262, W - 48, 68, () => { S.mode = 'play'; });
+  button(24, sheet + 266, W - 48, 56, SUN, 0); txt('이어하기', W / 2, sheet + 295, 22, INK); hit(24, sheet + 262, W - 48, 68, () => { S.mode = 'play'; S.back = false; });
   txt('그만하고 홈으로', W / 2, sheet + 358, 17, INK); txt(`지금까지 번 ${S.score.toLocaleString()}원은 지갑에 들어가요`, W / 2, sheet + 386, 13, MUTE); hit(60, sheet + 338, W - 120, 60, quit);
 }
 function renderResult(t) {
@@ -1608,6 +1638,56 @@ function modal(html, acts) {
 function refresh() { drawPanel(); const w = $('wallet'); w.classList.remove('bump'); void w.offsetWidth; w.classList.add('bump'); }
 function fanfare() { [523, 659, 784, 1046].forEach((f, i) => beep(f, .16, i * .1)); }
 const giftName = x => x.ticket ? `뽑기권 ${x.ticket}장` : price(x.money);
+// ---- 기록 보관: 기록을 글자 코드로 바꿔 두면 휴대폰을 바꾸거나 기록이 지워져도 되돌릴 수 있다. 순위 계정은 코드에 넣지 않는다 ----
+const KEEP = ['wallet', 'home', 'items', 'pity', 'tickets', 'rank', 'normal', 'endless', 'room', 'guests', 'att', 'me', 'hairOf', 'nick', 'learned', 'tips', 'friends'];
+const sumOf = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
+function keepCode() {
+  const bytes = new TextEncoder().encode(JSON.stringify({ ...Object.fromEntries(KEEP.map(k => [k, SAVE[k]])), best, total }));
+  const t = btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return `JGOD1.${t}.${sumOf(t)}`;
+}
+const count = (v, max = 1e15) => Number.isFinite(v) && v >= 0 ? Math.min(max, Math.floor(v)) : 0;
+const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v);
+function readKeep(text) {   // 잘린 코드나 고친 코드는 받지 않고, 아는 값만 골라 담는다
+  const m = text.replace(/\s/g, '').match(/JGOD1\.([\w-]+)\.([0-9a-z]+)/); if (!m || sumOf(m[1]) !== m[2]) return null;
+  try {
+    const x = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+    if (!isMap(x) || !Number.isInteger(x.home) || !HOMES[x.home] || !isMap(x.items) || !Number.isFinite(x.wallet)) return null;
+    const r = isMap(x.room) ? x.room : {}, e = isMap(x.endless) ? x.endless : {}, a = isMap(x.att) ? x.att : {}, own = Array.isArray(r.own) ? r.own.filter(k => typeof k === 'string' && /^(wall|floor|win)\d+$/.test(k)) : [];
+    const deco = k => Number.isInteger(r[k]) && DECO[k][r[k]] ? r[k] : 0;
+    return {
+      wallet: count(x.wallet), home: Number(x.home), pity: count(x.pity, 999), tickets: count(x.tickets, 99999), rank: count(x.rank), normal: count(x.normal), best: count(x.best), total: count(x.total),
+      items: Object.fromEntries(Object.entries(x.items).filter(([id, lv]) => Object.hasOwn(ITEMS, id) && count(lv, 99)).map(([id, lv]) => [id, count(lv, 99)])),
+      endless: { score: count(e.score), time: Number.isFinite(e.time) ? Math.max(0, e.time) : 0 },
+      room: { wall: deco('wall'), floor: deco('floor'), win: deco('win'), own, things: Array.isArray(r.things) ? r.things.filter(t => Array.isArray(t) && (t[0] === 'shelf' || Object.hasOwn(ITEMS, t[0])) && t.slice(1).every(Number.isFinite)) : null, car: Object.hasOwn(ITEMS, r.car) ? r.car : '' },
+      guests: Object.fromEntries(Object.entries(isMap(x.guests) ? x.guests : {}).filter(([id, n]) => /^\d+$/.test(id) && GUESTS[id] && count(n)).map(([id, n]) => [id, count(n)])),
+      att: { date: typeof a.date === 'string' ? a.date.slice(0, 10) : '', n: count(a.n) }, me: cleanMe(x.me), hairOf: Array.isArray(x.hairOf) && x.hairOf.length === 2 && x.hairOf.every(i => Number.isInteger(i) && PARTS.hair[1][i]) ? x.hairOf : null,
+      nick: typeof x.nick === 'string' ? [...x.nick.trim()].slice(0, NICK_MAX).join('') : '', learned: !!x.learned, tips: isMap(x.tips) ? { cash: x.tips.cash ? 1 : 0, clock: x.tips.clock ? 1 : 0, broom: x.tips.broom ? 1 : 0 } : {},
+      friends: Array.isArray(x.friends) ? x.friends.filter(id => typeof id === 'string' && /^[\w-]{1,128}$/.test(id)).slice(0, 50) : [],
+    };
+  } catch (err) { return null; }
+}
+function putKeep(x) {   // 최고 기록은 둘 중 높은 쪽. 순위 참여와 친구는 이 기기에서 참여 중이면 그대로 둔다
+  const { best: b, total: t, friends, ...rest } = x, old = { rank: SAVE.rank, normal: SAVE.normal, endless: SAVE.endless };
+  Object.assign(SAVE, rest); if (!SAVE.code) SAVE.friends = friends;
+  SAVE.rank = Math.max(SAVE.rank, old.rank); SAVE.normal = Math.max(SAVE.normal, old.normal || 0); if (old.endless.score > SAVE.endless.score) SAVE.endless = old.endless;
+  best = Math.max(best, b); total = Math.max(total, t); board = null; store(); save('drawer-best', best); save('drawer-total', total);
+}
+function openKeep() {
+  modal('<h4>기록 보관하기</h4>기록은 이 기기에만 저장돼요. 휴대폰을 바꾸거나 기록이 지워질 때를 대비해 코드를 복사해 두세요.', [['코드 복사', copyKeep], ['불러오기', loadKeep, 'white'], ['닫기', null, 'white']]);
+}
+async function copyKeep() {
+  const code = keepCode(); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch (e) {}
+  modal(`<h4>${ok ? '코드를 복사했어요' : '코드를 길게 눌러 복사하세요'}</h4>메모장이나 나에게 보내는 메시지에 붙여넣어 보관하세요. 복사한 뒤에 번 돈은 코드에 들어 있지 않아요.<textarea id="keepText" readonly aria-label="기록 코드">${code}</textarea>`, [['확인', null]]);
+  if (!ok) { $('keepText').focus(); $('keepText').select(); }
+}
+function loadKeep() {
+  modal('<h4>기록 불러오기</h4>보관해 둔 코드를 모두 붙여넣어 주세요.<textarea id="keepText" aria-label="기록 코드" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>', [['다음', () => {
+    const x = readKeep($('keepText').value); if (!x) return say('코드를 읽지 못했어요', '중간에 잘렸을 수 있어요. 처음부터 끝까지 다시 복사해 주세요.');
+    const line = v => `${HOMES[v.home].name} · 아이템 ${Object.keys(v.items).filter(id => ITEMS[id]).length}개<br>${won(v.wallet)}`;
+    modal(`<h4>이 기록으로 바꿀까요?</h4><div class="set"><b>지금 기록</b><div class="on">${line(SAVE)}</div></div><div class="set"><b>불러올 기록</b><div class="on">${line(x)}</div></div><p>지금 돈과 아이템은 사라져요. 최고 기록은 높은 쪽이 남아요.</p>`, [['바꾸기', () => { putKeep(x); fanfare(); say('기록을 불러왔어요'); }, 'red'], ['취소', null, 'white']]);
+  }], ['취소', null, 'white']]);
+}
 function openAttend() {
   const n = stamped(), can = canAttend(), check = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10" fill="${K}"/><path d="M-5 0-1 4 5-4" fill="none" stroke="#ffd43b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   modal(`<h4>출석 도장</h4>며칠 쉬어도 도장은 그대로 남아 있어요.<div class="stamps">${ATTEND.map((x, i) => `<div class="${i < n ? 'on' : i === n && can ? 'now' : ''}"><small>${i + 1}번째</small>${i < n ? check : x.ticket ? ticketIcon : coinIcon}${giftName(x)}</div>`).join('')}</div>`,
@@ -1708,7 +1788,13 @@ const resting = () => S.mode === 'title' && tab === 'home' && $('modal').hidden 
 setInterval(() => { homeFor = resting() ? homeFor + 1 : 0; if (newer && homeFor > 1) openNew(); }, 500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNew(); }); addEventListener('pageshow', checkNew);
 let last = performance.now();
-function frame(now) { const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; if (panelOpen()) renderPanel(); else { update(dt); render(); } requestAnimationFrame(frame); }
+let trips = 0;
+function frame(now) {
+  requestAnimationFrame(frame); const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+  try { if (panelOpen()) renderPanel(); else { update(dt); render(); } }
+  catch (e) { g = gMain; resize(); cache.clear(); if (trips++ < 3) setTimeout(() => { throw e; }); }   // 한 장면을 못 그려도 게임은 이어진다
+}
+loadRun();
 requestAnimationFrame(frame);
 </script>
 </body>

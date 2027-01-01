@@ -1479,7 +1479,7 @@ function drawHold() {   // 저절로 멈췄다가 이어질 때, 셋을 세는 �
   rr(44, y - 78, W - 88, 156, 24, '#fff', INK, 3); txt(S.why === 'crash' ? '게임이 다시 열렸어요' : '화면이 가려졌어요', W / 2, y - 46, 20, INK); txt(Math.ceil(S.hold), W / 2, y + 8, 54, INK); txt('곧 이어서 시작해요', W / 2, y + 54, 14, MUTE);
 }
 const clockText = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`, longText = n => n < 60 ? `${Math.floor(n)}초` : `${Math.floor(n / 60)}분 ${Math.floor(n % 60)}초`;
-const again = () => S.versus ? (openPanel('rank'), askDuel()) : start(S.ranked, S.quest && !S.quest.done ? S.quest.at : undefined, undefined, S.endless);   // 못 들어준 부탁은 이어서 도전
+const again = () => S.versus ? rematch(S.versus) : start(S.ranked, S.quest && !S.quest.done ? S.quest.at : undefined, undefined, S.endless);   // 못 들어준 부탁은 이어서 도전
 function renderPause(home) {
   const sheet = H - SAFE_B - 424;
   hits = []; chrome(home.wall); g.fillStyle = home.wall; g.fillRect(-60, -10, W + 120, H + 20); 
@@ -1725,7 +1725,7 @@ async function refreshBoard() {
   board = next; if (panelOpen() && tab === 'rank') { drawPanel(); if (!board.error && rankMode !== 'ranked' && !board.modes[rankMode]) showMode(rankMode); if (board.week && $('modal').hidden) givePrize(board.week.prize); }
 }
 function rankRows(list, from, at) {   // from: 몇 번째 사람부터 줄로 보여 줄지. 앞의 셋은 시상대에 있다
-  return list.map((p, i) => { const place = placeIn(list, p); return i < from ? '' : `<div class="rank${p.uid === board.uid ? ' mine' : ''}"><b class="p${place}">${place}</b><canvas width="156" height="144" data-face="${i}"></canvas><span>${esc(p.nick)}<em>${won(p.score)}</em></span>${at === 'friends' && p.uid !== board.uid ? `<button data-unfriend="${esc(p.uid)}" aria-label="${esc(p.nick)} 친구 빼기">빼기</button>` : addButton(p)}</div>`; }).join('');
+  return list.map((p, i) => { const place = placeIn(list, p); return i < from ? '' : `<div class="rank${p.uid === board.uid ? ' mine' : ''}"><b class="p${place}">${place}</b><canvas width="156" height="144" data-face="${i}"></canvas><span>${esc(p.nick)}<em>${at === 'friends' && liveText(p.uid) ? `<b style="all:unset;color:#12805a;font-weight:800">${liveText(p.uid)}</b> ${price(p.score)}` : won(p.score)}</em></span>${at === 'friends' && p.uid !== board.uid ? duelButton(p) : addButton(p)}</div>`; }).join('');
 }
 // 순위에 있는 사람을 코드 없이 바로 친구로 추가한다. 친구는 이 기기에만 적어 두고 상대에게는 알리지 않는다
 const isFriend = uid => SAVE.friends.includes(uid);
@@ -1761,10 +1761,10 @@ function drawRank(page) {
   const body = !board || (ok && !data) ? '<p class="note">순위를 불러오는 중이에요…</p>' : board.error || data.error ? '<div class="set"><b>순위를 불러오지 못했어요</b><div class="on">인터넷 연결을 확인해 주세요.</div><button class="btn" data-act="reload" style="margin-top:12px">다시 시도</button></div>'
     : data.off ? `<div class="set"><b>${MODES[rankMode]} 순위는 곧 열려요</b><div class="on">내 기록은 이 기기에 잘 남아 있어요. 순위가 열리면 그 기록으로 참여해요.</div></div>`
     : list.length ? rankRows(list, at === 'friends' ? 0 : 3, at) : `<p class="note">${at === 'friends' ? (SAVE.code ? '전국 순위에서 + 친구를 누르거나, 친구 코드를 넣어 보세요.' : '참여하면 친구 코드를 받을 수 있어요.') : '아직 아무도 없어요. 첫 번째 주인공이 되어보세요!'}</p>`;
-  const gone = ok && at === 'friends' && !ranked && data ? board.friends.filter(p => p.uid !== board.uid && !list.some(q => q.uid === p.uid)) : [], restRows = gone.map((p, i) => `<div class="rank"><b>-</b><canvas width="156" height="144" data-rest="${i}"></canvas><span>${esc(p.nick)}<em>기록 없음</em></span><button data-unfriend="${esc(p.uid)}" aria-label="${esc(p.nick)} 친구 빼기">빼기</button></div>`).join('');
-  const many = ok && at === 'friends' && SAVE.code ? `<p class="note" style="margin:0 2px 10px">내 친구 ${board.friends.filter(p => p.uid !== board.uid).length}명</p>` : '';
+  const gone = ok && at === 'friends' && !ranked && data ? board.friends.filter(p => p.uid !== board.uid && !list.some(q => q.uid === p.uid)) : [], restRows = gone.map((p, i) => `<div class="rank"><b>-</b><canvas width="156" height="144" data-rest="${i}"></canvas><span>${esc(p.nick)}<em>${liveText(p.uid) ? `<b style="all:unset;color:#12805a;font-weight:800">${liveText(p.uid)}</b> · ` : ''}기록 없음</em></span>${duelButton(p)}</div>`).join('');
+  const many = ok && at === 'friends' && SAVE.code ? `<p class="note" style="margin:0 2px 10px">내 친구 ${board.friends.filter(p => p.uid !== board.uid).length}명 · 접속 중인 친구에게 대결을 신청할 수 있어요(서로 친구일 때). 내가 접속 중인 것도 나를 추가한 사람에게 보여요.</p>` : '';
   const typed = $('friendCode') ? $('friendCode').value : '';
-  page.innerHTML = top + `<div class="row"><p>친구와 대결<span>방 번호로 만나 동시에 겨뤄요</span></p><button class="btn" data-act="duel">시작</button></div>` + join + `<div class="switch">${weekOff || !ranked ? '' : `<button data-rank="week" aria-pressed="${at === 'week'}">이번 주</button>`}<button data-rank="all" aria-pressed="${at === 'all'}">${weekOff || !ranked ? '전국 순위' : '역대 최고'}</button><button data-rank="friends" aria-pressed="${at === 'friends'}">${weekOff || !ranked ? '친구 순위' : '친구'}</button></div>` + (at === 'week' ? '<p class="note">월요일마다 새로 시작해요. 끝나면 3위까지 뽑기권 3장, 10위까지 2장, 참여한 모두에게 1장을 드려요.</p>' : '') + (at === 'friends' ? friendBox + many : '') + body + restRows + about + (SAVE.code ? '<button class="quiet" data-act="leave">순위에서 내 기록 지우기</button>' : '');
+  page.innerHTML = top + `<div class="row"><p>친구와 대결<span>친구 목록이나 방 번호로 만나요</span></p><button class="btn" data-act="duel">시작</button></div>` + join + `<div class="switch">${weekOff || !ranked ? '' : `<button data-rank="week" aria-pressed="${at === 'week'}">이번 주</button>`}<button data-rank="all" aria-pressed="${at === 'all'}">${weekOff || !ranked ? '전국 순위' : '역대 최고'}</button><button data-rank="friends" aria-pressed="${at === 'friends'}">${weekOff || !ranked ? '친구 순위' : '친구'}</button></div>` + (at === 'week' ? '<p class="note">월요일마다 새로 시작해요. 끝나면 3위까지 뽑기권 3장, 10위까지 2장, 참여한 모두에게 1장을 드려요.</p>' : '') + (at === 'friends' ? friendBox + many : '') + body + restRows + about + (SAVE.code ? '<button class="quiet" data-act="leave">순위에서 내 기록 지우기</button>' : '');
   if ($('friendCode')) { $('friendCode').value = typed; $('addFriend').onsubmit = e => { e.preventDefault(); addFriend($('friendCode').value); }; }
   const main = g; page.querySelectorAll('[data-face]').forEach(c => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(26, 50, 'still', .5, { ...list[c.dataset.face].me, still: true }); });
   page.querySelectorAll('[data-rest]').forEach(c => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(26, 50, 'still', .5, { ...gone[c.dataset.rest].me, still: true }); });
@@ -1792,7 +1792,7 @@ function askLeave() {
     try {
       const a = await signIn(); for (const id of SAVE.weeks) await store1(`/weeks/${id}/entries/${a.uid}`, null, 'DELETE', a.id).catch(e => { if (e.status !== 403 || !weekOff) throw e; });
       for (const m of Object.keys(SAVE.modeSent)) await store1(`/modes/${m}/entries/${a.uid}`, null, 'DELETE', a.id);
-      await store1('/players/' + a.uid, null, 'DELETE', a.id); SAVE.modeSent = {}; SAVE.code = ''; SAVE.sent = ''; SAVE.weeks = []; SAVE.lastWeek = null; week().sent = ''; store(); board = null; drawPanel(); await refreshBoard(); say('지웠어요'); }
+      await store1('/players/' + a.uid, null, 'DELETE', a.id); for (const k of ['live', 'calls']) await store1(`/${k}/${a.uid}`, null, 'DELETE', a.id).catch(() => {}); liveOf = {}; SAVE.modeSent = {}; SAVE.code = ''; SAVE.sent = ''; SAVE.weeks = []; SAVE.lastWeek = null; week().sent = ''; store(); board = null; drawPanel(); await refreshBoard(); say('지웠어요'); }
     catch (e) { say('지우지 못했어요', '인터넷 연결을 확인하고 다시 눌러주세요.'); }
   }, 'red'], ['취소', null, 'white']]);
 }
@@ -1805,21 +1805,21 @@ const meMap = () => ({ mapValue: { fields: Object.fromEntries(Object.entries(cle
 const STAKES = [100, 500, 1000, 2000], stakeOf = bet => bet >= 100 ? bet * 10000 : 0;
 const duelName = bet => bet >= 100 ? `환락경기 · 판돈 ${price(stakeOf(bet))}` : bet ? '승자독식경기' : '친선경기';
 const duelRule = bet => bet >= 100 ? `각자 ${price(stakeOf(bet))}씩 걸고, 이긴 사람이 판돈 ${price(stakeOf(bet) * 2)}과 둘의 정리수익을 모두 가져가요. 지거나 그만두면 판돈과 정리수익을 잃어요.` : bet ? '이긴 사람이 둘의 정리수익을 모두 가져가요. 지면 이번 판의 정리수익은 못 받아요.' : '이기든 지든 정리수익은 각자 가져요.';
-function askDuel() {
+function askDuel(pal) {   // pal: 친구 목록에서 고른 친구. 없으면 방 번호로 만난다
   if (!online()) return say('친구와 대결할 수 없어요', '서버에 연결되어 있지 않아요.');
   if (!SAVE.nick) return modal('<h4>닉네임을 먼저 정해요</h4>친구에게 보일 이름이 필요해요.', [['정하기', () => openPanel('me')], ['닫기', null, 'white']]);
-  modal('<h4>친구와 대결</h4>방을 만들고 번호를 친구에게 알려 주세요. 닉네임과 캐릭터가 상대에게 보여요.<div class="toggles"><button data-bet="0" style="background:#fff">친선경기<small>수익은 각자</small></button><button data-bet="1" style="background:#fff">승자독식경기<small>수익을 모두</small></button><button data-bet="2" style="background:#fff">환락경기<small>판돈 걸기</small></button></div><form id="joinDuel" style="display:flex;gap:8px;margin-top:14px"><input id="roomNo" inputmode="numeric" maxlength="6" placeholder="받은 번호 6자리" aria-label="방 번호" autocomplete="off" style="flex:1;min-width:0;box-sizing:border-box;border:0;border-radius:14px;padding:10px 13px;background:#fff;color:inherit;font:inherit;font-size:17px"><button class="btn">참가</button></form>', [['닫기', null, 'white']]);
-  $('modal').querySelectorAll('[data-bet]').forEach(b => { b.onclick = () => b.dataset.bet === '2' ? askStake() : makeRoom(Number(b.dataset.bet)); });
-  $('joinDuel').onsubmit = e => { e.preventDefault(); findRoom($('roomNo').value.trim()); };
+  modal((pal ? `<h4>${esc(pal.nick)}님과 대결</h4>어떤 경기를 신청할까요?` : '<h4>친구와 대결</h4>방을 만들고 번호를 친구에게 알려 주세요. 닉네임과 캐릭터가 상대에게 보여요.') + '<div class="toggles"><button data-bet="0" style="background:#fff">친선경기<small>수익은 각자</small></button><button data-bet="1" style="background:#fff">승자독식경기<small>수익을 모두</small></button><button data-bet="2" style="background:#fff">환락경기<small>판돈 걸기</small></button></div>' + (pal ? '' : '<form id="joinDuel" style="display:flex;gap:8px;margin-top:14px"><input id="roomNo" inputmode="numeric" maxlength="6" placeholder="받은 번호 6자리" aria-label="방 번호" autocomplete="off" style="flex:1;min-width:0;box-sizing:border-box;border:0;border-radius:14px;padding:10px 13px;background:#fff;color:inherit;font:inherit;font-size:17px"><button class="btn">참가</button></form>'), [['닫기', null, 'white']]);
+  $('modal').querySelectorAll('[data-bet]').forEach(b => { b.onclick = () => b.dataset.bet === '2' ? askStake(pal) : makeRoom(Number(b.dataset.bet), pal); });
+  if (!pal) $('joinDuel').onsubmit = e => { e.preventDefault(); findRoom($('roomNo').value.trim()); };
 }
-function askStake() {
-  modal(`<h4>환락경기</h4>둘이 같은 판돈을 걸어요. 이긴 사람이 양쪽 판돈과 정리수익을 모두 가져가요. 지거나 그만두면 모두 잃어요.<div class="toggles">${STAKES.map(n => `<button data-stake="${n}" style="background:#fff"${SAVE.wallet < stakeOf(n) ? ' disabled' : ''}>${price(stakeOf(n))}<small>${SAVE.wallet < stakeOf(n) ? '돈이 모자라요' : `이기면 ${price(stakeOf(n) * 2)}`}</small></button>`).join('')}</div>`, [['뒤로', askDuel, 'white']]);
-  $('modal').querySelectorAll('[data-stake]').forEach(b => { b.onclick = () => makeRoom(Number(b.dataset.stake)); });
+function askStake(pal) {
+  modal(`<h4>환락경기</h4>둘이 같은 판돈을 걸어요. 이긴 사람이 양쪽 판돈과 정리수익을 모두 가져가요. 지거나 그만두면 모두 잃어요.<div class="toggles">${STAKES.map(n => `<button data-stake="${n}" style="background:#fff"${SAVE.wallet < stakeOf(n) ? ' disabled' : ''}>${price(stakeOf(n))}<small>${SAVE.wallet < stakeOf(n) ? '돈이 모자라요' : `이기면 ${price(stakeOf(n) * 2)}`}</small></button>`).join('')}</div>`, [['뒤로', () => askDuel(pal), 'white']]);
+  $('modal').querySelectorAll('[data-stake]').forEach(b => { b.onclick = () => makeRoom(Number(b.dataset.stake), pal); });
 }
 const duelFail = e => say(...(e.status === 403 ? ['친구와 대결은 곧 열려요', '서버 준비가 끝나면 할 수 있어요.'] : ['연결하지 못했어요', '인터넷 연결을 확인해 주세요.']));
 const newDuel = (host, bet, no) => duel = { host, bet, no, i: 0, seen: 0, foeI: 0, foeMoney: 0, quiet: 0, fail: 0, over: '' };
-async function makeRoom(bet) {
-  const d = newDuel(true, bet, ''), stop = () => { if (duel === d) duel = null; if (d.no) dropRoom(d); };
+async function makeRoom(bet, pal) {
+  const d = newDuel(true, bet, ''), hang = () => { if (pal && d.uid) signIn().then(a => store1('/calls/' + pal.uid, null, 'DELETE', a.id)).catch(() => {}); }, stop = () => { if (duel === d) duel = null; if (d.no) { hang(); dropRoom(d); } };
   modal('<h4>방을 만드는 중…</h4>', [['취소', stop, 'white']]);
   try {
     const a = await signIn(); d.uid = a.uid;
@@ -1827,15 +1827,17 @@ async function makeRoom(bet) {
       const no = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, '0');
       try { await store1(`/rooms?documentId=${no}`, { fields: { host: str(a.uid), nick: str(SAVE.nick), me: meMap(), bet: int(bet) } }, 'POST', a.id); d.no = no; } catch (e) { if (e.status !== 409 || i > 4) throw e; }
     }
+    if (pal) await store1('/calls/' + pal.uid, { fields: { from: str(a.uid), no: str(d.no), n: int(Math.floor(Math.random() * 1e9)) } }, 'PATCH', a.id);
   } catch (e) { if (duel === d) { duel = null; duelFail(e); } return; }
-  if (duel !== d) return dropRoom(d);
-  modal(`<h4>${duelName(bet)}</h4>친구에게 이 번호를 알려 주세요.<div style="margin:14px 0;font-size:40px;font-weight:900;letter-spacing:4px">${d.no}</div>친구는 순위 → 친구와 대결에서 번호를 넣으면 돼요. 이 화면을 켜 두고 기다려 주세요.`, [['취소', stop, 'white']]);
-  for (let i = 0; i < 200 && duel === d; i++) {   // 5분쯤 기다린다
+  if (duel !== d) return stop();
+  if (pal) modal(`<h4>${esc(pal.nick)}님에게 신청했어요</h4><b>${duelName(bet)}</b><br>대답을 기다리고 있어요. 이 화면을 켜 두세요.`, [['취소', stop, 'white']]);
+  else modal(`<h4>${duelName(bet)}</h4>친구에게 이 번호를 알려 주세요.<div style="margin:14px 0;font-size:40px;font-weight:900;letter-spacing:4px">${d.no}</div>친구는 순위 → 친구와 대결에서 번호를 넣으면 돼요. 이 화면을 켜 두고 기다려 주세요.`, [['취소', stop, 'white']]);
+  for (let i = 0, gone = 0; i < (pal ? CALL_WAIT / 1.5 : 200) && duel === d; i++) {   // 번호로 만날 때는 5분, 신청했을 때는 1분쯤 기다린다
     await nap(1500); if (duel !== d) return;
-    try { const a = await signIn(), f = (await store1(`/rooms/${d.no}`, null, 'GET', a.id)).fields; if (duel === d && f.guest) return startDuel(d, readRival(f.guest, f.gnick, f.gme)); }
+    try { const a = await signIn(); if (pal && i % 2) { const r = await store1('/calls/' + pal.uid, null, 'GET', a.id).catch(e => { if (e.status === 404 || e.status === 403) return null; throw e; }); if (!r || r.fields.no.stringValue !== d.no) gone++; } const f = (await store1(`/rooms/${d.no}`, null, 'GET', a.id)).fields; if (duel === d && f.guest) return startDuel(d, readRival(f.guest, f.gnick, f.gme)); if (gone > 1 && duel === d) { duel = null; dropRoom(d); return say('지금은 어렵대요', `${esc(pal.nick)}님이 대결을 받지 않았어요.`); } }
     catch (e) { if (e.status === 404 && duel === d) { duel = null; return say('방이 닫혔어요', '다시 만들어 주세요.'); } }
   }
-  if (duel === d) { stop(); say('친구가 오지 않았어요', '번호를 다시 만들어 주세요.'); }
+  if (duel === d) { stop(); if (pal) say('대답이 없어요', '서로 친구로 추가해야 신청이 보여요. 친구가 게임을 켜 두었는지도 확인해 주세요.'); else say('친구가 오지 않았어요', '번호를 다시 만들어 주세요.'); }
 }
 const readRival = (uid, nick, me) => { const p = readPlayer({ name: uid.stringValue, fields: { nick, me } }); return { uid: p.uid, name: p.nick, me: p.me }; };
 async function findRoom(no) {
@@ -1850,13 +1852,13 @@ async function findRoom(no) {
     modal(`<h4>${esc(rival.name)}님의 방</h4><b>${duelName(bet)}</b><br>${duelRule(bet)}`, [['대결하기', () => joinRoom(no, bet, rival), 'red'], ['닫기', null, 'white']]);
   } catch (e) { if (e.status === 404) say('방을 찾지 못했어요', '번호가 맞는지, 친구가 기다리고 있는지 확인해 주세요.'); else duelFail(e); }
 }
-async function joinRoom(no, bet, rival) {
+async function joinRoom(no, bet, rival, done) {
   const d = newDuel(false, bet, no), stop = () => { if (duel === d) duel = null; if (d.uid) dropRoom(d); };
   modal('<h4>친구를 기다리는 중…</h4>곧 시작해요.', [['취소', stop, 'white']]);
   try {
     const a = await signIn();
-    await store1(`/rooms/${no}?updateMask.fieldPaths=guest&updateMask.fieldPaths=gnick&updateMask.fieldPaths=gme&currentDocument.exists=true`, { fields: { guest: str(a.uid), gnick: str(SAVE.nick), gme: meMap() } }, 'PATCH', a.id); d.uid = a.uid;
-  } catch (e) { if (duel === d) { duel = null; if (e.status === 403 || e.status === 404) say('들어가지 못했어요', '친구가 방을 닫았거나 다른 사람이 먼저 들어갔어요.'); else duelFail(e); } return; }
+    await store1(`/rooms/${no}?updateMask.fieldPaths=guest&updateMask.fieldPaths=gnick&updateMask.fieldPaths=gme&currentDocument.exists=true`, { fields: { guest: str(a.uid), gnick: str(SAVE.nick), gme: meMap() } }, 'PATCH', a.id); d.uid = a.uid; if (done) done();
+  } catch (e) { if (done) done(); if (duel === d) { duel = null; if (e.status === 403 || e.status === 404) say('들어가지 못했어요', '친구가 방을 닫았거나 다른 사람이 먼저 들어갔어요.'); else duelFail(e); } return; }
   if (duel !== d) return dropRoom(d);
   for (let i = 0; i < 20 && duel === d; i++) {   // 방을 만든 사람이 시작하면 나도 시작한다
     try { const a = await signIn(); await store1(sidePath(d, rival.uid), null, 'GET', a.id); if (duel === d) return startDuel(d, rival); } catch (e) {}
@@ -1864,6 +1866,7 @@ async function joinRoom(no, bet, rival) {
   }
   if (duel === d) { stop(); say('친구가 대답하지 않아요', '친구가 게임 화면을 켜 두었는지 확인해 주세요.'); }
 }
+function rematch(v) { openPanel('rank'); askDuel(isFriend(v.duel.foe) ? { uid: v.duel.foe, nick: v.foe.name } : undefined); }
 async function dropRoom(d) {   // 다 쓴 방은 지운다
   try { const a = await signIn(); await store1(sidePath(d, a.uid), null, 'DELETE', a.id).catch(() => {}); await store1(`/rooms/${d.no}`, null, 'DELETE', a.id); } catch (e) {}
 }
@@ -1917,6 +1920,42 @@ function duelOver(d, reason) {   // 내 판이 끝났다. 상대의 결과까지
 function duelFinish(d, result) {
   if (d.final) return; d.snap = d.snap || duelSnap(); d.final = true; S.frozen = false; S.mode = 'play'; S.hold = 0; end(result > 0 ? 'win' : result < 0 ? 'lose' : 'draw');
 }
+// ---- 접속 표시와 대결 신청: 순위에 참여하고 친구가 있는 사람만, 게임을 켜 둔 동안 1분쯤마다 "켜져 있음"을 서버에 적는다 ----
+// 신청은 서로 친구로 추가한 사이에서만 보인다. 첫 화면과 메뉴에 있을 때만 받고, 게임 중에는 방해하지 않는다
+const LIVE_BEAT = 50, LIVE_OLD = 80, CALL_WAIT = 60, secs = () => performance.now() / 1000;
+let liveOff = false, liveAt = -99, liveBusy = null, callAt = -99, seenAt = -99, liveJob = false, liveOf = {};   // liveOf: 친구마다 'on', 'busy', ''. liveOff: 서버에 새 규칙이 아직 없다
+const ageOf = r => (Date.parse(r.readTime) - Date.parse(r.found.updateTime)) / 1000;   // 기기 시계가 틀려도 되게 서버의 시각끼리 뺀다
+async function liveTick() {
+  const busy = S.mode !== 'title', now = secs();
+  if (liveOff || liveJob || !online() || !SAVE.code || !SAVE.sent || document.hidden) return; liveJob = true;
+  try {
+    const a = await signIn();
+    if (SAVE.friends.length && (now - liveAt > LIVE_BEAT || (busy !== liveBusy && now - liveAt > 5))) { liveAt = now; liveBusy = busy; await store1('/live/' + a.uid, { fields: { n: int(Math.floor(Math.random() * 1e9)), busy: { booleanValue: busy } } }, 'PATCH', a.id); }
+    if (!busy && SAVE.friends.length && !duel && $('modal').hidden && now - callAt > 8) { callAt = now; await readCall(a); }
+    if (tab === 'rank' && rankAt === 'friends' && panelOpen() && SAVE.friends.length && now - seenAt > 20) { seenAt = now; await readLive(a); }
+  } catch (e) { if (e.status === 403) liveOff = true; }
+  liveJob = false;
+}
+async function readLive(a) {
+  const r = await store1(':batchGet', { documents: SAVE.friends.map(id => `${docs()}/live/${id}`) }, 'POST', a.id), next = {};
+  for (const x of r) if (x.found) next[x.found.name.split('/').pop()] = ageOf(x) > LIVE_OLD ? '' : x.found.fields.busy.booleanValue ? 'busy' : 'on';
+  const same = JSON.stringify(next) === JSON.stringify(liveOf); liveOf = next;
+  if (!same && tab === 'rank' && panelOpen() && $('modal').hidden && document.activeElement !== $('friendCode')) redrawRank();
+}
+async function readCall(a) {
+  const [r] = await store1(':batchGet', { documents: [`${docs()}/calls/${a.uid}`] }, 'POST', a.id); if (!r || !r.found) return;
+  const f = r.found.fields, from = f.from.stringValue, no = f.no.stringValue, drop = () => store1('/calls/' + a.uid, null, 'DELETE', a.id).catch(() => {});
+  if (ageOf(r) > CALL_WAIT + 10) return drop(); if (!isFriend(from) || !/^\d{6}$/.test(no)) return;
+  const room = await store1(`/rooms/${no}`, null, 'GET', a.id).catch(e => { if (e.status === 404) return null; throw e; });
+  if (!room || room.fields.guest || room.fields.host.stringValue !== from) return drop();
+  if (S.mode !== 'title' || duel || !$('modal').hidden) { callAt = -99; return; }
+  const n = Number(room.fields.bet.integerValue), bet = n === 1 || STAKES.includes(n) ? n : 0, rival = readRival(room.fields.host, room.fields.nick, room.fields.me);
+  if (SAVE.wallet < stakeOf(bet)) { modal(`<h4>${esc(rival.name)}님의 대결 신청!</h4>${duelName(bet)}인데, 판돈이 모자라서 받을 수 없어요.`, [['확인', drop]]); return; }
+  ring('fresh'); buzz(60); modal(`<h4>${esc(rival.name)}님의 대결 신청!</h4><b>${duelName(bet)}</b><br>${duelRule(bet)}`, [['받기', () => joinRoom(no, bet, rival, drop), 'red'], ['거절', drop, 'white']]);
+}
+const liveText = uid => ({ on: '접속 중', busy: '게임 중' }[liveOf[uid]] || '');
+const duelButton = p => liveOf[p.uid] === 'on' ? `<button class="add" data-fight="${esc(p.uid)}" aria-label="${esc(p.nick)}님에게 대결 신청">대결</button>` : `<button data-unfriend="${esc(p.uid)}" aria-label="${esc(p.nick)} 친구 빼기">빼기</button>`;
+setInterval(liveTick, 2000);
 function modal(html, acts) {
   $('modal').firstElementChild.innerHTML = html + `<div class="acts">${acts.map(([n, , c = ''], i) => `<button class="btn ${c}" data-i="${i}">${n}</button>`).join('')}</div>`;
   $('modal').hidden = false;
@@ -2024,6 +2063,7 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.act === 'reload') { board = null; drawPanel(); refreshBoard(); }
   else if (b.dataset.who) showWho(b.dataset.who);
   else if (b.dataset.unfriend) unfriend(b.dataset.unfriend);
+  else if (b.dataset.fight) { const p = board.friends.find(p => p.uid === b.dataset.fight); if (p) askDuel(p); }
   else if (b.dataset.act === 'dress') { tab = 'me'; drawPanel(); $('page').scrollTop = 0; }
   else if (b.dataset.guest) { guestAt = Number(b.dataset.guest); beep(300, .05); const y = $('page').scrollTop; drawPanel(); $('page').scrollTop = y; }
   else if (b.dataset.deco) { decoAt = b.dataset.deco; picked = -1; beep(300, .05); drawPanel(); $('page').scrollTop = 0; }

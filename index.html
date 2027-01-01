@@ -341,7 +341,7 @@ function festBuy(id) { const f = festNow(), b = festBag(), it = f && f.items.fin
 
 // ---- 저장: 지갑, 집, 가진 아이템 ----
 const DEFAULT_ME = { sex: 0, hair: 13, color: 0, eye: 0, skin: 1, nose: 0, mouth: 0 }, NICK_MAX = 8;   // 내 캐릭터 생김새
-const NEW_SAVE = { fest: null, normal: null, modeSent: {}, endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
+const NEW_SAVE = { shake: null, fest: null, normal: null, modeSent: {}, endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
 const OLD_HOMES = [0, 1, 3, 5, 7];   // 집이 5단계이던 때의 저장을 지금 단계로 옮긴다. 살던 집은 그대로
 function loadSave() {
   try {
@@ -856,9 +856,10 @@ setInterval(() => {   // 조금 앞의 음까지 미리 적어 두어, 화면이
     playStep(want, stepNo++, stepAt, len, S.fever > 0); stepAt += len;
   }
 }, 60);
-const toggleSound = key => { SAVE[key] = !SAVE[key]; store(); if (key === 'sfx') ring('start'); };
+const shakes = () => SAVE.shake ?? !matchMedia('(prefers-reduced-motion:reduce)').matches;   // 화면 흔들림: 직접 고르기 전에는 휴대폰의 '동작 줄이기' 설정을 따른다
+const toggleSound = key => { SAVE[key] = key === 'shake' ? !shakes() : !SAVE[key]; store(); if (key === 'sfx') ring('start'); };
 function openSound() {
-  const rows = [['music', '음악', SAVE.music], ['sfx', '효과음', SAVE.sfx], ['buzz', '진동', canBuzz && SAVE.buzz]];
+  const rows = [['music', '음악', SAVE.music], ['sfx', '효과음', SAVE.sfx], ['buzz', '진동', canBuzz && SAVE.buzz], ['shake', '화면 흔들림', shakes()]];
   modal(`<h4>소리와 진동</h4><div class="toggles">${rows.map(([k, n, on]) => `<button data-sound="${k}" role="switch" aria-checked="${on}"${k === 'buzz' && !canBuzz ? ' disabled' : ''}>${n}<small>${k === 'buzz' && !canBuzz ? '이 기기는 안 돼요' : on ? '켬' : '끔'}</small><i></i></button>`).join('')}</div><button class="quiet" id="keep">기록 보관하고 옮기기</button>`, [['닫기', null], ['게임 방법 다시 보기', () => start(false, undefined, true), 'white']]);
   $('modal').querySelectorAll('[data-sound]').forEach(b => { b.onclick = () => { if (b.dataset.sound === 'buzz') toggleBuzz(); else toggleSound(b.dataset.sound); openSound(); }; });
   $('keep').onclick = openKeep;
@@ -1449,7 +1450,7 @@ function render() {
   hits = []; g.save();
   if (S.mode === 'title') { const since = performance.now() - BORN; if (since < SPLASH) renderSplash(since); else { if ($('panel').hidden) showRoom(); renderTitle(t); } g.restore(); return; }
   const home = HOMES[S.home], fever = S.fever > 0, crowded = Math.max(...S.cols.map(c => c.length)) >= MAX_ROWS - 2, hot = S.time < 10;
-  if (S.shake > 0 && S.mode === 'play') g.translate((Math.random() - .5) * 9, (Math.random() - .5) * 9);
+  if (S.shake > 0 && S.mode === 'play' && shakes()) g.translate((Math.random() - .5) * 9, (Math.random() - .5) * 9);
   chrome(fever ? SUN : home.wall); g.fillStyle = fever ? SUN : home.wall; g.fillRect(-60, -10, W + 120, H + 20);
   if (fever) { g.save(); g.beginPath(); g.rect(-60, -10, W + 120, TOP + 4); g.clip(); rays(222, TOP - 52, 330, '#ffe88f', t * .7); g.restore(); }
   const mood = crowded || hot ? 'panic' : S.happy > 0 || fever ? 'happy' : 'normal';

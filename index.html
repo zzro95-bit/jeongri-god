@@ -152,12 +152,13 @@ const probe = document.createElement('div');
 probe.style.cssText = 'position:fixed;inset:0;box-sizing:border-box;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)'; document.body.append(probe);
 function resize() {
   const { width: vw, height: vh } = probe.getBoundingClientRect(), css = getComputedStyle(probe), st = parseFloat(css.paddingTop) || 0, sb = parseFloat(css.paddingBottom) || 0, d = window.devicePixelRatio || 1;
+  if (H && (vw < 1 || vh - st - sb < 1)) return;   // 가려지는 순간 크기가 0으로 나오면 그림을 지우지 않고 그대로 둔다
   const s = Math.min(vw / W, (vh - st - sb) / MIN_H);
   H = vh / s; EDGE = Math.min(40, Math.max(0, (vw / s - W) / 2)); const wide = W + EDGE * 2; SAFE_T = st / s; SAFE_B = sb / s; NAV_H = (66 + sb) / s; document.documentElement.style.setProperty('--sheet', (NAV_H + 194) * s + 'px');
   const extra = H - SAFE_T - SAFE_B - MIN_H; ROOMY = Math.max(0, Math.min(1, extra / 45));
   TOP = SAFE_T + 126 + ROOMY * 38; FLOOR = TOP + BOARD;
   cv.style.width = wide * s + 'px'; cv.style.height = vh + 'px'; document.documentElement.style.setProperty('--w', wide * s + 'px');
-  cv.width = Math.round(wide * s * d); cv.height = Math.round(vh * d);
+  const cw = Math.round(wide * s * d), ch = Math.round(vh * d); if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }   // 크기가 그대로면 다시 만들지 않는다. 다시 만들면 화면이 비어 번쩍한다
   gMain.setTransform(cv.width / wide, 0, 0, cv.height / H, EDGE * cv.width / wide, 0);
 }
 let chromeNow = '';
@@ -165,8 +166,8 @@ function chrome(color) {   // 게임 바깥(상태 표시줄, 양옆)도 화면�
   if (color === chromeNow) return;
   chromeNow = color; document.documentElement.style.setProperty('--chrome', color); document.querySelector('meta[name=theme-color]').content = color;
 }
-addEventListener('resize', resize); resize();
-if (window.ResizeObserver) new ResizeObserver(() => { resize(); cache.clear(); }).observe(probe);   // 켜진 뒤에 크기가 바뀌어도 따라간다
+addEventListener('resize', () => { const old = cv.width; resize(); if (cv.width !== old) cache.clear(); }); resize();
+if (window.ResizeObserver) new ResizeObserver(() => { const old = cv.width; resize(); if (cv.width !== old) cache.clear(); }).observe(probe);   // 켜진 뒤에 크기가 바뀌어도 따라간다
 
 function load(k) { try { return Number(localStorage.getItem(k)) || 0; } catch (e) { return 0; } }
 function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -381,9 +382,13 @@ function buyHome() {
   if (!next || SAVE.wallet < next.price) return false;
   SAVE.wallet -= next.price; SAVE.home++; changed(); return true;
 }
+const AWAY_DAYS = 3, daysApart = (a, b) => { const n = t => { const [y, m, d] = String(t).split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; }; return Math.round(n(b) - n(a)) || 0; };
 function today() {   // 날짜가 바뀌면 퀘스트와 구매 한도를 새로 시작한다
   const d = new Date(), date = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-  if (!SAVE.day || SAVE.day.date !== date) SAVE.day = { date, plays: 0, clears: 0, combo: 0, claimed: [], bought: 0 };
+  if (!SAVE.day || SAVE.day.date !== date) {
+    const gone = SAVE.day && best ? daysApart(SAVE.day.date, date) : 0; if (gone >= AWAY_DAYS) SAVE.away = gone;   // 며칠 쉬다 왔으면 첫 화면에서 한 번 반긴다
+    SAVE.day = { date, plays: 0, clears: 0, combo: 0, claimed: [], bought: 0 }; store();
+  }
   return SAVE.day;
 }
 // 주간 순위: 한국 시간 월요일 0시마다 새 번호가 된다. 서버 규칙(firestore.rules)도 같은 계산을 쓴다
@@ -872,13 +877,12 @@ function update(dt) {
 // ---- 그리기 도구 ----
 // 그림 원칙: 단색 면 + 굵은 먹선. 그러데이션, 광택, 잔무늬는 쓰지 않는다
 const INK = '#1d1b26', PAPER = '#fffdf5', GROUND = '#f3f0e9', LANE = '#e6e1d5', SUN = '#ffd43b', RED = '#ff5a4f', MUTE = '#6b6575', PI2 = Math.PI * 2;
-const cache = new Map();
+const cache = new Map(); cache.clear = function () { for (const c of this.values()) c.width = c.height = 0; Map.prototype.clear.call(this); };   // 아이폰은 버린 그림판의 메모리를 늦게 돌려받아서, 크기를 0으로 줄여 바로 돌려준다
 if (document.fonts) {   // 글자가 늦게 바뀌지 않도록, 이 파일에 나오는 글자를 처음에 모두 받아 둔다
   document.fonts.addEventListener('loadingdone', () => cache.clear());
   const used = [...new Set(document.currentScript.textContent)].join('');
   for (const w of [700, 900]) document.fonts.load(w + ' 20px "Noto Sans KR"', used).catch(() => {});
 }
-addEventListener('resize', () => cache.clear());
 
 function rr(x, y, w, h, r, fill, stroke, lw) {
   g.beginPath();
@@ -1779,6 +1783,10 @@ function loadKeep() {
     modal(`<h4>이 기록으로 바꿀까요?</h4><div class="set"><b>지금 기록</b><div class="on">${line(SAVE)}</div></div><div class="set"><b>불러올 기록</b><div class="on">${line(x)}</div></div><p>지금 돈과 아이템은 사라져요. 최고 기록은 높은 쪽이 남아요.</p>`, [['바꾸기', () => { putKeep(x); fanfare(); say('기록을 불러왔어요'); }, 'red'], ['취소', null, 'white']]);
   }], ['취소', null, 'white']]);
 }
+function welcomeBack() {   // 오랜만에 온 사람에게 뽑기권 1장과 다음 목표를 보여 준다. 선물은 창을 띄울 때 이미 들어가 있어 놓칠 수 없다
+  const n = SAVE.away, next = HOMES[SAVE.home + 1], left = next ? next.price - SAVE.wallet : 0; SAVE.away = 0; SAVE.tickets++; store(); fanfare();
+  modal(`<h4>${n}일 만이에요, 반가워요!</h4>돈도 집도 그대로 있어요.<br>반가운 마음으로 <b>뽑기권 1장</b>을 드렸어요.${next ? `<p>${left > 0 ? `다음 집 ${next.name}까지 ${price(Math.ceil(left / 1e4) * 1e4)} 남았어요.` : `이제 다음 집, ${next.name}에 이사 갈 수 있어요!`}</p>` : ''}`, [['좋아요', null]]);
+}
 function openAttend() {
   const n = stamped(), can = canAttend(), check = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10" fill="${K}"/><path d="M-5 0-1 4 5-4" fill="none" stroke="#ffd43b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   modal(`<h4>출석 도장</h4>며칠 쉬어도 도장은 그대로 남아 있어요.<div class="stamps">${ATTEND.map((x, i) => `<div class="${i < n ? 'on' : i === n && can ? 'now' : ''}"><small>${i + 1}번째</small>${i < n ? check : x.ticket ? ticketIcon : coinIcon}${giftName(x)}</div>`).join('')}</div>`,
@@ -1885,14 +1893,18 @@ setInterval(() => {
   if (awake || !navigator.wakeLock || performance.now() - askedAt < 5000) return;
   askedAt = performance.now(); navigator.wakeLock.request('screen').then(l => { awake = l; l.addEventListener('release', () => { if (awake === l) awake = null; }); }).catch(() => {});
 }, 1000);
-setInterval(() => { homeFor = resting() ? homeFor + 1 : 0; if (newer && homeFor > 1) openNew(); }, 500);
+setInterval(() => { homeFor = resting() ? homeFor + 1 : 0; if (newer && homeFor > 1) openNew(); else if (SAVE.away && !newer && homeFor > 1 && performance.now() - BORN > SPLASH + 600) welcomeBack(); }, 500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNew(); }); addEventListener('pageshow', checkNew);
 let last = performance.now();
 let trips = 0;
+let skipped = false;
+const still = now => S.mode === 'play' && !S.lesson && now - tapAt > 1200 && !S.fx.length && !S.pops.length && !S.shut.length && !S.coins.length && S.cols.every((col) => col.every((b, i) => Math.abs(b.y - rowY(i)) < .5 && !b.dx && !b.sq));
 function frame(now) {
-  requestAnimationFrame(frame); const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
+  requestAnimationFrame(frame);
+  if (!skipped && now - last < 25 && !panelOpen() && still(now)) { skipped = true; return; }   // 가만히 생각하는 동안에는 두 번에 한 번만 그려 휴대폰의 부담을 줄인다
+  skipped = false; const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now;
   try { if (panelOpen()) renderPanel(); else { update(dt); render(); } }
-  catch (e) { g = gMain; resize(); cache.clear(); if (trips++ < 3) setTimeout(() => { throw e; }); }   // 한 장면을 못 그려도 게임은 이어진다
+  catch (e) { g = gMain; cv.width = 0; resize(); cache.clear(); if (trips++ < 3) setTimeout(() => { throw e; }); }   // 한 장면을 못 그려도 게임은 이어진다
 }
 loadRun();
 requestAnimationFrame(frame);

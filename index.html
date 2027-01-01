@@ -591,6 +591,8 @@ X서랍 깨기|Break an X
 순위전에서 번 돈|Ranked earnings
 무한모드에서 번 돈|Endless earnings
 최고 기록|New best
+다음 목표: {@} 기록 {n}원|Next goal: {0}'s ₩{1}
+{@} 기록을 넘었어요!|You beat {0}'s best!
 최고 기록까지 {n}원|₩{0} to your best
 최고 {n}원|Best ₩{0}
 원|won
@@ -1794,6 +1796,7 @@ function end(reason) {
   if (S.versus) { S.versus.result = reason === 'win' ? 1 : reason === 'draw' ? 0 : -1; if (d && stakeOf(d.bet)) { SAVE.wallet += stakeOf(d.bet) * (S.versus.result + 1); } if (d && d.bet) { d.mine = S.score; S.score = S.versus.result > 0 ? S.score + d.foeMoney : S.versus.result < 0 ? 0 : S.score; } reason = ['아쉽게 졌어요', '비겼어요!', '대결에서 이겼어요!'][S.versus.result + 1]; if (d && d.cut) reason = { net: '연결이 끊겨서 졌어요', busy: '서버가 바빠서 비겼어요', none: '상대가 들어오지 않았어요' }[d.cut]; else if (d && d.gone && S.versus.result > 0) reason = '상대가 나가서 이겼어요!'; }
   S.mode = 'over'; S.reason = reason; S.overAt = performance.now(); S.sel = null; S.pops = [];
   S.newBest = !S.versus && S.score > (S.endless ? SAVE.endless.score : S.ranked ? SAVE.rank : SAVE.normal);
+  S.rival = S.versus ? '' : rivalLine(S.endless ? 'endless' : S.ranked ? 'ranked' : 'normal', bestNow(), S.score);
   if (S.versus) { if (S.versus.result > 0) confetti(); }
   else if (S.endless) SAVE.endless = { score: Math.max(SAVE.endless.score, S.score), time: Math.max(SAVE.endless.time, Math.floor(S.elapsed)) };
   else { if (!S.ranked) SAVE.normal = Math.max(SAVE.normal, S.score); if (S.score > best) { best = S.score; save('drawer-best', best); } }
@@ -1804,6 +1807,15 @@ function end(reason) {
   store(); report(); if (S.ranked || S.newBest) { board = null; syncMe().catch(() => {}); }
   if (S.newBest) confetti();
   ring((S.newBest && S.score) || (S.versus && S.versus.result > 0) ? 'best' : 'over');
+}
+
+// 결과 화면의 한 줄: 이번에 기록을 넘은 친구, 없으면 내 기록 바로 위의 친구. 순위 화면에서 마지막으로 본 친구 기록을 쓴다
+let rivals = {}; try { rivals = JSON.parse(localStorage.getItem('drawer-rivals')) || {}; } catch (e) {}
+function keepRivals(mode, list, me) { rivals[mode] = list.filter(p => p.uid !== me).map(p => ({ uid: p.uid, nick: p.nick, score: p.score })); save('drawer-rivals', JSON.stringify(rivals)); }
+function rivalLine(mode, was, score) {
+  const top = Math.max(was, score), list = (Array.isArray(rivals[mode]) ? rivals[mode] : []).filter(p => p && isFriend(p.uid) && p.score > 0).sort((p, q) => p.score - q.score);
+  const beat = list.filter(p => p.score >= was && p.score < score).pop(), next = list.find(p => p.score > top);
+  return beat ? `${beat.nick} 기록을 넘었어요!` : next ? `다음 목표: ${next.nick} 기록 ${next.score.toLocaleString()}원` : '';
 }
 
 // ---- 하던 판 지키기: 앱이 갑자기 꺼지거나 뒤로 가기로 나가도, 다시 열면 멈춘 자리에서 이어 한다 ----
@@ -2751,6 +2763,7 @@ function renderResult(t) {
   chrome(back); g.globalAlpha = a; g.fillStyle = back; g.fillRect(-60, -10, W + 120, H + 20); if (good) rays(W / 2, sheet - 60, 560, '#ffe06a', t * .2); g.globalAlpha = 1;
   const came = S.reason === '손님이 왔어요!', ask = S.quest, glad = ask ? ask.done : S.score >= 500000, still = H - SAFE_B - 420;
   txt(!came ? S.reason : ask ? (glad ? '부탁을 들어줬어요!' : '다음엔 꼭 부탁해요!') : glad ? '손님이 감탄했어요!' : '손님이 조금 놀랐어요', W / 2, SAFE_T + 34 + (still - 160 - SAFE_T) * .4, 27, INK);
+  if (S.rival && still - SAFE_T > 270) { let z = 15; for (font(z, 'center'); z > 10 && g.measureText(S.rival).width > W - 52; font(--z, 'center')); const w = g.measureText(S.rival).width + 26, y = SAFE_T + 68 + (still - 160 - SAFE_T) * .4; rr(W / 2 - w / 2, y - 14, w, 28, 14, '#fff'); txt(S.rival, W / 2, y + 1, z, INK); }   // 작은 화면에서는 캐릭터와 겹치지 않게 뺀다
   tenant(came || S.versus ? 112 : 146, sheet, good || (S.versus && S.versus.result > 0) || (came && glad) ? 'happy' : came ? 'panic' : 'normal', 1.35); if (came && ask) tenant(248, sheet, glad ? 'happy' : 'normal', 1.35, ask.me); else if (S.versus) tenant(250, sheet, S.versus.result < 0 ? 'happy' : 'normal', 1.35, S.versus.foe.me); else if (came) guest(248, sheet, glad, 1.35); else cat(250, sheet, good ? 'happy' : 'normal', 1.3);
   rr(-EDGE - 4, sheet, W + EDGE * 2 + 8, H, 28, '#fff', INK, 3); g.save(); g.translate(0, sheet);
   txt(S.versus && S.versus.duel && S.versus.duel.bet ? (S.versus.duel.bet === 1 ? '승자독식으로 번 돈' : '환락경기에서 번 돈') : S.versus ? '대결에서 번 돈' : S.ranked ? '순위전에서 번 돈' : S.endless ? '무한모드에서 번 돈' : '이번에 번 돈', 26, 34, 15, MUTE, 'left');
@@ -2990,7 +3003,7 @@ async function loadMode(m, uid, ids) {   // 보통, 무한모드의 순위
 async function showMode(m) {   // 처음 여는 모드만 그때 불러온다
   rankMode = m; drawPanel(); $('page').scrollTop = 0; const b = board;
   if (m === 'ranked' || !b || b.error || (b.modes[m] && !b.modes[m].error)) return;
-  b.modes[m] = null; b.modes[m] = await loadMode(m, b.uid, b.ids); if (b === board && panelOpen() && tab === 'rank' && rankMode === m) drawPanel();
+  b.modes[m] = null; b.modes[m] = await loadMode(m, b.uid, b.ids); if (b.uid && b.modes[m].friends) keepRivals(m, b.modes[m].friends, b.uid); if (b === board && panelOpen() && tab === 'rank' && rankMode === m) drawPanel();
 }
 function givePrize(p) {   // 지난주 보상은 한 번만
   if (!p || !SAVE.lastWeek || SAVE.lastWeek.id !== p.id) return;
@@ -3014,7 +3027,8 @@ async function refreshBoard() {
   const job = ++boardJob; let next;
   try { next = await loadBoard(); } catch (e) { next = { error: true, at: Date.now() }; }
   if (job !== boardJob) return;
-  board = next; if (panelOpen() && tab === 'rank') { drawPanel(); if (!board.error && rankMode !== 'ranked' && !board.modes[rankMode]) showMode(rankMode); if (board.week && $('modal').hidden) givePrize(board.week.prize); }
+  board = next; if (!board.error && board.uid) { keepRivals('ranked', board.friends, board.uid); for (const [m, d] of Object.entries(board.modes)) if (d.friends) keepRivals(m, d.friends, board.uid); }
+  if (panelOpen() && tab === 'rank') { drawPanel(); if (!board.error && rankMode !== 'ranked' && !board.modes[rankMode]) showMode(rankMode); if (board.week && $('modal').hidden) givePrize(board.week.prize); }
 }
 function rankRows(list, from, at) {   // from: 몇 번째 사람부터 줄로 보여 줄지. 앞의 셋은 시상대에 있다
   return list.map((p, i) => { const place = placeIn(list, p); return i < from ? '' : `<div class="rank${p.uid === board.uid ? ' mine' : ''}" data-visit="${esc(p.uid)}"><b class="p${place}">${place}</b><canvas width="156" height="144" data-face="${i}"></canvas><span>${esc(p.nick)}<em>${at === 'friends' && liveText(p.uid) ? `<b style="all:unset;color:#12805a;font-weight:800">${liveText(p.uid)}</b> ${price(p.score)}` : won(p.score)}</em></span>${at === 'friends' && p.uid !== board.uid ? duelButton(p) : addButton(p)}</div>`; }).join('');

@@ -466,10 +466,14 @@ function start(ranked = false, at, lesson = !ranked && !best && !SAVE.learned, e
         happy: 0, comboPop: 0, shown: 0, bump: 0, press: 0, fx: [], pops: [], shut: [], coins: [], shake: 0, reason: '', newBest: false, overAt: 0 };
   for (let i = 0; i < 4; i++) pushRow();
   pop(ranked ? '순위전 시작!' : endless ? '무한모드 시작!' : '정리 시작!', W / 2, TOP + 248, '#ffd43b', 40); ring('start');
-  if (lesson) { S.lesson = 1; S.pops = []; S.cols = [[2, 1, 2, 0], [1, 2, 0, 0], [2, 1, 2, 1]].map(col => col.map((t, i) => ({ t, y: TOP - ROW * (4 - i) }))); }
+  if (lesson) { S.lesson = 1; S.pops = []; S.cols = [[1, 0, 'clock', 0], [1, 2, 2, 0, 0], [0, 1, 1, 2]].map(col => col.map((t, i) => ({ t, y: TOP - ROW * (4 - i) }))); }
 }
-// 처음 하는 사람: 첫 판에서 세 번만 직접 눌러 본다. 그동안 시간은 멈춰 있다
-const LESSON = [null, ['이 양말 서랍을 눌러요', 0], ['양말이 있는 옆줄을 눌러요', 1], ['서랍을 더 꺼내 봐요', -1]];
+// 처음 하는 사람: 첫 판에서 일곱 번 직접 눌러 보며 정리, 콤보, 특수 서랍을 배운다. 그동안 시간은 멈춰 있다
+const LESSON = [null,   // [할 일, 누를 줄(-1은 꺼내기 버튼), 밝힐 첫 칸, 칸 수, 작은 설명]
+  ['이 양말 서랍을 눌러요', 0, 3, 1, '같은 것 3개를 모으면 정리돼요'], ['양말이 있는 옆줄을 눌러요', 1, 3, 2, ''],
+  ['이번엔 장갑을 눌러요', 2, 3, 1, '쉬지 않고 이어서 정리하면 콤보!'], ['장갑이 있는 옆줄을 눌러요', 1, 1, 2, '콤보가 이어질수록 돈을 더 벌어요'],
+  ['검은 서랍은 특별해요. 눌러요', 0, 2, 1, '시계는 시간, 비상금은 돈, 대청소는 싹'], ['옆줄로 옮기면 터져요', 1, 0, 2, ''],
+  ['서랍을 더 꺼내 봐요', -1, 0, 0, '3콤보는 시간 추가, 5콤보는 돈 2배!']];
 function endLesson() { S.lesson = 0; S.sel = null; SAVE.learned = true; store(); pop('이제 시작! 3개씩 착착착', W / 2, TOP + 248, '#ffd43b', 26); }
 function lessonTap(x, y) {
   if (y < SAFE_T + 54) return;
@@ -479,12 +483,12 @@ function lessonTap(x, y) {
   if (c === at && y > TOP - 10 && y < FLOOR + 6) { tapCol(c); S.lesson++; }
 }
 function drawLesson(t, by, bh) {
-  const [text, at] = LESSON[S.lesson], row = S.lesson === 1 ? 3 : 2, box = at < 0 ? [4, by - 4, W - 8, bh + 12] : [colX(at) - 5, rowY(row) - 6, COLW + 10, ROW * (S.lesson === 1 ? 1 : 2) + 8], up = at >= 0;
+  const [text, at, row, rows, more] = LESSON[S.lesson], box = at < 0 ? [4, by - 4, W - 8, bh + 12] : [colX(at) - 5, rowY(row) - 6, COLW + 10, ROW * rows + 8], up = at >= 0;
   g.beginPath(); g.rect(-60, TOP - 8, W + 120, H); g.roundRect ? g.roundRect(...box, 16) : g.rect(...box); g.fillStyle = '#1d1b26a8'; g.fill('evenodd');
   rr(...box, 16, null, SUN, 4);
   const bob = Math.abs(Math.sin(t * 4)) * 7, x = box[0] + box[2] / 2, tip = up ? box[1] + box[3] + 10 + bob : box[1] - 10 - bob, d = up ? 1 : -1;
   shape(`M${x} ${tip}L${x - 13} ${tip + 18 * d}H${x + 13}Z`, SUN, 3);
-  font(20, 'center'); const w = g.measureText(text).width + 34, cx = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, x)), y = tip + 40 * d; rr(cx - w / 2, y - 22, w, 44, 22, SUN, INK, 3); txt(text, cx, y + 1, 20, INK);
+  font(15, 'center'); const sub = more ? g.measureText(more).width : 0; font(20, 'center'); const w = Math.max(g.measureText(text).width, sub) + 34, cx = Math.max(w / 2 + 8, Math.min(W - w / 2 - 8, x)), y = tip + (more ? 50 : 40) * d; rr(cx - w / 2, y - (more ? 33 : 22), w, more ? 66 : 44, 22, SUN, INK, 3); txt(text, cx, y + (more ? -11 : 1), 20, INK); if (more) txt(more, cx, y + 16, 15, INK);
   rr(W - 104, TOP - 48, 90, 30, 15, '#fff', INK, 2.4); txt('건너뛰기', W - 59, TOP - 32, 13, INK);
 }
 // 특수 서랍이 처음 맨 아래에 나오면 쓰는 법을 말풍선으로 알려 준다. 한 번 열어 보면 그 종류는 다시 안 나온다
@@ -621,75 +625,39 @@ function tapCol(c) {
 }
 // ---- 대결: 블럭을 정리하면 게이지가 차고, 다 차면 상대에게 X서랍 2개를 보낸다 ----
 // X서랍은 옮길 수 없고, 바로 옆이나 바로 아래에서 3개가 정리될 때 함께 깨진다
-const FOES = [{ name: '느긋한 이웃', level: '쉬움', every: 2.6, deep: 2, miss: .15 }, { name: '깔끔한 이웃', level: '보통', every: 1.7, deep: 3, miss: .06 }, { name: '정리 달인', level: '어려움', every: 1, deep: 3, miss: .02 }];
 function breakX(cols, c, n) {   // c줄 맨 아래에서 n개가 막 정리된 뒤에 부른다. 깨진 [줄, 자리, 서랍]을 돌려준다
   const from = cols[c].length, hit = []; for (let i = from - 1; i >= 0 && cols[c][i].t === 'x'; i--) hit.push([c, i]);
   for (const d of [c - 1, c + 1]) if (cols[d]) for (let i = from + n - 1; i >= from; i--) if (cols[d][i] && cols[d][i].t === 'x') hit.push([d, i]);
   return hit.map(([d, i]) => [d, i, cols[d].splice(i, 1)[0]]);   // 아래에서부터 빼므로 자리가 밀리지 않는다
 }
-function startVersus(level) {
-  start(false, undefined, false, true); for (const k in B) B[k] = 0;   // 아이템과 집 효과 없이 같은 조건으로 겨룬다
-  const me = Object.fromEntries(Object.keys(PARTS).map(k => [k, Math.floor(Math.random() * PARTS[k][1].length)]));
-  S.versus = { level, gauge: 0, sent: 0, got: 0, queue: [], foe: { ...FOES[level], me, cols: [[], [], []], tidied: 0, gauge: 0, queue: [], pushT: vsEvery(), moveT: 2, hurt: 0 } };
-  for (let i = 0; i < 4; i++) foeRow(S.versus.foe);
-  S.beat = true; S.mile = MILES.length; S.pops = []; pop('대결 시작!', W / 2, TOP + 248, '#ffd43b', 40);
-}
 function charge(n) {
-  const v = S.versus; v.gauge += n;
-  while (v.gauge >= VS_NEED) { v.gauge -= VS_NEED; v.sent++; v.foe.queue.push(VS_WARN); pop('X서랍 공격!', W / 2, TOP + 150, '#ffd43b', 30); ring('broom'); }
+  const v = S.versus; v.gauge += n; if (v.gauge >= VS_NEED) { v.foe.hurt = .6; setTimeout(() => duelSync(v.duel)); }
+  while (v.gauge >= VS_NEED) { v.gauge -= VS_NEED; v.sent++;  pop('X서랍 공격!', W / 2, TOP + 150, '#ffd43b', 30); ring('broom'); }
 }
 const dropX = cols => { const skip = Math.floor(Math.random() * 3); cols.forEach((col, c) => { if (c !== skip) col.unshift({ t: 'x', y: TOP - ROW }); }); };   // 세 줄 가운데 두 줄에 하나씩
 const stuckX = cols => cols.some(col => col.length) && cols.every(col => !col.length || col[col.length - 1].t === 'x');   // 맨 아래가 모두 X라 옮길 것이 없는 때. 이때는 저절로 깨 준다
-function foeRow(f) {
-  for (const col of f.cols) { let t; do t = pickKind(f.tidied); while (col.length > 1 && col[0].t === t && col[1].t === t); col.unshift({ t }); }
-}
-function tidyUp(cols) {   // 이어진 3개를 모두 정리하고 정리한 개수를 돌려준다
-  let sum = 0, again = true;
-  while (again) { again = false; for (let c = 0; c < 3; c++) { const n = runLength(cols[c]); if (n >= 3) { cols[c].length -= n; breakX(cols, c, n); sum += n; again = true; } } }
-  return sum;
-}
-function foeThink(cols, deep) {   // 몇 수 앞까지 옮겨 보고 가장 나은 첫 수를 고른다
-  const look = cols.reduce((v, col) => v - Math.max(0, col.length - 6) ** 2 * .06 + (runLength(col) === 2 ? .25 : 0), 0);
-  let best = [deep ? -1e9 : look, null]; if (!deep) return best;
-  for (let a = 0; a < 3; a++) { const b = cols[a][cols[a].length - 1]; if (!b || b.t === 'x') continue;
-    for (let c = 0; c < 3; c++) { if (c === a || cols[c].length >= MAX_ROWS) continue;
-      const next = cols.map(x => x.slice()); next[c].push(next[a].pop()); const got = tidyUp(next), v = got + .8 * foeThink(next, deep - 1)[0] + Math.random() * .05; if (v > best[0]) best = [v, [a, c]]; } }
-  return best[1] ? best : [look, null];
-}
 function versusTick(dt) {
   const v = S.versus, f = v.foe; f.hurt = Math.max(0, f.hurt - dt);
   const fall = q => { for (let i = 0; i < q.length; i++) q[i] -= dt; if (q.length && q[0] <= 0) { q.shift(); return true; } return false; };
   if (fall(v.queue)) { dropX(S.cols); v.got++; S.shake = .3; ring('stuck'); buzz(40); if (v.got < 3) pop('옆에서 3개를 정리하면 깨져요', W / 2, TOP + 120, '#fffdf5', 19); if (S.cols.some(col => col.length > MAX_ROWS)) return end('lose'); }
-  if (fall(f.queue)) { dropX(f.cols); f.hurt = .6; }
-  if ((f.pushT -= dt) <= 0 || f.cols.reduce((n, col) => n + col.length, 0) < 6) { foeRow(f); f.pushT = vsEvery(); }
-  if ((f.moveT -= dt) <= 0) {
-    f.moveT = f.every * (.7 + Math.random() * .6); const c = f.cols, any = Math.floor(Math.random() * 3), to = (any + 1 + Math.floor(Math.random() * 2)) % 3, last = c[any][c[any].length - 1];
-    const move = Math.random() < f.miss ? (last && last.t !== 'x' && c[to].length < MAX_ROWS ? [any, to] : null) : foeThink(c, f.deep)[1];
-    if (move) { c[move[1]].push(c[move[0]].pop()); const n = tidyUp(c); if (n) { f.tidied += n; f.gauge += n; f.pushT = Math.min(vsEvery(), f.pushT + PUSH_REST); while (f.gauge >= VS_NEED) { f.gauge -= VS_NEED; v.queue.push(VS_WARN); pop('X서랍이 와요!', W / 2, TOP + 60, RED, 24); ring('tick'); } } }
-  }
-  if (stuckX(f.cols)) f.cols.forEach(col => col.pop());
   if (stuckX(S.cols)) { S.sel = null; for (let i = 0; i < 3; i++) if (S.cols[i].length) shutBottom(i, 1); pop('막혀서 X가 깨졌어요!', W / 2, TOP + 200, '#fffdf5', 20); for (let i = 0; i < 3; i++) resolve(i); }
-  if (f.cols.some(col => col.length > MAX_ROWS)) return end('win');
-  if (S.elapsed >= VS_TIME) end(S.tidied > f.tidied ? 'win' : S.tidied < f.tidied ? 'lose' : 'draw');
+  if (S.elapsed >= VS_TIME) end('time');
 }
 function drawFoe(mood) {   // 상대의 서랍장을 작게 보여 준다
   const f = S.versus.foe, x = 302, h = 60, y = TOP - 18 - h, high = Math.max(...f.cols.map(c => c.length));
   tenant(254, TOP - 10, f.hurt > 0 || high >= MAX_ROWS - 2 ? 'panic' : 'normal', .74 + ROOMY * .1, f.me);
   g.save(); if (f.hurt > 0) g.translate((Math.random() - .5) * 5, 0); rr(x, y, 50, h + 3, 6, '#fff', f.hurt > 0 || high >= MAX_ROWS - 2 ? RED : INK, 2.4);
-  f.cols.forEach((col, c) => col.slice(0, MAX_ROWS).forEach((b, i) => { g.fillStyle = b.t === 'x' ? '#77727f' : KINDS[b.t].c; g.fillRect(x + 3.5 + c * 14.7, y + 2.5 + i * 4.85, 13.5, 4); if (b.t === 6) { g.strokeStyle = '#b9b2a4'; g.lineWidth = .7; g.strokeRect(x + 3.5 + c * 14.7, y + 2.5 + i * 4.85, 13.5, 4); } })); g.restore();
+  f.cols.forEach((col, c) => col.slice(0, MAX_ROWS).forEach((b, i) => { g.fillStyle = b.t === 'x' ? '#77727f' : KINDS[b.t] ? KINDS[b.t].c : INK; g.fillRect(x + 3.5 + c * 14.7, y + 2.5 + i * 4.85, 13.5, 4); if (b.t === 6) { g.strokeStyle = '#b9b2a4'; g.lineWidth = .7; g.strokeRect(x + 3.5 + c * 14.7, y + 2.5 + i * 4.85, 13.5, 4); } })); g.restore();
   rr(229, TOP - 34, 50, 22, 11, INK); txt(`${f.tidied}개`, 254, TOP - 22.5, 13, '#fff');
-}
-function askVersus() {
-  modal('<h4>대결 연습</h4>블럭 12개를 정리할 때마다 상대에게 X서랍 2개를 보내요. X서랍은 옮길 수 없고, 옆이나 아래에서 3개를 정리하면 함께 깨져요.<div class="toggles">' + FOES.map((f, i) => `<button data-foe="${i}">${f.name}<small>${f.level}</small></button>`).join('') + '</div>', [['닫기', null, 'white']]);
-  $('modal').querySelectorAll('[data-foe]').forEach(b => { b.onclick = () => { $('modal').hidden = true; startVersus(Number(b.dataset.foe)); }; });
 }
 function quit() {   // 중간에 그만두고 홈으로. 그때까지 번 돈은 지갑에 들어간다
   S.mode = 'play'; end(''); showRoom();
 }
 function end(reason) {
   if (S.mode !== 'play') return;
+  const d = S.versus && S.versus.duel; if (d && !d.final && duelOver(d, reason)) return;
   dropRun();
-  if (S.versus) { S.versus.result = reason === 'win' ? 1 : reason === 'draw' ? 0 : -1; reason = ['아쉽게 졌어요', '비겼어요!', '대결에서 이겼어요!'][S.versus.result + 1]; }
+  if (S.versus) { S.versus.result = reason === 'win' ? 1 : reason === 'draw' ? 0 : -1; if (d && stakeOf(d.bet)) { SAVE.wallet += stakeOf(d.bet) * (S.versus.result + 1); } if (d && d.bet) { d.mine = S.score; S.score = S.versus.result > 0 ? S.score + d.foeMoney : S.versus.result < 0 ? 0 : S.score; } reason = ['아쉽게 졌어요', '비겼어요!', '대결에서 이겼어요!'][S.versus.result + 1]; if (d && d.cut) reason = { net: '연결이 끊겨서 졌어요', busy: '서버가 바빠서 비겼어요', none: '상대가 들어오지 않았어요' }[d.cut]; else if (d && d.gone && S.versus.result > 0) reason = '상대가 나가서 이겼어요!'; }
   S.mode = 'over'; S.reason = reason; S.overAt = performance.now(); S.sel = null; S.pops = [];
   S.newBest = !S.versus && S.score > (S.endless ? SAVE.endless.score : S.ranked ? SAVE.rank : SAVE.normal);
   if (S.versus) { if (S.versus.result > 0) confetti(); }
@@ -697,7 +665,7 @@ function end(reason) {
   else { if (!S.ranked) SAVE.normal = Math.max(SAVE.normal, S.score); if (S.score > best) { best = S.score; save('drawer-best', best); } }
   total += S.score; save('drawer-total', total); SAVE.wallet += S.score;
   S.bags = festEarn(S.tidied);
-  const d = today(); if (S.elapsed >= 20) d.plays++; d.clears += S.clears; d.combo = Math.max(d.combo, S.maxCombo);
+  const t = today(); if (S.elapsed >= 20) t.plays++; t.clears += S.clears; t.combo = Math.max(t.combo, S.maxCombo);
   if (S.ranked) { SAVE.rank = Math.max(SAVE.rank, S.score); const w = week(); w.score = Math.max(w.score, S.score); }
   store(); report(); if (S.ranked || S.newBest) { board = null; syncMe().catch(() => {}); }
   if (S.newBest) confetti();
@@ -874,7 +842,7 @@ function act(x, y) {
   if (S.mode === 'over' && (!ready() || (quick && (now - S.overAt < 3500 || now - shotAt < 1500)))) return;   // '서랍 더 꺼내기'를 두드리던 손이 '홈으로'를 누르지 않게, 잠깐 쉰 뒤의 누름만 받는다
   if (S.mode !== 'play') { const b = hits.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); if (b) b.run(); else if (tab === 'deco' && S.mode === 'title') grab(x, y); return; }
   if (x < 60 && y < SAFE_T + 54) { pauseFor(''); return; }
-  if (S.hold > 0) return;
+  if (S.hold > 0 || S.frozen) return;
   if (S.lesson) return lessonTap(x, y);
   if (y > FLOOR + 6) return pullRow();
   if (y > TOP - 10) tapCol(Math.max(0, Math.min(2, Math.floor(x / (W / 3)))));
@@ -892,7 +860,7 @@ addEventListener('keydown', e => {
   if ($('panel').classList.contains('photo')) { if (e.key === 'Escape') closeShot(); return; }
   if (panelOpen()) { if (e.key === 'Escape') ($('modal').hidden ? $('close') : $('modal').querySelector('.acts button:last-child') || $('modal')).click(); return; }
   if (e.repeat || e.target.closest('button,input,textarea')) return;
-  if (S.mode === 'play' && S.hold > 0 && e.key !== 'Escape') return;
+  if (S.mode === 'play' && (S.hold > 0 || S.frozen) && e.key !== 'Escape') return;
   const c = { '1': 0, '2': 1, '3': 2, ArrowLeft: 0, ArrowDown: 1, ArrowRight: 2 }[e.key];
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.mode === 'play') { if (!S.lesson) pullRow(); } else if (S.mode === 'pause') S.mode = 'play'; else if (S.mode === 'title' && tab === 'home') start(); else if (S.mode === 'over' && ready()) again(); }
   else if (e.key === 'Escape' && S.mode === 'play') pauseFor(''); else if (e.key === 'Escape' && S.mode === 'pause') S.mode = 'play';
@@ -935,7 +903,7 @@ function update(dt) {
   if (S.mode === 'play' && S.score >= MILES[S.mile || 0]) { while (S.score >= MILES[S.mile || 0]) S.mile = (S.mile || 0) + 1; pop(`${price(MILES[S.mile - 1])} 돌파!`, W / 2, TOP + 104, '#ffd43b', 30); throwCoins(W / 2, TOP + 104, 8); ring('cash'); }
   if (S.mode === 'play' && !S.beat && bestNow() > 0 && S.score > bestNow()) { S.beat = true; pop('내 최고 기록 넘었다!', W / 2, TOP + 164, '#ffd43b', 22); ring('best'); }   // 한 판에 한 번만
   if (S.score !== undefined) S.shown += (S.score - S.shown) * Math.min(1, dt * 9);
-  if (S.mode !== 'play') return;
+  if (S.mode !== 'play' || S.frozen) return;
   if (S.lesson) return;
   if (performance.now() - runAt > 2000) keepRun();
   if (S.time < 6 && Math.ceil(S.time) !== Math.ceil(S.time - dt)) ring('tick');
@@ -944,7 +912,7 @@ function update(dt) {
   S.comboPop = Math.max(0, S.comboPop - dt * 5);
   S.comboT -= dt; if (S.comboT <= 0) S.combo = 0;
   if (S.time <= 0) { S.time = 0; return end('손님이 왔어요!'); }
-  if (S.versus) { versusTick(dt); if (S.mode !== 'play') return; }
+  if (S.versus) { versusTick(dt); if (S.mode !== 'play' || S.frozen) return; }
   if (S.pushT <= 0 || S.cols[0].length + S.cols[1].length + S.cols[2].length < 6) pushRow();
 }
 
@@ -1501,15 +1469,17 @@ function render() {
   if (S.lesson && S.mode === 'play') drawLesson(t, by, bh);
   if (S.mode === 'pause') renderPause(home); else if (S.mode === 'over') renderResult(t);
   if (S.mode !== 'pause') drawFx();
-  if (S.mode === 'play' && S.hold > 0) drawHold();
+  if (S.mode === 'play' && (S.hold > 0 || S.frozen)) drawHold();
   g.restore();
 }
 function drawHold() {   // 저절로 멈췄다가 이어질 때, 셋을 세는 동안 이유도 함께 보여 준다
   const y = TOP + 190; g.globalAlpha = .5; g.fillStyle = INK; g.fillRect(-60, TOP - 8, W + 120, FLOOR - TOP + 8); g.globalAlpha = 1;
+  if (S.frozen) { rr(44, y - 46, W - 88, 92, 24, '#fff', INK, 3); txt('내 판이 끝났어요', W / 2, y - 14, 20, INK); txt('상대의 결과를 기다리고 있어요', W / 2, y + 18, 14, MUTE); return; }
+  if (S.why === 'duel') { rr(44, y - 78, W - 88, 156, 24, '#fff', INK, 3); txt(`${S.versus.foe.name}님과 대결!`, W / 2, y - 46, 20, INK); txt(Math.ceil(S.hold), W / 2, y + 8, 54, INK); txt(stakeOf(S.versus.duel.bet) ? `판돈 ${price(stakeOf(S.versus.duel.bet) * 2)}이 걸렸어요` : S.versus.duel.bet ? '이긴 사람이 수익을 모두 가져가요' : '수익은 각자 가져요', W / 2, y + 54, 14, MUTE); return; }
   rr(44, y - 78, W - 88, 156, 24, '#fff', INK, 3); txt(S.why === 'crash' ? '게임이 다시 열렸어요' : '화면이 가려졌어요', W / 2, y - 46, 20, INK); txt(Math.ceil(S.hold), W / 2, y + 8, 54, INK); txt('곧 이어서 시작해요', W / 2, y + 54, 14, MUTE);
 }
 const clockText = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`, longText = n => n < 60 ? `${Math.floor(n)}초` : `${Math.floor(n / 60)}분 ${Math.floor(n % 60)}초`;
-const again = () => S.versus ? startVersus(S.versus.level) : start(S.ranked, S.quest && !S.quest.done ? S.quest.at : undefined, undefined, S.endless);   // 못 들어준 부탁은 이어서 도전
+const again = () => S.versus ? (openPanel('rank'), askDuel()) : start(S.ranked, S.quest && !S.quest.done ? S.quest.at : undefined, undefined, S.endless);   // 못 들어준 부탁은 이어서 도전
 function renderPause(home) {
   const sheet = H - SAFE_B - 424;
   hits = []; chrome(home.wall); g.fillStyle = home.wall; g.fillRect(-60, -10, W + 120, H + 20); 
@@ -1520,7 +1490,7 @@ function renderPause(home) {
   else if (S.endless) [['시간 제한', '없음'], ['끝나는 때', '서랍이 넘칠 때'], ['서랍 속도', '조금씩 빨라져요'], ['시계 서랍 옮기기', `서랍 ${trim(CALM + B.clock)}초 멈춤`], ['내 최고 기록', won(SAVE.endless.score)]].forEach(([a, n], i) => { const y = sheet + 107 + i * 31; txt(a, 26, y, 16, INK, 'left'); txt(n, W - 26, y, 16, INK, 'right'); });
   else [['착착착 할 때마다', TIME_CLEAR], ['3콤보 만들기', TIME_COMBO3], ['5콤보마다', TIME_COMBO5], ['한 줄 싹 비우기', TIME_EMPTY], ['시계 서랍 옮기기', trim(TIME_CLOCK + B.clock)]].forEach(([a, n], i) => { const y = sheet + 107 + i * 31; txt(a, 26, y, 16, INK, 'left'); txt(`+${n}초`, W - 26, y, 17, INK, 'right'); });
   button(24, sheet + 266, W - 48, 56, SUN, 0); txt('이어하기', W / 2, sheet + 295, 22, INK); hit(24, sheet + 262, W - 48, 68, () => { S.mode = 'play'; S.back = false; });
-  txt('그만하고 홈으로', W / 2, sheet + 358, 17, INK); txt(`지금까지 번 ${S.score.toLocaleString()}원은 지갑에 들어가요`, W / 2, sheet + 386, 13, MUTE); hit(60, sheet + 338, W - 120, 60, quit);
+  txt('그만하고 홈으로', W / 2, sheet + 358, 17, INK); txt(S.versus && S.versus.duel ? (stakeOf(S.versus.duel.bet) ? '그만두거나 20초 넘게 멈추면 지고, 모두 잃어요' : S.versus.duel.bet ? '그만두거나 20초 넘게 멈추면 지고, 번 돈도 못 받아요' : '그만두거나 20초 넘게 멈추면 져요') : `지금까지 번 ${S.score.toLocaleString()}원은 지갑에 들어가요`, W / 2, sheet + 386, 13, MUTE); hit(60, sheet + 338, W - 120, 60, quit);
 }
 function renderResult(t) {
   const since = performance.now() - S.overAt, a = Math.min(1, since / 380), up = (1 - a) ** 3, good = S.newBest, back = good ? SUN : HOMES[S.home].wall, sheet = H - SAFE_B - 420 + up * 460;
@@ -1529,12 +1499,12 @@ function renderResult(t) {
   txt(!came ? S.reason : ask ? (glad ? '부탁을 들어줬어요!' : '다음엔 꼭 부탁해요!') : glad ? '손님이 감탄했어요!' : '손님이 조금 놀랐어요', W / 2, SAFE_T + 34 + (still - 160 - SAFE_T) * .4, 27, INK);
   tenant(came || S.versus ? 112 : 146, sheet, good || (S.versus && S.versus.result > 0) || (came && glad) ? 'happy' : came ? 'panic' : 'normal', 1.35); if (came && ask) tenant(248, sheet, glad ? 'happy' : 'normal', 1.35, ask.me); else if (S.versus) tenant(250, sheet, S.versus.result < 0 ? 'happy' : 'normal', 1.35, S.versus.foe.me); else if (came) guest(248, sheet, glad, 1.35); else cat(250, sheet, good ? 'happy' : 'normal', 1.3);
   rr(-EDGE - 4, sheet, W + EDGE * 2 + 8, H, 28, '#fff', INK, 3); g.save(); g.translate(0, sheet);
-  txt(S.versus ? '대결에서 번 돈' : S.ranked ? '순위전에서 번 돈' : S.endless ? '무한모드에서 번 돈' : '이번에 번 돈', 26, 34, 15, MUTE, 'left');
-  if (S.versus) txt(`상대: ${S.versus.foe.name}`, W - 26, 34, 14, MUTE, 'right');
+  txt(S.versus && S.versus.duel && S.versus.duel.bet ? (S.versus.duel.bet === 1 ? '승자독식으로 번 돈' : '환락경기에서 번 돈') : S.versus ? '대결에서 번 돈' : S.ranked ? '순위전에서 번 돈' : S.endless ? '무한모드에서 번 돈' : '이번에 번 돈', 26, 34, 15, MUTE, 'left');
+  if (S.versus) txt(`${S.versus.foe.name}`, W - 26, 34, 14, MUTE, 'right');
   else if (good) { rr(W - 112, 19, 86, 29, 14.5, RED); txt('최고 기록', W - 69, 34.5, 15, '#fff'); } else { const top = bestNow(), near = S.score < top && S.score >= top * .7; txt(near ? `최고 기록까지 ${(top - S.score).toLocaleString()}원` : `최고 ${top.toLocaleString()}원`, W - 26, 34, 14, near ? INK : MUTE, 'right'); }   // 거의 다 왔을 때만 남은 만큼을 보여 준다
   const money = Math.round(S.shown).toLocaleString(), size = money.length > 10 ? 38 : money.length > 8 ? 42 : 52; txt(money, 24, 80, size, INK, 'left'); font(size, 'left'); const mw = g.measureText(money).width; txt('원', 28 + mw, 87, 25, INK, 'left');
   g.fillStyle = LANE; g.fillRect(26, 116, W - 52, 1.5);
-  (S.versus ? [['내가 정리한 블럭', `${S.tidied}개`], ['상대가 정리한 블럭', `${S.versus.foe.tidied}개`], ['보낸 공격 / 받은 공격', `${S.versus.sent}번 / ${S.versus.got}번`], ['걸린 시간', longText(S.elapsed)]] : [['정리한 블럭', `${S.tidied.toLocaleString()}개${S.bags ? ` · 복주머니 +${S.bags}` : ''}`], ['가장 긴 콤보', `${S.maxCombo}콤보`], [S.endless ? '버틴 시간' : '정리한 시간', S.endless ? longText(S.elapsed) : `${Math.floor(S.elapsed)}초`], S.endless ? ['가장 오래 버틴 시간', longText(SAVE.endless.time)] : ask ? [`${ask.name}의 부탁`, ask.done ? `완료 +${price(ask.pay)}${ask.bonus ? ' · 뽑기권 1장' : ''}` : `${askShort(ask)} ${ask.n} / ${ask.need}`] : ['그중 늘린 시간', `+${Math.round(S.gained)}초`]]).forEach(([k, v], i) => { txt(k, 26, 134 + i * 24, 15, MUTE, 'left'); txt(v, W - 26, 134 + i * 24, 17, INK, 'right'); });
+  (S.versus ? [['내가 정리한 블럭', `${S.tidied}개`], ['상대가 정리한 블럭', `${S.versus.foe.tidied}개`], ['보낸 공격 / 받은 공격', `${S.versus.sent}번 / ${S.versus.got}번`], S.versus.duel && stakeOf(S.versus.duel.bet) ? ['판돈', S.versus.result ? `${S.versus.result > 0 ? '+' : '-'}${price(stakeOf(S.versus.duel.bet))}` : '돌려받음'] : S.versus.duel && S.versus.duel.bet && S.versus.result ? S.versus.result > 0 ? ['상대에게서 가져온 돈', won(S.versus.duel.foeMoney)] : ['못 받은 내 정리수익', won(S.versus.duel.mine)] : ['걸린 시간', longText(S.elapsed)]] : [['정리한 블럭', `${S.tidied.toLocaleString()}개${S.bags ? ` · 복주머니 +${S.bags}` : ''}`], ['가장 긴 콤보', `${S.maxCombo}콤보`], [S.endless ? '버틴 시간' : '정리한 시간', S.endless ? longText(S.elapsed) : `${Math.floor(S.elapsed)}초`], S.endless ? ['가장 오래 버틴 시간', longText(SAVE.endless.time)] : ask ? [`${ask.name}의 부탁`, ask.done ? `완료 +${price(ask.pay)}${ask.bonus ? ' · 뽑기권 1장' : ''}` : `${askShort(ask)} ${ask.n} / ${ask.need}`] : ['그중 늘린 시간', `+${Math.round(S.gained)}초`]]).forEach(([k, v], i) => { txt(k, 26, 134 + i * 24, 15, MUTE, 'left'); txt(v, W - 26, 134 + i * 24, 17, INK, 'right'); });
   const next = HOMES[SAVE.home + 1]; rr(20, 222, W - 40, 62, 18, GROUND);
   if (next) { const now = Math.min(1, SAVE.wallet / next.price), was = Math.max(0, Math.min(1, (SAVE.wallet - S.score) / next.price)); txt(now >= 1 ? `${next.to} 이사할 수 있어요!` : `${next.name}까지 ${Math.floor(now * 100)}%`, 36, 243, 16, INK, 'left'); txt(`+${((now - was) * 100).toFixed(now - was < .1 ? 1 : 0)}%`, W - 36, 243, 14, MUTE, 'right'); gauge(36, 261, W - 72, 9, was + (now - was) * Math.min(1, Math.max(0, (since - 500) / 700)), SUN, '#ddd7ca'); gauge(36, 261, W - 72, 9, was, INK, 'transparent'); }
   else txt('꿈의 집에 살고 있어요', W / 2, 254, 16, INK);
@@ -1675,7 +1645,7 @@ async function signInNow() {
     try {
       const r = await call(`https://securetoken.googleapis.com/v1/token?key=${FB.key}`, `grant_type=refresh_token&refresh_token=${encodeURIComponent(a.refresh)}`);
       a = { ...a, id: r.id_token, refresh: r.refresh_token, until: Date.now() + 3300e3 }; save('drawer-auth', JSON.stringify(a)); return a;
-    } catch (e) { if (e.status !== 400) throw e; SAVE.code = newCode(); SAVE.sent = ''; store(); }   // 계정이 사라졌으면 새로 만든다
+    } catch (e) { if (e.status !== 400) throw e; if (SAVE.code) SAVE.code = newCode(); SAVE.sent = ''; store(); }   // 계정이 사라졌으면 새로 만든다
   }
   const r = await call(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB.key}`, { returnSecureToken: true });
   a = { project: FB.project, uid: r.localId, id: r.idToken, refresh: r.refreshToken, until: Date.now() + 3300e3 }; save('drawer-auth', JSON.stringify(a)); return a;
@@ -1794,7 +1764,7 @@ function drawRank(page) {
   const gone = ok && at === 'friends' && !ranked && data ? board.friends.filter(p => p.uid !== board.uid && !list.some(q => q.uid === p.uid)) : [], restRows = gone.map((p, i) => `<div class="rank"><b>-</b><canvas width="156" height="144" data-rest="${i}"></canvas><span>${esc(p.nick)}<em>기록 없음</em></span><button data-unfriend="${esc(p.uid)}" aria-label="${esc(p.nick)} 친구 빼기">빼기</button></div>`).join('');
   const many = ok && at === 'friends' && SAVE.code ? `<p class="note" style="margin:0 2px 10px">내 친구 ${board.friends.filter(p => p.uid !== board.uid).length}명</p>` : '';
   const typed = $('friendCode') ? $('friendCode').value : '';
-  page.innerHTML = top + `<div class="row"><p>대결 연습<span>X서랍을 보내 상대 서랍을 채워요</span></p><button class="btn" data-act="versus">시작</button></div>` + join + `<div class="switch">${weekOff || !ranked ? '' : `<button data-rank="week" aria-pressed="${at === 'week'}">이번 주</button>`}<button data-rank="all" aria-pressed="${at === 'all'}">${weekOff || !ranked ? '전국 순위' : '역대 최고'}</button><button data-rank="friends" aria-pressed="${at === 'friends'}">${weekOff || !ranked ? '친구 순위' : '친구'}</button></div>` + (at === 'week' ? '<p class="note">월요일마다 새로 시작해요. 끝나면 3위까지 뽑기권 3장, 10위까지 2장, 참여한 모두에게 1장을 드려요.</p>' : '') + (at === 'friends' ? friendBox + many : '') + body + restRows + about + (SAVE.code ? '<button class="quiet" data-act="leave">순위에서 내 기록 지우기</button>' : '');
+  page.innerHTML = top + `<div class="row"><p>친구와 대결<span>방 번호로 만나 동시에 겨뤄요</span></p><button class="btn" data-act="duel">시작</button></div>` + join + `<div class="switch">${weekOff || !ranked ? '' : `<button data-rank="week" aria-pressed="${at === 'week'}">이번 주</button>`}<button data-rank="all" aria-pressed="${at === 'all'}">${weekOff || !ranked ? '전국 순위' : '역대 최고'}</button><button data-rank="friends" aria-pressed="${at === 'friends'}">${weekOff || !ranked ? '친구 순위' : '친구'}</button></div>` + (at === 'week' ? '<p class="note">월요일마다 새로 시작해요. 끝나면 3위까지 뽑기권 3장, 10위까지 2장, 참여한 모두에게 1장을 드려요.</p>' : '') + (at === 'friends' ? friendBox + many : '') + body + restRows + about + (SAVE.code ? '<button class="quiet" data-act="leave">순위에서 내 기록 지우기</button>' : '');
   if ($('friendCode')) { $('friendCode').value = typed; $('addFriend').onsubmit = e => { e.preventDefault(); addFriend($('friendCode').value); }; }
   const main = g; page.querySelectorAll('[data-face]').forEach(c => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(26, 50, 'still', .5, { ...list[c.dataset.face].me, still: true }); });
   page.querySelectorAll('[data-rest]').forEach(c => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(26, 50, 'still', .5, { ...gone[c.dataset.rest].me, still: true }); });
@@ -1825,6 +1795,127 @@ function askLeave() {
       await store1('/players/' + a.uid, null, 'DELETE', a.id); SAVE.modeSent = {}; SAVE.code = ''; SAVE.sent = ''; SAVE.weeks = []; SAVE.lastWeek = null; week().sent = ''; store(); board = null; drawPanel(); await refreshBoard(); say('지웠어요'); }
     catch (e) { say('지우지 못했어요', '인터넷 연결을 확인하고 다시 눌러주세요.'); }
   }, 'red'], ['취소', null, 'white']]);
+}
+// ---- 친구와 대결: 방 번호로 만나 같은 시간에 겨룬다. 서버에는 서로의 상태만 2초쯤마다 적고 읽는다 ----
+// bet: 0 친선경기(번 돈은 각자), 1 승자독식(이긴 사람이 둘이 번 돈을 모두), 100 이상 환락경기(그만큼의 만원을 각자 걸고 이긴 사람이 양쪽 판돈과 둘의 정리수익을 모두 갖는다)
+const DUEL_BEAT = 1800, DUEL_QUIET = 10, SIGNS = { x: 'x', cash: 'm', clock: 'k', broom: 'b' }, SIGN_OF = { x: 'x', m: 'cash', k: 'clock', b: 'broom' };   // DUEL_QUIET: 상대 소식이 이만큼 연달아 없으면 나간 것으로 본다
+let duel = null;
+const nap = ms => new Promise(r => setTimeout(r, ms)), str = v => ({ stringValue: v }), sidePath = (d, uid) => `/rooms/${d.no}/sides/${uid}`;
+const meMap = () => ({ mapValue: { fields: Object.fromEntries(Object.entries(cleanMe(SAVE.me)).map(([k, v]) => [k, int(v)])) } });
+const STAKES = [100, 500, 1000, 2000], stakeOf = bet => bet >= 100 ? bet * 10000 : 0;
+const duelName = bet => bet >= 100 ? `환락경기 · 판돈 ${price(stakeOf(bet))}` : bet ? '승자독식경기' : '친선경기';
+const duelRule = bet => bet >= 100 ? `각자 ${price(stakeOf(bet))}씩 걸고, 이긴 사람이 판돈 ${price(stakeOf(bet) * 2)}과 둘의 정리수익을 모두 가져가요. 지거나 그만두면 판돈과 정리수익을 잃어요.` : bet ? '이긴 사람이 둘의 정리수익을 모두 가져가요. 지면 이번 판의 정리수익은 못 받아요.' : '이기든 지든 정리수익은 각자 가져요.';
+function askDuel() {
+  if (!online()) return say('친구와 대결할 수 없어요', '서버에 연결되어 있지 않아요.');
+  if (!SAVE.nick) return modal('<h4>닉네임을 먼저 정해요</h4>친구에게 보일 이름이 필요해요.', [['정하기', () => openPanel('me')], ['닫기', null, 'white']]);
+  modal('<h4>친구와 대결</h4>방을 만들고 번호를 친구에게 알려 주세요. 닉네임과 캐릭터가 상대에게 보여요.<div class="toggles"><button data-bet="0" style="background:#fff">친선경기<small>수익은 각자</small></button><button data-bet="1" style="background:#fff">승자독식경기<small>수익을 모두</small></button><button data-bet="2" style="background:#fff">환락경기<small>판돈 걸기</small></button></div><form id="joinDuel" style="display:flex;gap:8px;margin-top:14px"><input id="roomNo" inputmode="numeric" maxlength="6" placeholder="받은 번호 6자리" aria-label="방 번호" autocomplete="off" style="flex:1;min-width:0;box-sizing:border-box;border:0;border-radius:14px;padding:10px 13px;background:#fff;color:inherit;font:inherit;font-size:17px"><button class="btn">참가</button></form>', [['닫기', null, 'white']]);
+  $('modal').querySelectorAll('[data-bet]').forEach(b => { b.onclick = () => b.dataset.bet === '2' ? askStake() : makeRoom(Number(b.dataset.bet)); });
+  $('joinDuel').onsubmit = e => { e.preventDefault(); findRoom($('roomNo').value.trim()); };
+}
+function askStake() {
+  modal(`<h4>환락경기</h4>둘이 같은 판돈을 걸어요. 이긴 사람이 양쪽 판돈과 정리수익을 모두 가져가요. 지거나 그만두면 모두 잃어요.<div class="toggles">${STAKES.map(n => `<button data-stake="${n}" style="background:#fff"${SAVE.wallet < stakeOf(n) ? ' disabled' : ''}>${price(stakeOf(n))}<small>${SAVE.wallet < stakeOf(n) ? '돈이 모자라요' : `이기면 ${price(stakeOf(n) * 2)}`}</small></button>`).join('')}</div>`, [['뒤로', askDuel, 'white']]);
+  $('modal').querySelectorAll('[data-stake]').forEach(b => { b.onclick = () => makeRoom(Number(b.dataset.stake)); });
+}
+const duelFail = e => say(...(e.status === 403 ? ['친구와 대결은 곧 열려요', '서버 준비가 끝나면 할 수 있어요.'] : ['연결하지 못했어요', '인터넷 연결을 확인해 주세요.']));
+const newDuel = (host, bet, no) => duel = { host, bet, no, i: 0, seen: 0, foeI: 0, foeMoney: 0, quiet: 0, fail: 0, over: '' };
+async function makeRoom(bet) {
+  const d = newDuel(true, bet, ''), stop = () => { if (duel === d) duel = null; if (d.no) dropRoom(d); };
+  modal('<h4>방을 만드는 중…</h4>', [['취소', stop, 'white']]);
+  try {
+    const a = await signIn(); d.uid = a.uid;
+    for (let i = 0; !d.no; i++) {
+      const no = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, '0');
+      try { await store1(`/rooms?documentId=${no}`, { fields: { host: str(a.uid), nick: str(SAVE.nick), me: meMap(), bet: int(bet) } }, 'POST', a.id); d.no = no; } catch (e) { if (e.status !== 409 || i > 4) throw e; }
+    }
+  } catch (e) { if (duel === d) { duel = null; duelFail(e); } return; }
+  if (duel !== d) return dropRoom(d);
+  modal(`<h4>${duelName(bet)}</h4>친구에게 이 번호를 알려 주세요.<div style="margin:14px 0;font-size:40px;font-weight:900;letter-spacing:4px">${d.no}</div>친구는 순위 → 친구와 대결에서 번호를 넣으면 돼요. 이 화면을 켜 두고 기다려 주세요.`, [['취소', stop, 'white']]);
+  for (let i = 0; i < 200 && duel === d; i++) {   // 5분쯤 기다린다
+    await nap(1500); if (duel !== d) return;
+    try { const a = await signIn(), f = (await store1(`/rooms/${d.no}`, null, 'GET', a.id)).fields; if (duel === d && f.guest) return startDuel(d, readRival(f.guest, f.gnick, f.gme)); }
+    catch (e) { if (e.status === 404 && duel === d) { duel = null; return say('방이 닫혔어요', '다시 만들어 주세요.'); } }
+  }
+  if (duel === d) { stop(); say('친구가 오지 않았어요', '번호를 다시 만들어 주세요.'); }
+}
+const readRival = (uid, nick, me) => { const p = readPlayer({ name: uid.stringValue, fields: { nick, me } }); return { uid: p.uid, name: p.nick, me: p.me }; };
+async function findRoom(no) {
+  if (!/^\d{6}$/.test(no)) return say('번호를 확인해 주세요', '방 번호는 숫자 6자리예요.');
+  modal('<h4>방을 찾는 중…</h4>', [['닫기', null, 'white']]);
+  try {
+    const a = await signIn(), f = (await store1(`/rooms/${no}`, null, 'GET', a.id)).fields;
+    if (f.host.stringValue === a.uid) return say('내가 만든 방이에요', '이 번호를 친구에게 알려 주세요.');
+    if (f.guest) return say('이미 시작한 방이에요');
+    const n = Number(f.bet && f.bet.integerValue), bet = n === 1 || STAKES.includes(n) ? n : 0, rival = readRival(f.host, f.nick, f.me);
+    if (SAVE.wallet < stakeOf(bet)) return say('판돈이 모자라요', `이 방은 ${price(stakeOf(bet))}씩 거는 환락경기예요.`);
+    modal(`<h4>${esc(rival.name)}님의 방</h4><b>${duelName(bet)}</b><br>${duelRule(bet)}`, [['대결하기', () => joinRoom(no, bet, rival), 'red'], ['닫기', null, 'white']]);
+  } catch (e) { if (e.status === 404) say('방을 찾지 못했어요', '번호가 맞는지, 친구가 기다리고 있는지 확인해 주세요.'); else duelFail(e); }
+}
+async function joinRoom(no, bet, rival) {
+  const d = newDuel(false, bet, no), stop = () => { if (duel === d) duel = null; if (d.uid) dropRoom(d); };
+  modal('<h4>친구를 기다리는 중…</h4>곧 시작해요.', [['취소', stop, 'white']]);
+  try {
+    const a = await signIn();
+    await store1(`/rooms/${no}?updateMask.fieldPaths=guest&updateMask.fieldPaths=gnick&updateMask.fieldPaths=gme&currentDocument.exists=true`, { fields: { guest: str(a.uid), gnick: str(SAVE.nick), gme: meMap() } }, 'PATCH', a.id); d.uid = a.uid;
+  } catch (e) { if (duel === d) { duel = null; if (e.status === 403 || e.status === 404) say('들어가지 못했어요', '친구가 방을 닫았거나 다른 사람이 먼저 들어갔어요.'); else duelFail(e); } return; }
+  if (duel !== d) return dropRoom(d);
+  for (let i = 0; i < 20 && duel === d; i++) {   // 방을 만든 사람이 시작하면 나도 시작한다
+    try { const a = await signIn(); await store1(sidePath(d, rival.uid), null, 'GET', a.id); if (duel === d) return startDuel(d, rival); } catch (e) {}
+    await nap(1500);
+  }
+  if (duel === d) { stop(); say('친구가 대답하지 않아요', '친구가 게임 화면을 켜 두었는지 확인해 주세요.'); }
+}
+async function dropRoom(d) {   // 다 쓴 방은 지운다
+  try { const a = await signIn(); await store1(sidePath(d, a.uid), null, 'DELETE', a.id).catch(() => {}); await store1(`/rooms/${d.no}`, null, 'DELETE', a.id); } catch (e) {}
+}
+function startDuel(d, rival) {
+  $('modal').hidden = true; d.foe = rival.uid; d.room = { ...rival };
+  start(false, undefined, false, true); for (const k in B) B[k] = 0;
+  S.versus = { duel: d, gauge: 0, sent: 0, got: 0, queue: [], foe: { name: rival.name, me: rival.me, cols: [[], [], []], tidied: 0, hurt: 0 } };
+  S.beat = true; S.mile = MILES.length; S.pops = []; S.hold = 3; S.why = 'duel'; if (stakeOf(d.bet)) { SAVE.wallet -= stakeOf(d.bet); store(); } duelBeat(d);   // 판돈은 시작할 때 내고, 이기면 두 배로, 비기면 그대로 돌려받는다
+}
+async function duelBeat(d) { while (!d.dead) { await duelSync(d); if (!d.dead) await nap(DUEL_BEAT); } }
+const duelSnap = () => ({ n: S.tidied, s: S.versus.sent, m: Math.round(S.score / 100), e: Math.round(S.elapsed * 10), c: S.cols.map(col => col.slice(0, MAX_ROWS + 1).map(b => typeof b.t === 'number' ? b.t : SIGNS[b.t]).join('')).join('|') });
+async function duelSync(d) {   // 내 상태를 적고 상대 상태를 읽는다
+  if (d.dead) return; if (d.busy) { d.more = true; return; } d.busy = true;
+  try {
+    const a = await signIn(), away = !d.over && S.mode === 'pause', over = d.over, s = d.snap || duelSnap();
+    const [, r] = await Promise.all([away ? null : store1(sidePath(d, a.uid), { fields: { n: int(s.n), s: int(s.s), m: int(s.m), e: int(s.e), i: int(++d.i), c: str(s.c), over: str(over) } }, 'PATCH', a.id),
+      d.final ? null : store1(sidePath(d, d.foe), null, 'GET', a.id).catch(e => { if (e.status === 404) return null; throw e; })]);
+    d.fail = 0; if (!away) d.wrote = over;
+    if (!d.final) duelRead(d, r && r.fields, away);
+  } catch (e) { if (++d.fail >= DUEL_QUIET) { if (!d.final) { d.cut = e.status >= 429 ? 'busy' : 'net'; duelFinish(d, d.cut === 'busy' ? 0 : -1); } d.dead = true; } }
+  d.busy = false;
+  if (d.final && (d.wrote === d.over || d.dead)) { if (!d.dead) { d.dead = true; setTimeout(() => dropRoom(d), 30000); } if (duel === d) duel = null; }
+  else if (d.more) { d.more = false; return duelSync(d); }
+}
+function duelRead(d, r, away) {
+  const num = k => Number(r[k] && r[k].integerValue) || 0, v = S.versus, over = r ? r.over.stringValue : '';
+  if (!r || num('i') === d.foeI) d.quiet++; else { d.quiet = 0; d.foeI = num('i'); }
+  if (!r && d.foeI) return duelFinish(d, -1);   // 상대가 끝내고 방을 치운 뒤에 돌아왔다
+  if (r) {
+    const cols = r.c.stringValue.split('|').slice(0, 3).map(t => [...t].map(x => ({ t: SIGN_OF[x] || Number(x) })).filter(b => typeof b.t === 'string' || KINDS[b.t])); while (cols.length < 3) cols.push([]);
+    v.foe.cols = cols; v.foe.tidied = num('n'); d.foeMoney = Math.max(0, num('m')) * 100;
+    if (!d.over) for (const to = Math.min(num('s'), d.seen + 5); d.seen < to; d.seen++) { v.queue.push(VS_WARN); pop('X서랍이 와요!', W / 2, TOP + 60, RED, 24); ring('tick'); }
+  }
+  const gone = d.quiet >= DUEL_QUIET; if (gone && !d.foeI && !away) { d.cut = 'none'; d.over = d.over || 'left'; return duelFinish(d, 0); }
+  if (!d.over) {
+    if (over === 'win') return duelFinish(d, -1);
+    if (over === 'full' || over === 'left' || (gone && !away)) { d.gone = over !== 'full'; S.mode = 'play'; end('win'); }
+  } else if (over) duelFinish(d, duelResult(d.over, d.snap, over, { n: num('n'), e: num('e') }));
+  else if (gone) { if (d.over === 'full') duelFinish(d, -1); else { d.gone = true; d.over = 'win'; duelFinish(d, 1); } }
+}
+// 두 사람의 기기가 같은 답을 내야 한다. full: 서랍이 넘침, time: 시간이 끝남, left: 그만둠, win: 상대가 끝난 것을 보고 이김
+function duelResult(mine, a, theirs, b) {
+  if (mine === theirs) return mine === 'time' ? Math.sign(a.n - b.n) : mine === 'full' ? Math.sign(a.e - b.e) : 0;   // 둘 다 넘쳤으면 오래 버틴 쪽
+  return mine === 'win' || theirs === 'left' ? 1 : theirs === 'win' || mine === 'left' ? -1 : mine === 'time' ? 1 : -1;
+}
+function duelOver(d, reason) {   // 내 판이 끝났다. 상대의 결과까지 보고 나서 승부를 정한다. 그만두면 바로 진다
+  if (!d.over) { d.snap = duelSnap(); d.over = !reason ? 'left' : reason === 'win' || reason === 'time' ? reason : 'full'; }
+  if (!reason) { d.final = true; duelSync(d); return false; }
+  S.frozen = true; S.sel = null; if (d.over === 'win') duelFinish(d, 1); duelSync(d); return true;
+}
+function duelFinish(d, result) {
+  if (d.final) return; d.snap = d.snap || duelSnap(); d.final = true; S.frozen = false; S.mode = 'play'; S.hold = 0; end(result > 0 ? 'win' : result < 0 ? 'lose' : 'draw');
 }
 function modal(html, acts) {
   $('modal').firstElementChild.innerHTML = html + `<div class="acts">${acts.map(([n, , c = ''], i) => `<button class="btn ${c}" data-i="${i}">${n}</button>`).join('')}</div>`;
@@ -1929,7 +2020,7 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.mode) { beep(300, .05); showMode(b.dataset.mode); }
   else if (b.dataset.act === 'join') join();
   else if (b.dataset.act === 'leave') askLeave();
-  else if (b.dataset.act === 'versus') askVersus();
+  else if (b.dataset.act === 'duel') askDuel();
   else if (b.dataset.act === 'reload') { board = null; drawPanel(); refreshBoard(); }
   else if (b.dataset.who) showWho(b.dataset.who);
   else if (b.dataset.unfriend) unfriend(b.dataset.unfriend);

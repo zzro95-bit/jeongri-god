@@ -1191,7 +1191,7 @@ const TIME_CLOCK = 5, CLOCK_NEED = 10;  // 시계 서랍의 시간, 몇 번 정�
 const TIME_HALF_AFTER = 180;            // 이만큼 버틴 뒤에는 늘어나는 시간이 절반
 const PUSH_START = 4.5, PUSH_MIN = 2.6, PUSH_SPEEDUP = 0.011, PUSH_REST = 0.6, PUSH_LATE = 0.003, PUSH_LAST = 2, PUSH_LATE_AT = 180;  // 새 서랍이 나오는 간격(초)
 const ENDLESS_FAST = .006, ENDLESS_LATE = .002, ENDLESS_MIN = 1.4, CALM = 5;   // 무한모드: 빨라지는 정도, 가장 짧은 간격(초), 시계 서랍이 멈춰 주는 시간
-const VS_TIME = 180, VS_NEED = 12, VS_WARN = 1.6;   // 대결: 시간(초), 공격 한 번에 필요한 블럭 수, 공격이 떨어지기 전 알려 주는 시간
+const VS_TIME = 180, VS_NEED = 30, VS_WARN = 1.6;   // 대결: 시간(초), 공격 한 번에 필요한 블럭 수, 공격이 떨어지기 전 알려 주는 시간
 const COMBO_WINDOW = 2.5, FEVER_AT = 5, FEVER_TIME = 6;
 const BROOM_NEED = 8;                 // 몇 번 정리하면 대청소가 나오는지
 const CASH_CHANCE = 0.05, CASH_MONEY = 100000;
@@ -1757,7 +1757,7 @@ function tapCol(c) {
   from.pop(); b.dx = colX(S.sel) - colX(c); b.sq = 1; col.push(b); S.sel = null;  // 옆줄로 휙 날아간다
   ring('slide'); if (special) openSpecial(c); else resolve(c);
 }
-// ---- 대결: 블럭을 정리하면 게이지가 차고, 다 차면 상대에게 X서랍 2개를 보낸다 ----
+// ---- 대결: 블럭을 정리하면 게이지가 차고, 다 차면 상대에게 X서랍 1개를 보낸다 ----
 // X서랍은 옮길 수 없고, 바로 옆이나 바로 아래에서 3개가 정리될 때 함께 깨진다
 function breakX(cols, c, n) {   // c줄 맨 아래에서 n개가 막 정리된 뒤에 부른다. 깨진 [줄, 자리, 서랍]을 돌려준다
   const from = cols[c].length, hit = []; for (let i = from - 1; i >= 0 && cols[c][i].t === 'x'; i--) hit.push([c, i]);
@@ -1768,7 +1768,7 @@ function charge(n) {
   const v = S.versus; v.gauge += n; if (v.gauge >= VS_NEED) { v.foe.hurt = .6; setTimeout(() => duelSync(v.duel)); }
   while (v.gauge >= VS_NEED) { v.gauge -= VS_NEED; v.sent++;  pop('X서랍 공격!', W / 2, TOP + 150, '#ffd43b', 30); ring('broom'); }
 }
-const dropX = cols => { const skip = Math.floor(Math.random() * 3); cols.forEach((col, c) => { if (c !== skip) col.unshift({ t: 'x', y: TOP - ROW }); }); };   // 세 줄 가운데 두 줄에 하나씩
+const dropX = cols => cols[Math.floor(Math.random() * 3)].unshift({ t: 'x', y: TOP - ROW });   // 세 줄 가운데 한 줄에 하나
 const stuckX = cols => cols.some(col => col.length) && cols.every(col => !col.length || col[col.length - 1].t === 'x');   // 맨 아래가 모두 X라 옮길 것이 없는 때. 이때는 저절로 깨 준다
 function versusTick(dt) {
   const v = S.versus, f = v.foe; f.hurt = Math.max(0, f.hurt - dt);

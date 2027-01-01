@@ -65,6 +65,9 @@
   .rank .add,.podium .add{flex:none;min-height:36px;padding:0 11px;border:0;border-radius:99px;background:var(--ink);color:#fff;font:900 13px 'Noto Sans KR',sans-serif;text-decoration:none} .rank .add.on,.podium .add.on{background:#e4dfd4;color:var(--mute)} .podium .add{display:block;margin:0 auto 8px} #who{display:block;width:144px;height:126px;margin:0 auto 4px}
   .podium [data-visit]{cursor:pointer} .podium [data-visit] strong::after{content:' ›'} .face{display:flex;align-items:center;gap:16px;margin-bottom:9px;padding:0 18px 0 12px;border-radius:26px;background:var(--sun)} .face canvas{flex:none;width:110px;height:110px} .face>div{min-width:0} .face strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:22px;font-weight:900} .face small{display:block;margin-top:6px;font-size:14px;font-weight:900} .face em{display:inline-block;margin-top:5px;padding:4px 11px;border-radius:99px;background:#fff;color:var(--mute);font-style:normal;font-weight:900;font-size:13px} .face em::before{content:'';display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#b9b3a6} .face em.on::before{background:#22b573} .face em.busy::before{background:#ff9f1a} .face em.on,.face em.busy{color:#12805a} .three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px} .three div{min-width:0;padding:11px 6px;border-radius:17px;background:#fff;text-align:center} .three small{display:block;color:var(--mute);font-size:12.5px} .three b{font-size:14px;font-weight:900;letter-spacing:-.04em}
   .set .again{min-height:38px;margin:-7px -4px -7px auto;padding:0 14px;border:0;border-radius:99px;background:var(--ground);color:var(--ink);font:900 13.5px 'Noto Sans KR',sans-serif}
+  .asks{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;padding:10px 12px} .asks canvas{flex:none;width:52px;height:48px} .asks>button[data-visit]{flex:1 0 100px;min-width:0;min-height:44px;padding:0;border:0;background:none;color:inherit;font:900 16px 'Noto Sans KR',sans-serif;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .asks .red{margin-left:auto} .asks .btn{min-height:44px;padding:0 14px;font-size:15px}
+  .mail p{margin:6px 0 0;white-space:pre-line;overflow-wrap:anywhere} .mail b{display:block;overflow-wrap:anywhere} .mail .foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px} .mail .foot small{color:var(--mute);font-weight:700} .mail .btn{min-height:44px;padding:0 20px} .btn.wide{width:100%;margin-bottom:12px}
+  .gifts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-weight:900;font-size:15px} #modal .gifts{justify-content:center} .gifts span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:99px;background:var(--ground)} #modal .gifts span{background:#fff} .gifts svg{width:26px;height:26px}
   .rank[data-visit]{cursor:pointer} .rank .gift{flex:none;display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;background:#ffe0ea;text-decoration:none} .rank .gift svg{width:22px;height:22px} .rank .gift:disabled{opacity:.35} .pals{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px} .pals button{display:flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:0;border-radius:99px;background:var(--ground);color:var(--ink);font-size:14.5px} .pals i{width:9px;height:9px;border-radius:50%;background:#22b573} .pals i.busy{background:#ff9f1a}
   .quiet{display:block;margin:18px auto 0} #addFriend{display:flex;gap:8px;margin-top:12px} #addFriend input{flex:1;padding:8px 13px;background:var(--ground);text-transform:uppercase}
   .dress{display:block;margin:14px auto 0} #house{display:block;width:100%} #me{display:block;width:120px;height:92px;margin:0 auto -7px}
@@ -792,7 +795,7 @@ X서랍 깨기|Break an X
 방이 닫혔어요|The room closed
 다시 만들어 주세요.|Please make a new one.
 대답이 없어요|No answer
-서로 친구로 추가해야 신청이 보여요. 친구가 게임을 켜 두었는지도 확인해 주세요.|Challenges only show if you added each other. Check that your friend has the game open.
+친구가 게임 중이거나 화면을 꺼 두었을 수 있어요. 잠시 뒤에 다시 신청해 주세요.|Your friend may be playing or have the screen off. Try again in a bit.
 친구가 오지 않았어요|Your friend didn't come
 번호를 다시 만들어 주세요.|Please make a new number.
 번호를 확인해 주세요|Please check the number
@@ -974,7 +977,7 @@ X서랍이 와요!|X drawers incoming!
 오늘 받은 포인트 {n} / {n}p|Received today: {0} / {1}p
 모두에게 선물|Gift everyone
 오늘 다 보냈어요|All sent today
-내 친구 {n}명 · 친구를 누르면 집을 구경해요. 서로 친구면 대결을 신청할 수 있어요. 내 접속 표시와 집은 다른 사람에게도 보여요.|{0} friends · Tap a friend to visit their home. You can challenge friends who also added you. Others can see your home and when you're online.
+내 친구 {n}명 · 친구를 누르면 집을 구경해요. 접속 중인 친구에게 대결을 신청할 수 있어요. 내 접속 표시와 집은 다른 사람에게도 보여요.|{0} friends · Tap a friend to visit their home. You can challenge friends who are online. Others can see your home and when you're online.
 {@}님에게 선물|Send a gift to {0}
 {@}님의 집 구경|Visit {0}'s home
 구경|Visit
@@ -1105,6 +1108,41 @@ X서랍이 와요!|X drawers incoming!
 새로고침|Refresh
 확인 중…|Checking…
 불러오지 못했어요|Couldn't load
+아직 내 친구 목록에는 없는 사람이에요.|This player isn't on your friend list yet.
+친구가 되고 싶대요. 수락하면 서로 친구가 돼요.|They want to be friends. Accept and you'll be on each other's list.
+친구 신청을 보낼까요? 상대가 수락하면 서로 친구가 돼요.|Send a friend request? You'll become friends when they accept.
+친구 신청을 보냈어요. 상대가 수락하면 서로 친구가 돼요.|Request sent. You'll become friends when they accept.
+상대가 수락하면 서로 친구가 돼요.|You'll become friends when they accept.
+{@}님에게 친구 신청을 보냈어요|Friend request sent to {0}
+{@}님과 친구가 됐어요!|You and {0} are now friends!
+이제 선물을 보내고 대결할 수 있어요.|Now you can send gifts and duel.
+친구 신청은 곧 열려요|Friend requests open soon
+보낸 신청이 너무 많아요|Too many pending requests
+기다리는 신청을 취소하고 다시 보내 주세요.|Cancel a pending request and try again.
+이미 친구 신청을 보냈어요|Request already sent
+친구 신청|Friend request
+신청 취소|Cancel request
+신청함|Sent
+신청|Request
+받은 친구 신청|Friend requests
+친구가 되면 선물을 보내고 대결할 수 있어요|Friends can send gifts and duel
+서로의 친구 목록에서 빠지고, 상대에게는 알림이 가지 않아요.|You'll be removed from each other's lists. They won't be notified.
+내 친구 {n}명 · 수락 기다리는 중 {n}명 · 친구를 누르면 집을 구경해요. 접속 중인 친구에게 대결을 신청할 수 있어요. 내 접속 표시와 집은 다른 사람에게도 보여요.|{0} friends · {1} pending · Tap a friend to visit their home. You can challenge friends who are online. Others can see your home and when you're online.
+우편함|Mailbox
+우편함 열기|Open mailbox
+우편함에 새 소식이 있어요|New mail for you
+우편함이 비어 있어요|Your mailbox is empty
+친구 신청과 선물이 오면 여기에 모여요.|Friend requests and gifts show up here.
+순위에 참여하면 친구 신청도 받을 수 있어요.|Join the rankings to receive friend requests too.
+우편함에서 수락할 수 있어요|Accept them in your mailbox
+받은 친구 신청 {n}명|Friend requests: {0}
+친구 신청 {n}개|Friend requests: {0}
+우편 {n}개|Mail: {0}
+우편|Mail
+모두 받기|Claim all
+선물을 받았어요!|Gift received!
+{n}월 {n}일까지|Until {0}/{1}
+나중에|Later
 `;
 const toEnglish = (() => {
   if (!EN) return s => s;
@@ -1126,7 +1164,7 @@ if (EN) {
   const P2 = CanvasRenderingContext2D.prototype, mine = s => { try { return s === SAVE.nick; } catch (e) { return false; } };
   for (const k of ['fillText', 'strokeText']) { const old = P2[k]; P2[k] = function (s, x, y) { return old.call(this, mine(s) ? s : toEnglish(s), x, y, 344); }; }
   const size = P2.measureText; P2.measureText = function (s) { return size.call(this, mine(s) ? s : toEnglish(s)); };
-  const nick = n => n.parentNode && n.parentNode.matches('.rank>span,.podium strong,.pals span,.face strong') && n.data !== '빈자리';   // 다른 사람의 닉네임은 그대로 둔다
+  const nick = n => n.parentNode && n.parentNode.matches('.rank>span,.podium strong,.pals span,.face strong,.asks>[data-visit],[data-raw]') && n.data !== '빈자리';   // 다른 사람의 닉네임은 그대로 둔다
   const turn = root => {
     const all = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
     for (let n = root; n; n = all.nextNode()) {
@@ -1409,7 +1447,7 @@ const isWorn = id => { const it = ITEMS[id]; return !!it.slot && WEARS[it.slot][
 // ---- 저장: 지갑, 집, 가진 아이템 ----
 const DEFAULT_ME = { sex: 0, hair: 13, color: 0, eye: 0, skin: 1, nose: 0, mouth: 0 }, NICK_MAX = 8;   // 내 캐릭터 생김새
 const NEW_STAT = { plays: 0, clears: 0, broom: 0, cash: 0, combo: 0, duel: 0, gift: 0 };   // 업적을 위해 세는 것
-const NEW_SAVE = { pal: { p: 0, day: 0, got: 0 }, palGot: {}, palSent: { day: 0, ids: [] }, goals: [], title: '', stat: NEW_STAT, looks: [], homeSent: '', shake: null, fest: null, normal: null, modeSent: {}, endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
+const NEW_SAVE = { pal: { p: 0, day: 0, got: 0 }, palGot: {}, palSent: { day: 0, ids: [] }, goals: [], title: '', stat: NEW_STAT, looks: [], homeSent: '', shake: null, fest: null, normal: null, modeSent: {}, endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], asked: [], mailGot: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
 const OLD_HOMES = [0, 1, 3, 5, 7];   // 집이 5단계이던 때의 저장을 지금 단계로 옮긴다. 살던 집은 그대로
 function loadSave() {
   try {
@@ -2583,8 +2621,11 @@ function renderTitle(t) {
   hit(8, y - 6, px - 14, 54, () => openPanel('me'));
   const f = festNow(), pills = [[EN ? 'Settings' : '설정', openSound], ['출석 도장', openAttend, canAttend()], ['방 꾸미기', () => { picked = -1; openPanel('deco'); }], ['업적', () => openPanel('goal'), GOALS.some(goalReady)]];
   if (f) pills.push([f.bag, () => openPanel('fest'), f.items.some(([id, , need]) => !SAVE.items[id] && festBag().n >= need), '#ff5a5a']);
-  font(13, 'center'); const wide = pills.map(p => g.measureText(p[0]).width), pad = Math.min(26, (W - 28 - 6 * (pills.length - 1) - wide.reduce((a, b) => a + b, 0)) / pills.length); let right = W - 14;
-  pills.forEach(([name, run, dot, fill], i) => { const w = wide[i] + pad, x = right - w; rr(x, y + 46, w, 30, 15, fill || '#fff'); txt(name, x + w / 2, y + 62, 13, fill ? '#fff' : INK); if (dot) oval(x + w - 5, y + 49, 6, 6, fill ? SUN : RED, fill ? 2 : 0); hit(x - 3, y + 42, w + 6, 42, run); right = x - 6; });
+let size = 13.5, wide, pad; do { font(size -= .5, 'center'); wide = pills.map(p => g.measureText(p[0]).width); pad = Math.min(EN ? 18 : 24, (W - 28 - 42 - 6 * (pills.length - 1) - wide.reduce((a, b) => a + b, 0)) / pills.length); } while (pad < 10 && size > 10);   // 칸이 좁으면 글자를 줄인다
+  let right = W - 14;
+  pills.forEach(([name, run, dot, fill], i) => { const w = wide[i] + pad, x = right - w; rr(x, y + 46, w, 30, 15, fill || '#fff'); txt(name, x + w / 2, y + 62, size, fill ? '#fff' : INK); if (dot) oval(x + w - 5, y + 49, 6, 6, fill ? SUN : RED, fill ? 2 : 0); hit(x - 3, y + 42, w + 6, 42, run); right = x - 6; });
+  rr(14, y + 46, 36, 30, 15, '#fff'); rr(23.500, y + 54.500, 17, 13, 3, '#fff', INK, 2); line(`M24.500 ${y + 56.500}L32 ${y + 62.500} 39.500 ${y + 56.500}`, 2); hit(10, y + 42, 42, 42, openMail);   // 우편함
+  const letters = mailCount(); if (letters) { oval(47, y + 49, 8, 8, RED); txt(Math.min(9, letters), 47, y + 49.500, 11, '#fff'); }
 }
 let justNew = false; try { justNew = !!sessionStorage.getItem('drawer-new'); sessionStorage.removeItem('drawer-new'); } catch (e) {}
 const BORN = performance.now(), SPLASH = justNew ? 2200 : 1500;   // 앱을 켜면 로고가 잠깐 나온다
@@ -2759,16 +2800,17 @@ const NAV = { home: 'M4 12 13 4l9 8v10H4Z', shop: 'M4 10H22L20 22H6ZM8 10Q8 4 13
 const card = (it, extra = '', i = 0) => { const lv = SAVE.items[it.id], g = gradeOf(it); return `<button class="card${lv ? '' : ' no'}" data-item="${it.id}" style="--c:${SERIES[it.series].color};--g:${it.grade ? g.color : 'var(--ink)'};--i:${i}">${art(it.id)}${it.name}${extra || (lv && !it.price ? `<span class="tag">Lv.${lv}</span>` : '')}</button>`; };
 const setBox = s => { const n = setCount(s), st = setStage(s); return `<div class="set dark"><b>${s.name} 세트<span>${n} / 6</span></b><div class="segs">${s.items.map((it, i) => `<i class="${i < n ? 'y' : ''}"></i>`).join('')}</div>${[1, 2].map(k => `<div class="fx${st >= k ? ' y' : ''}"><span>${k === 1 ? SET_HALF : SET_FULL}개</span>${optText(setOpt(s, k))}${st === k ? ' 적용 중' : ''}</div>`).join('')}</div>`; };
 function drawPanel() {
-  const sub = tab === 'me' || tab === 'house' || tab === 'guest' || tab === 'fest' || tab === 'goal', far = tab === 'pal' || tab === 'visit'; $('panel').classList.toggle('room', tab === 'home' || tab === 'deco'); $('panel').classList.toggle('deco', tab === 'deco'); $('close').hidden = !sub && !far; if (tab !== 'home' && tab !== 'deco') chrome(GROUND); $('panel').style.setProperty('--wall', HOMES[SAVE.home].wall);
-  $('title').textContent = tab === 'goal' ? '업적' : tab === 'pal' ? '우정 상점' : tab === 'visit' ? '프로필' : tab === 'fest' ? (festNow() || FESTS[0]).name : tab === 'guest' ? '오늘의 손님' : tab === 'me' ? '내 캐릭터' : tab === 'house' ? (SAVE.nick ? SAVE.nick + '의 집' : '내 집') : TABS[tab]; $('wallet').hidden = tab === 'visit'; $('wallet').innerHTML = tab === 'pal' ? heartIcon + SAVE.pal.p.toLocaleString() + 'p' : coinIcon + cash(SAVE.wallet); $('tickets').innerHTML = ticketIcon + SAVE.tickets;
+  const sub = tab === 'me' || tab === 'house' || tab === 'guest' || tab === 'fest' || tab === 'goal' || tab === 'mail', far = tab === 'pal' || tab === 'visit'; $('panel').classList.toggle('room', tab === 'home' || tab === 'deco'); $('panel').classList.toggle('deco', tab === 'deco'); $('close').hidden = !sub && !far; if (tab !== 'home' && tab !== 'deco') chrome(GROUND); $('panel').style.setProperty('--wall', HOMES[SAVE.home].wall);
+  $('title').textContent = tab === 'mail' ? '우편함' : tab === 'goal' ? '업적' : tab === 'pal' ? '우정 상점' : tab === 'visit' ? '프로필' : tab === 'fest' ? (festNow() || FESTS[0]).name : tab === 'guest' ? '오늘의 손님' : tab === 'me' ? '내 캐릭터' : tab === 'house' ? (SAVE.nick ? SAVE.nick + '의 집' : '내 집') : TABS[tab]; $('wallet').hidden = tab === 'visit'; $('wallet').innerHTML = tab === 'pal' ? heartIcon + SAVE.pal.p.toLocaleString() + 'p' : coinIcon + cash(SAVE.wallet); $('tickets').innerHTML = ticketIcon + SAVE.tickets;
   $('tickets').hidden = tab !== 'gacha';
-  $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab || (sub && k === 'home') || (far && k === (tab === 'pal' && palFrom === 'shop' ? 'shop' : 'rank'))}" class="${(k === 'gacha' && (SAVE.tickets || QUESTS.some(claimable))) || (k === 'rank' && week() && SAVE.lastWeek) ? 'dot' : ''}"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="${NAV[k]}"/></svg>${n}</button>`).join('');
+  $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab || (sub && k === 'home') || (far && k === (tab === 'pal' && palFrom === 'shop' ? 'shop' : 'rank'))}" class="${(k === 'gacha' && (SAVE.tickets || QUESTS.some(claimable))) || (k === 'rank' && week() && SAVE.lastWeek) || (k === 'home' && tab !== 'mail' && mailCount()) ? 'dot' : ''}"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="${NAV[k]}"/></svg>${n}</button>`).join('');
   const next = HOMES[SAVE.home + 1], owned = Object.keys(SAVE.items).filter(id => ITEMS[id] && !ITEMS[id].fest).length, page = $('page');
   if (tab === 'home') { page.innerHTML = ''; return; }
   if (tab === 'deco') { const y = page.scrollTop; drawDeco(page); page.scrollTop = y; return; }
   if (tab === 'guest') drawGuests(page);
   if (tab === 'fest') drawFest(page);
   if (tab === 'goal') drawGoals(page);
+  if (tab === 'mail') drawMail(page);
   if (tab === 'pal') drawPal(page);
   if (tab === 'visit') drawVisit(page);
   if (tab === 'house') {
@@ -2880,7 +2922,7 @@ let calls = 0;   // 서버와 이야기하는 중인 일의 수. 이때는 새 �
 const call = (...a) => { calls++; return callNow(...a).finally(() => { calls--; }); };
 async function callNow(url, body, method = 'POST', token) {
   const form = typeof body === 'string';
-  const r = await fetch(url, { method, headers: { ...(body ? { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: form ? body : body && JSON.stringify(body) });
+  const r = await fetch(url, { method, headers: { ...(body ? { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' } : {}), ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: form ? body : body && JSON.stringify(body), ...(window.AbortSignal && AbortSignal.timeout ? { signal: AbortSignal.timeout(15000) } : {}) });   // 대답 없는 연결에 매달려 다음 일이 멈추지 않게 한다
   if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status });
   return r.json();
 }
@@ -2977,22 +3019,103 @@ async function refreshBoard() {
 function rankRows(list, from, at) {   // from: 몇 번째 사람부터 줄로 보여 줄지. 앞의 셋은 시상대에 있다
   return list.map((p, i) => { const place = placeIn(list, p); return i < from ? '' : `<div class="rank${p.uid === board.uid ? ' mine' : ''}" data-visit="${esc(p.uid)}"><b class="p${place}">${place}</b><canvas width="156" height="144" data-face="${i}"></canvas><span>${esc(p.nick)}<em>${at === 'friends' && liveText(p.uid) ? `<b style="all:unset;color:#12805a;font-weight:800">${liveText(p.uid)}</b> ${price(p.score)}` : won(p.score)}</em></span>${at === 'friends' && p.uid !== board.uid ? duelButton(p) : addButton(p)}</div>`; }).join('');
 }
-// 순위에 있는 사람을 코드 없이 바로 친구로 추가한다. 친구는 이 기기에만 적어 두고 상대에게는 알리지 않는다
-const isFriend = uid => SAVE.friends.includes(uid);
-const addButton = p => p.uid === board.uid ? '' : `<button class="add${isFriend(p.uid) ? ' on' : ''}" data-who="${esc(p.uid)}" aria-label="${esc(p.nick)} ${isFriend(p.uid) ? '친구예요' : '친구 추가'}">${isFriend(p.uid) ? '친구' : '+ 친구'}</button>`;
-function showWho(uid) {
-  const p = [board, board.week, ...Object.values(board.modes)].flatMap(x => x ? [...(x.top || []), ...(x.friends || [])] : []).find(x => x.uid === uid); if (!p) return;
-  if (isFriend(uid)) return openVisit(uid);
-  const face = `<canvas id="who" width="432" height="378"></canvas><h4>${esc(p.nick)}</h4>`;
-  if (!SAVE.code) modal(face + '순위에 참여하면 친구로 추가할 수 있어요.', [['확인', null]]);
-  else modal(face + '친구로 추가하면 친구 순위에서 점수를 비교할 수 있어요. 상대에게는 알림이 가지 않아요.', [['친구 추가', () => befriend(p), 'red'], ['닫기', null, 'white']]);
+// 친구 신청: 상대가 수락하면 서로의 친구 목록에 들어간다. 목록은 각자 기기에 있고, 서버의 /pals/{받는 사람}/from/{보낸 사람}에는 k만 적는다
+// k: ask 신청, yes 수락, bye 친구 빼기. 받은 쪽이 읽고 지운다. SAVE.asked: 내가 보내고 기다리는 사람, asks: 나에게 온 신청
+let asks = [], askAt = -99; const palPath = (to, from) => `/pals/${to}/from/${from}`;
+const tell = (a, to, k) => store1(palPath(to, a.uid), { fields: { k: str(k) } }, 'PATCH', a.id), wipe = (a, to, from) => store1(palPath(to, from), null, 'DELETE', a.id);
+async function readPals(a) {
+  const gone = SAVE.asked.length ? (await store1(':batchGet', { documents: SAVE.asked.map(id => docs() + palPath(id, a.uid)) }, 'POST', a.id)).filter(x => x.missing).map(x => x.missing.split('/').at(-3)) : [];   // 거절하면 신청이 지워진다. 수락 소식을 놓치지 않게 이것부터 읽는다
+  const r = await store1(`/pals/${a.uid}:runQuery`, { structuredQuery: { from: [{ collectionId: 'from' }], limit: 40 } }, 'POST', a.id), news = r.filter(x => x.document).map(x => [x.document.name.split('/').pop(), x.document.fields.k.stringValue]), made = [], bye = [], open = [];
+  for (const [id, k] of news) {
+    if (k === 'bye') bye.push(id); else if (k === 'yes') { if (SAVE.asked.includes(id)) made.push(id); } else if (muted.has(id)) { await wipe(a, a.uid, id); continue; } else if (isFriend(id) || SAVE.asked.includes(id)) { await tell(a, id, 'yes'); if (!isFriend(id)) made.push(id); } else { open.push(id); continue; }
+  }
+  const want = [...made, ...open.filter(id => !asks.some(p => p.uid === id))], who = want.length ? (await store1(':batchGet', { documents: want.map(id => `${docs()}/players/${id}`) }, 'POST', a.id)).filter(x => x.found).map(x => readPlayer(x.found)) : [], was = JSON.stringify([SAVE.friends, SAVE.asked, asks.map(p => p.uid)]);
+  asks = open.map(id => asks.find(p => p.uid === id) || who.find(p => p.uid === id)).filter(p => p && !isFriend(p.uid));
+  SAVE.friends = [...new Set([...SAVE.friends, ...made])].filter(id => !bye.includes(id)).slice(0, 50); SAVE.asked = SAVE.asked.filter(id => !made.includes(id) && !bye.includes(id) && !gone.includes(id));
+  const same = was === JSON.stringify([SAVE.friends, SAVE.asked, asks.map(p => p.uid)]); if (!same) store();
+  for (const [id, k] of news) if (k !== 'ask' || made.includes(id) || isFriend(id)) await wipe(a, a.uid, id).catch(() => {});
+  if (made.length || bye.length) await refreshBoard(); else if (!same && (tab === 'rank' || tab === 'visit' || tab === 'mail') && panelOpen() && $('modal').hidden && document.activeElement !== $('friendCode')) redrawRank();
+  const p = who.find(p => made.includes(p.uid)); if (p && S.mode === 'title' && $('modal').hidden) { ring('fresh'); say(`${esc(p.nick)}님과 친구가 됐어요!`, '이제 선물을 보내고 대결할 수 있어요.'); }
+}
+// ---- 우편함: 친구 신청과 운영자가 보내는 선물. 모두에게 보내는 것은 /mails, 한 사람에게 보내는 것은 /box/{uid}/mails에 Firebase 화면에서 적는다. 게임에서는 읽기만 한다 ----
+// 칸: title, text, title_en, text_en, money, tickets, pal, item(아이템 id), until('2027-01-31'까지, 한국 날짜). 받은 것은 SAVE.mailGot에 적어 한 번만 준다
+let mails = [], mailAt = -999, mailJob = false; const mailSeen = new Set(), kday = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+function readMailDoc(doc, kind) {
+  const f = doc.fields || {}, num = (k, max) => count(Number(f[k] && (f[k].integerValue ?? f[k].doubleValue)), max), word = (k, n) => f[k] && typeof f[k].stringValue === 'string' ? [...f[k].stringValue].slice(0, n).join('') : '', item = word('item', 40);
+  return { id: kind + doc.name.split('/').pop(), title: (EN && word('title_en', 60)) || word('title', 60), text: (EN && word('text_en', 400)) || word('text', 400), money: num('money', 1e9), tickets: num('tickets', 100), pal: num('pal', 5000), item: Object.hasOwn(ITEMS, item) ? item : '', until: word('until', 10) };
+}
+const mailOpen = () => mails.filter(m => !SAVE.mailGot.includes(m.id) && (!m.until || m.until >= kday())), mailCount = () => asks.length + mailOpen().length;
+async function readMail() {
+  if (mailJob) return; mailJob = true;
+  try {
+    const q = { structuredQuery: { from: [{ collectionId: 'mails' }], limit: 20 } }, a = SAVE.code && SAVE.sent ? await signIn() : null, old = mailCount();
+    const [all, mine] = await Promise.all([store1(':runQuery', q), a ? store1(`/box/${a.uid}:runQuery`, q, 'POST', a.id) : []]);
+    mails = [...mine.filter(x => x.document).map(x => readMailDoc(x.document, 'me/')), ...all.filter(x => x.document).map(x => readMailDoc(x.document, 'all/'))].filter(m => m.title);
+    if (old !== mailCount() && panelOpen() && tab === 'mail' && $('modal').hidden) redrawRank();
+  } catch (e) { if (e.status === 403) mailAt = secs() + 3000; }   // 서버에 우편함 규칙이 아직 없으면 한참 뒤에 다시 본다
+  mailJob = false;
+}
+function mailTick() {
+  if (!online() || document.hidden || S.mode !== 'title' || duel) return; const now = secs();
+  if (now - mailAt > 600) { mailAt = now; readMail(); }
+  if (!$('modal').hidden || SAVE.away || tab === 'mail' || performance.now() - BORN < SPLASH + 1200) return;
+  const asksNew = asks.filter(p => !mailSeen.has(p.uid)), gifts = mailOpen().filter(m => !mailSeen.has(m.id)); if (!asksNew.length && !gifts.length) return;   // 새 소식은 한 번만 창으로 알린다
+  for (const p of asksNew) mailSeen.add(p.uid); for (const m of gifts) mailSeen.add(m.id); ring('fresh'); buzz(40);
+  modal(`<h4>우편함에 새 소식이 있어요</h4>${[asksNew.length && `<div>친구 신청 ${asksNew.length}개</div>`, gifts.length && `<div>우편 ${gifts.length}개</div>`].filter(Boolean).join('')}`, [['우편함 열기', openMail, 'red'], ['나중에', null, 'white']]);
+}
+function openMail() { mailAt = -999; askAt = -99; openPanel('mail'); for (const m of mailOpen()) mailSeen.add(m.id); for (const p of asks) mailSeen.add(p.uid); }
+const mailGift = m => [m.money && coinIcon + price(m.money), m.tickets && `${ticketIcon}뽑기권 ${m.tickets}장`, m.pal && `${heartIcon}${m.pal.toLocaleString()}p`, m.item && art(m.item) + ITEMS[m.item].name].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+function giveItem(id) {   // 이미 있으면 뽑기 아이템은 레벨이 오르고, 나머지는 그 값만큼 돌려준다
+  const it = ITEMS[id], lv = SAVE.items[id] || 0, deep = it.grade !== undefined && !it.fest;
+  if (!lv || (deep && lv < MAX_LV)) SAVE.items[id] = lv + 1; else if (deep) SAVE.wallet += GRADES[it.grade].back; else if (it.pal) SAVE.pal.p += it.pal; else SAVE.wallet += it.price || 1000000;
+}
+function takeMail(list) {
+  list = list.filter(m => mailOpen().includes(m)); if (!list.length) return; SAVE.mailGot = [...SAVE.mailGot, ...list.map(m => m.id)].slice(-500);
+  for (const m of list) { SAVE.wallet += m.money; SAVE.tickets += m.tickets; SAVE.pal.p += m.pal; if (m.item) giveItem(m.item); }
+  changed(); redrawRank(); const got = list.map(mailGift).join(''); if (got) { fanfare(); modal(`<h4>선물을 받았어요!</h4><div class="gifts">${got}</div>`, [['좋아요', null]]); }
+}
+function drawMail(page) {
+  const open = mailOpen(), gifts = open.filter(mailGift);
+  page.innerHTML = (asks.length ? `<h3>친구 신청<small>${asks.length}명</small></h3>${asks.map((p, i) => `<div class="set asks"><canvas width="156" height="144" data-ask="${i}"></canvas><button data-visit="${esc(p.uid)}" translate="no">${esc(p.nick)}</button><button class="btn red" data-yes="${esc(p.uid)}">수락</button><button class="btn white" data-no="${esc(p.uid)}">거절</button></div>`).join('')}` : '')
+    + (open.length ? `<h3>우편<small>${open.length}개</small></h3>${gifts.length > 1 ? '<button class="btn red wide" data-act="mailall">모두 받기</button>' : ''}${open.map(m => `<div class="set mail"><div data-raw translate="no"><b>${esc(m.title)}</b>${m.text ? `<p>${esc(m.text)}</p>` : ''}</div>${mailGift(m) ? `<div class="gifts">${mailGift(m)}</div>` : ''}<div class="foot"><small>${m.until ? `${Number(m.until.slice(5, 7))}월 ${Number(m.until.slice(8, 10))}일까지` : ''}</small><button class="btn${mailGift(m) ? ' red' : ''}" data-mail="${esc(m.id)}">${mailGift(m) ? '받기' : '확인'}</button></div></div>`).join('')}` : '')
+    + (asks.length || open.length ? '' : '<div class="set empty"><b>우편함이 비어 있어요</b><div class="on">친구 신청과 선물이 오면 여기에 모여요.</div></div>') + (SAVE.code ? '' : '<p class="note">순위에 참여하면 친구 신청도 받을 수 있어요.</p>');
+  const main = g; page.querySelectorAll('[data-ask]').forEach(c => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(26, 50, 'still', .5, { ...asks[c.dataset.ask].me, still: true }); }); g = main;
+}
+setInterval(mailTick, 1500);
+function withFace(p, text, acts) {
+  modal(`<canvas id="who" width="432" height="378"></canvas><h4>${esc(p.nick)}</h4>${text}`, acts);
   const main = g; g = $('who').getContext('2d'); g.setTransform(4.5, 0, 0, 4.5, 0, 0); tenant(48, 86, 'happy', .84, { ...p.me, still: true }); g = main;
+}
+const showAsk = p => withFace(p, '친구가 되고 싶대요. 수락하면 서로 친구가 돼요.', [['수락', () => answerAsk(p, true), 'red'], ['거절', () => answerAsk(p, false), 'white']]);
+async function answerAsk(p, yes) {
+  if (yes && SAVE.friends.length >= 50) return say('친구는 50명까지예요');
+  try { const a = await signIn(); if (yes) await tell(a, p.uid, 'yes'); await wipe(a, a.uid, p.uid); } catch (e) { return palFail(e); }
+  asks = asks.filter(x => x.uid !== p.uid); if (!yes) { muted.add(p.uid); if (panelOpen() && ['rank', 'visit', 'mail'].includes(tab)) redrawRank(); return; }
+  if (!isFriend(p.uid)) SAVE.friends = [...SAVE.friends, p.uid]; SAVE.asked = SAVE.asked.filter(id => id !== p.uid); store(); if (panelOpen() && tab === 'mail') redrawRank(); fanfare(); say(`${esc(p.nick)}님과 친구가 됐어요!`, '이제 선물을 보내고 대결할 수 있어요.'); await refreshBoard(); if (tab === 'visit' && panelOpen()) redrawRank();
+}
+async function cancelAsk(p) {
+  try { const a = await signIn(); await wipe(a, p.uid, a.uid); SAVE.asked = SAVE.asked.filter(id => id !== p.uid); store(); redrawRank(); } catch (e) { palFail(e); }
+}
+const palFail = e => say(...(e.status === 403 ? ['친구 신청은 곧 열려요', '서버 준비가 끝나면 할 수 있어요.'] : ['연결하지 못했어요', '인터넷 연결을 확인해 주세요.']));
+const isFriend = uid => SAVE.friends.includes(uid);
+const palState = uid => isFriend(uid) ? '친구' : asks.some(p => p.uid === uid) ? '수락' : SAVE.asked.includes(uid) ? '신청함' : '+ 친구';
+const addButton = p => p.uid === board.uid ? '' : `<button class="add${isFriend(p.uid) || SAVE.asked.includes(p.uid) ? ' on' : ''}" data-who="${esc(p.uid)}" aria-label="${esc(p.nick)} ${isFriend(p.uid) ? '친구예요' : '친구 추가'}">${palState(p.uid)}</button>`;
+function showWho(uid) {
+  const p = findPlayer(uid) || asks.find(p => p.uid === uid) || (visit && visit.p.uid === uid && visit.p); if (!p) return;
+  if (isFriend(uid)) return openVisit(uid);
+  if (asks.some(p => p.uid === uid)) return showAsk(p);
+  if (!SAVE.code) withFace(p, '순위에 참여하면 친구로 추가할 수 있어요.', [['확인', null]]);
+  else if (SAVE.asked.includes(uid)) withFace(p, '친구 신청을 보냈어요. 상대가 수락하면 서로 친구가 돼요.', [['신청 취소', () => cancelAsk(p), 'white'], ['닫기', null, 'white']]);
+  else withFace(p, '친구 신청을 보낼까요? 상대가 수락하면 서로 친구가 돼요.', [['친구 신청', () => befriend(p), 'red'], ['닫기', null, 'white']]);
 }
 async function befriend(p) {
   if (isFriend(p.uid)) return; if (SAVE.friends.length >= 50) return say('친구는 50명까지예요');
-  SAVE.friends = [...SAVE.friends, p.uid]; store(); redrawRank(); fanfare(); say(`${esc(p.nick)}님을 추가했어요`, '친구 순위에서 볼 수 있어요.'); await refreshBoard();
+  if (asks.some(x => x.uid === p.uid)) return answerAsk(p, true); if (SAVE.asked.includes(p.uid)) return showWho(p.uid); if (SAVE.asked.length >= 50) return say('보낸 신청이 너무 많아요', '기다리는 신청을 취소하고 다시 보내 주세요.');
+  try { const a = await signIn(); await tell(a, p.uid, 'ask'); } catch (e) { return palFail(e); }
+  SAVE.asked = [...SAVE.asked, p.uid]; store(); redrawRank(); beep(520, .07); beep(700, .09, .07); say(`${esc(p.nick)}님에게 친구 신청을 보냈어요`, '상대가 수락하면 서로 친구가 돼요.');
 }
-function unfriend(uid) {
+function unfriend(uid) {   // 상대의 목록에서도 빠지게 알린다
+  signIn().then(a => tell(a, uid, 'bye')).catch(() => {});
   SAVE.friends = SAVE.friends.filter(id => id !== uid); for (const x of [board, ...Object.values(board.modes || {})]) if (x && x.friends) x.friends = x.friends.filter(p => p.uid !== uid); if (board.ids) board.ids = board.ids.filter(id => id !== uid); store(); redrawRank();
 }
 function redrawRank() { const y = $('page').scrollTop; drawPanel(); $('page').scrollTop = y; }
@@ -3007,14 +3130,14 @@ function drawRank(page) {
   const about = `<p class="note">${ranked ? '순위전에서는 아이템과 집 효과가 모두 꺼져요. 누구나 같은 조건에서 실력으로만 겨뤄요.' : '이 모드에서는 아이템과 집 효과가 점수에 더해져요.'}</p>`;
   if (!online()) { page.innerHTML = top + '<p class="set">다른 사람의 점수를 모으는 서버를 연결하면 열려요.</p>'; return; }
   const join = SAVE.code ? '' : `<div class="set"><b>순위에 참여할까요?</b><div class="on">닉네임, 캐릭터 모습, 내 집, 접속 여부, 모드별 최고 점수가 모든 사람에게 보여요. 닉네임에 실명이나 연락처는 쓰지 마세요.</div><button class="btn" data-act="${SAVE.nick ? 'join' : 'dress'}" style="margin-top:12px">${SAVE.nick ? '참여하기' : '닉네임 정하기'}</button></div>`;
-  const friendBox = SAVE.code ? `<div class="set" ><b>내 친구 코드<span>${esc(SAVE.code)}</span></b><form id="addFriend"><input id="friendCode" maxlength="6" placeholder="친구 코드 6자리" aria-label="친구 코드" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">추가</button></form></div>` : '';
+  const friendBox = SAVE.code ? `<div class="set" ><b>내 친구 코드<span>${esc(SAVE.code)}</span></b><form id="addFriend"><input id="friendCode" maxlength="6" placeholder="친구 코드 6자리" aria-label="친구 코드" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">신청</button></form></div>` : '';
   const body = !board || (ok && !data) ? '<p class="note">순위를 불러오는 중이에요…</p>' : board.error || data.error ? '<div class="set"><b>순위를 불러오지 못했어요</b><div class="on">인터넷 연결을 확인해 주세요.</div><button class="btn" data-act="reload" style="margin-top:12px">다시 시도</button></div>'
     : data.off ? `<div class="set"><b>${MODES[rankMode]} 순위는 곧 열려요</b><div class="on">내 기록은 이 기기에 잘 남아 있어요. 순위가 열리면 그 기록으로 참여해요.</div></div>`
     : list.length ? rankRows(list, at === 'friends' ? 0 : 3, at) : `<p class="note">${at === 'friends' ? (SAVE.code ? '전국 순위에서 + 친구를 누르거나, 친구 코드를 넣어 보세요.' : '참여하면 친구 코드를 받을 수 있어요.') : '아직 아무도 없어요. 첫 번째 주인공이 되어보세요!'}</p>`;
   const gone = ok && at === 'friends' && !ranked && data ? board.friends.filter(p => p.uid !== board.uid && !list.some(q => q.uid === p.uid)) : [], restRows = gone.map((p, i) => `<div class="rank" data-visit="${esc(p.uid)}"><b>-</b><canvas width="156" height="144" data-rest="${i}"></canvas><span>${esc(p.nick)}<em>${liveText(p.uid) ? `<b style="all:unset;color:#12805a;font-weight:800">${liveText(p.uid)}</b> · ` : ''}기록 없음</em></span>${duelButton(p)}</div>`).join('');
-  const many = ok && at === 'friends' && SAVE.code ? palCard() + `<p class="note" style="margin:0 2px 10px">내 친구 ${board.friends.filter(p => p.uid !== board.uid).length}명 · 친구를 누르면 집을 구경해요. 서로 친구면 대결을 신청할 수 있어요. 내 접속 표시와 집은 다른 사람에게도 보여요.</p>` : '';
+  const many = ok && at === 'friends' && SAVE.code ? `<p class="note" style="margin:0 2px 10px">내 친구 ${board.friends.filter(p => p.uid !== board.uid).length}명 · 친구를 누르면 집을 구경해요. 접속 중인 친구에게 대결을 신청할 수 있어요. 내 접속 표시와 집은 다른 사람에게도 보여요.</p>` : '';
   const typed = $('friendCode') ? $('friendCode').value : '';
-  page.innerHTML = top + `<div class="row"><p>친구와 대결<span>친구 목록이나 방 번호로 만나요</span></p><button class="btn" data-act="duel">시작</button></div>` + join + `<div class="switch">${weekOff || !ranked ? '' : `<button data-rank="week" aria-pressed="${at === 'week'}">이번 주</button>`}<button data-rank="all" aria-pressed="${at === 'all'}">${weekOff || !ranked ? '전국 순위' : '역대 최고'}</button><button data-rank="friends" aria-pressed="${at === 'friends'}">${weekOff || !ranked ? '친구 순위' : '친구'}</button></div>` + (at === 'week' ? '<p class="note">월요일마다 새로 시작해요. 끝나면 3위까지 뽑기권 3장, 10위까지 2장, 참여한 모두에게 1장을 드려요.</p>' : '') + (at === 'friends' ? friendBox + many : '') + body + restRows + about + (SAVE.code ? '<button class="quiet" data-act="leave">순위에서 내 기록 지우기</button>' : '');
+  page.innerHTML = top + `<div class="row"><p>친구와 대결<span>친구 목록이나 방 번호로 만나요</span></p><button class="btn" data-act="duel">시작</button></div>` + join + `<div class="switch">${weekOff || !ranked ? '' : `<button data-rank="week" aria-pressed="${at === 'week'}">이번 주</button>`}<button data-rank="all" aria-pressed="${at === 'all'}">${weekOff || !ranked ? '전국 순위' : '역대 최고'}</button><button data-rank="friends" aria-pressed="${at === 'friends'}">${weekOff || !ranked ? '친구 순위' : '친구'}</button></div>` + (at === 'week' ? '<p class="note">월요일마다 새로 시작해요. 끝나면 3위까지 뽑기권 3장, 10위까지 2장, 참여한 모두에게 1장을 드려요.</p>' : '') + (at === 'friends' ? (ok && SAVE.code ? palCard() : '') + friendBox + many : '') + body + restRows + about + (SAVE.code ? '<button class="quiet" data-act="leave">순위에서 내 기록 지우기</button>' : '');
   if ($('friendCode')) { $('friendCode').value = typed; $('addFriend').onsubmit = e => { e.preventDefault(); addFriend($('friendCode').value); }; }
   const main = g; page.querySelectorAll('[data-face]').forEach(c => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(26, 50, 'still', .5, { ...list[c.dataset.face].me, still: true }); });
   page.querySelectorAll('[data-rest]').forEach(c => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(26, 50, 'still', .5, { ...gone[c.dataset.rest].me, still: true }); });
@@ -3034,7 +3157,7 @@ async function addFriend(text) {
     const [p] = await query({ where: where('code', 'EQUAL', { stringValue: code }), limit: 1 });
     if (!p) return say('친구를 찾지 못했어요', '코드가 맞는지, 친구가 순위에 참여했는지 확인해 주세요.');
     if (SAVE.friends.includes(p.uid)) return say('이미 추가한 친구예요');
-    SAVE.friends = [...SAVE.friends, p.uid]; store(); if ($('friendCode')) $('friendCode').value = ''; await refreshBoard(); fanfare(); say(`${esc(p.nick)}님을 추가했어요`);
+    if ($('friendCode')) $('friendCode').value = ''; if (SAVE.asked.includes(p.uid)) return say('이미 친구 신청을 보냈어요', '상대가 수락하면 서로 친구가 돼요.'); await befriend(p);
   } catch (e) { say('추가하지 못했어요', '인터넷 연결을 확인해 주세요.'); }
 }
 function askLeave() {
@@ -3042,7 +3165,7 @@ function askLeave() {
     try {
       const a = await signIn(); for (const id of SAVE.weeks) await store1(`/weeks/${id}/entries/${a.uid}`, null, 'DELETE', a.id).catch(e => { if (e.status !== 403 || !weekOff) throw e; });
       for (const m of Object.keys(SAVE.modeSent)) await store1(`/modes/${m}/entries/${a.uid}`, null, 'DELETE', a.id);
-      await store1('/players/' + a.uid, null, 'DELETE', a.id); for (const k of ['live', 'calls', 'homes']) await store1(`/${k}/${a.uid}`, null, 'DELETE', a.id).catch(() => {}); liveOf = {}; SAVE.homeSent = ''; SAVE.modeSent = {}; SAVE.code = ''; SAVE.sent = ''; SAVE.weeks = []; SAVE.lastWeek = null; week().sent = ''; store(); board = null; drawPanel(); await refreshBoard(); say('지웠어요'); }
+      await store1('/players/' + a.uid, null, 'DELETE', a.id); for (const k of ['live', 'calls', 'homes']) await store1(`/${k}/${a.uid}`, null, 'DELETE', a.id).catch(() => {}); await Promise.all([...SAVE.asked.map(id => wipe(a, id, a.uid)), ...asks.map(p => wipe(a, a.uid, p.uid))]).catch(() => {}); asks = []; SAVE.asked = []; liveOf = {}; SAVE.homeSent = ''; SAVE.modeSent = {}; SAVE.code = ''; SAVE.sent = ''; SAVE.weeks = []; SAVE.lastWeek = null; week().sent = ''; store(); board = null; drawPanel(); await refreshBoard(); say('지웠어요'); }
     catch (e) { say('지우지 못했어요', '인터넷 연결을 확인하고 다시 눌러주세요.'); }
   }, 'red'], ['취소', null, 'white']]);
 }
@@ -3087,7 +3210,7 @@ async function makeRoom(bet, pal) {
     try { const a = await signIn(); if (pal && i % 2) { const r = await store1('/calls/' + pal.uid, null, 'GET', a.id).catch(e => { if (e.status === 404 || e.status === 403) return null; throw e; }); if (!r || r.fields.no.stringValue !== d.no) gone++; } const f = (await store1(`/rooms/${d.no}`, null, 'GET', a.id)).fields; if (duel === d && f.guest) return startDuel(d, readRival(f.guest, f.gnick, f.gme)); if (gone > 1 && duel === d) { duel = null; dropRoom(d); return say('지금은 어렵대요', `${esc(pal.nick)}님이 대결을 받지 않았어요.`); } }
     catch (e) { if (e.status === 404 && duel === d) { duel = null; return say('방이 닫혔어요', '다시 만들어 주세요.'); } }
   }
-  if (duel === d) { stop(); if (pal) say('대답이 없어요', '서로 친구로 추가해야 신청이 보여요. 친구가 게임을 켜 두었는지도 확인해 주세요.'); else say('친구가 오지 않았어요', '번호를 다시 만들어 주세요.'); }
+  if (duel === d) { stop(); if (pal) say('대답이 없어요', '친구가 게임 중이거나 화면을 꺼 두었을 수 있어요. 잠시 뒤에 다시 신청해 주세요.'); else say('친구가 오지 않았어요', '번호를 다시 만들어 주세요.'); }
 }
 const readRival = (uid, nick, me) => { const p = readPlayer({ name: uid.stringValue, fields: { nick, me } }); return { uid: p.uid, name: p.nick, me: p.me }; };
 async function findRoom(no) {
@@ -3183,7 +3306,7 @@ function readHome(text) {   // 아는 값만 골라 담는다
 const findPlayer = uid => [board, board && board.week, ...Object.values(board && board.modes || {})].flatMap(x => x ? [...(x.top || []), ...(x.friends || [])] : []).find(x => x.uid === uid);
 let visit = null;   // { p: 사람, mine, h: 집, pic: 그림, best: 모드별 최고, state }
 async function openVisit(uid) {   // 프로필: 시상대나 순위에서 사람을 누르면 열린다
-  const p = findPlayer(uid); if (!p) return;
+  const p = findPlayer(uid) || asks.find(p => p.uid === uid); if (!p) return;
   const v = visit = { p, mine: uid === board.uid, state: SAVE.code ? 'load' : 'join', best: rankAt === 'week' && rankMode === 'ranked' ? null : { [rankMode]: p.score } }; openPanel('visit'); seenAt = -99;
   const redo = () => { if (v === visit && tab === 'visit') redrawRank(); };
   store1(':batchGet', { documents: ['players/' + uid, 'modes/normal/entries/' + uid, 'modes/endless/entries/' + uid].map(x => `${docs()}/${x}`) }).then(r => { v.best = {}; for (const x of r) if (x.found) { const k = x.found.name.split('/documents/')[1]; v.best[k.startsWith('players') ? 'ranked' : k.split('/')[1]] = readPlayer(x.found).score; } redo(); }).catch(() => {});
@@ -3208,7 +3331,7 @@ function drawVisit(page) {
     + `<div class="three">${Object.entries(MODES).map(([m, n]) => `<div><small>${n}</small><b>${b[m] ? price(b[m]) : '-'}</b></div>`).join('')}</div>`
     + (mine ? row('내 캐릭터', '닉네임과 모습을 바꿔요', '<button class="btn" data-act="dress">바꾸기</button>')
       : pal ? row('우정포인트 선물', `${PAL_GIFT}p를 보내요. 내 포인트는 줄지 않아요`, `<button class="btn red" data-gift="${esc(p.uid)}" ${sent ? 'disabled' : ''}>${sent ? '보냈어요' : '선물하기'}</button>`) + (on === 'on' ? row('대결 신청', '지금 접속 중이에요', `<button class="btn" data-fight="${esc(p.uid)}">대결</button>`) : '')
-      : SAVE.code ? row('친구 추가', '선물을 보내고 대결할 수 있어요', `<button class="btn red" data-add="${esc(p.uid)}">추가</button>`) : '')
+      : SAVE.code ? row('친구 신청', '친구가 되면 선물을 보내고 대결할 수 있어요', `<button class="btn red" data-who="${esc(p.uid)}">${{ 수락: '수락', 신청함: '신청함' }[palState(p.uid)] || '신청'}</button>`) : '')
     + (state === 'ok' ? `<h3>${HOMES[h.home].name}<small>아이템 ${h.count}개</small></h3><img src="${pic}" alt="집" style="display:block;width:100%;border-radius:24px">` : `<p class="set">${{ load: '집을 불러오는 중이에요…', join: '순위에 참여하면 집과 접속 여부를 볼 수 있어요.', none: '아직 집이 없어요. 게임을 한 번 더 열면 보여요.', soon: '집 구경은 곧 열려요.', error: '집을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' }[state]}</p>`)
     + (pal && !mine ? `<button class="quiet" data-unfriend="${esc(p.uid)}">친구 빼기</button>` : '');
   const main = g; g = $('faceOf').getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(55, 107, 'happy', 1, { ...p.me, still: true }); g = main;
@@ -3241,30 +3364,32 @@ async function takeGifts(a) {
 }
 function palCard() {   // 친구 순위 맨 위: 접속 중인 친구, 우정포인트
   const pals = board.friends.filter(p => p.uid !== board.uid), on = pals.filter(p => liveOf[p.uid]), t = palToday(), rest = pals.filter(p => !sentTo(p.uid)).length;
-  return `<div class="set"><b>접속 중인 친구 ${on.length}명<button class="again" data-act="seen" ${seenBusy ? 'disabled' : ''}>${seenBusy ? '확인 중…' : '새로고침'}</button></b>${on.length ? `<div class="pals">${on.map(p => `<button data-visit="${esc(p.uid)}"><i class="${liveOf[p.uid]}"></i><span translate="no">${esc(p.nick)}</span></button>`).join('')}</div>` : '<div class="on">지금은 아무도 없어요.</div>'}</div>
-    <div class="set"><b>우정포인트<span>${t.p.toLocaleString()}p</span></b><div class="on">오늘 받은 포인트 ${t.got.toLocaleString()} / ${PAL_DAILY.toLocaleString()}p</div><div class="pulls"><button class="btn red" data-act="giftall" ${rest ? '' : 'disabled'}>${!pals.length || rest ? '모두에게 선물' : '오늘 다 보냈어요'}</button><button class="btn" data-act="pal">우정 상점</button></div></div>`;
+  return (asks.length ? `<div class="row"><p>받은 친구 신청 ${asks.length}명<span>우편함에서 수락할 수 있어요</span></p><button class="btn red" data-act="mail">우편함</button></div>` : '') + `<div class="set"><b>우정포인트<span>${t.p.toLocaleString()}p</span></b><div class="on">오늘 받은 포인트 ${t.got.toLocaleString()} / ${PAL_DAILY.toLocaleString()}p</div><div class="pulls"><button class="btn red" data-act="giftall" ${rest ? '' : 'disabled'}>${!pals.length || rest ? '모두에게 선물' : '오늘 다 보냈어요'}</button><button class="btn" data-act="pal">우정 상점</button></div></div>
+    <div class="set"><b>접속 중인 친구 ${on.length}명<button class="again" data-act="seen" ${seenBusy ? 'disabled' : ''}>${seenBusy ? '확인 중…' : '새로고침'}</button></b>${on.length ? `<div class="pals">${on.map(p => `<button data-visit="${esc(p.uid)}"><i class="${liveOf[p.uid]}"></i><span translate="no">${esc(p.nick)}</span></button>`).join('')}</div>` : '<div class="on">지금은 아무도 없어요.</div>'}</div>`;
 }
 // ---- 접속 표시와 대결 신청: 순위에 참여한 사람만, 게임을 켜 둔 동안 1분쯤마다 "켜져 있음"을 서버에 적는다 ----
-// 신청은 서로 친구로 추가한 사이에서만 보인다. 첫 화면과 메뉴에 있을 때만 받고, 게임 중에는 방해하지 않는다
+// 신청은 상대가 나를 친구로 추가하지 않았어도 보인다. 친구가 아닌 사람을 거절하면 게임을 다시 켤 때까지 그 사람 신청은 안 보인다. 첫 화면과 메뉴에 있을 때만 받고, 게임 중에는 방해하지 않는다
 const LIVE_BEAT = 50, LIVE_OLD = 80, CALL_WAIT = 60, secs = () => performance.now() / 1000;
-let liveOff = false, liveAt = -99, liveBusy = null, callAt = -99, seenAt = -99, liveJob = false, liveOf = {};   // liveOf: 친구마다 'on', 'busy', ''. liveOff: 서버에 새 규칙이 아직 없다
+const muted = new Set(), quietModal = () => $('modal').hidden || $('modal').querySelectorAll('.acts button').length === 1 && !$('modal').querySelector('input,textarea');   // 단추가 하나뿐인 안내 창은 신청이 오면 바꿔 보여 준다
+let liveOff = 0, liveAt = -99, liveBusy = null, callAt = -99, seenAt = -99, liveJob = false, liveOf = {};   // liveOf: 친구마다 'on', 'busy', ''. liveOff: 서버가 막았을 때, 이 시각까지 쉬었다가 다시 해 본다
 const ageOf = r => (Date.parse(r.readTime) - Date.parse(r.found.updateTime)) / 1000;   // 기기 시계가 틀려도 되게 서버의 시각끼리 뺀다
 async function liveTick() {
   const busy = S.mode !== 'title', now = secs();
-  if (liveOff || liveJob || !online() || !SAVE.code || !SAVE.sent || document.hidden) return; liveJob = true;
+  if (now < liveOff || liveJob || !online() || !SAVE.code || !SAVE.sent || document.hidden) return; liveJob = true;
   try {
     const a = await signIn();
     if ((now - liveAt > LIVE_BEAT || (busy !== liveBusy && now - liveAt > 5))) { liveAt = now; liveBusy = busy; await store1('/live/' + a.uid, { fields: { n: int(Math.floor(Math.random() * 1e9)), busy: { booleanValue: busy } } }, 'PATCH', a.id); }
-    if (!busy && SAVE.friends.length && !duel && $('modal').hidden && now - callAt > 8) { callAt = now; await readCall(a); }
+    if (!busy && !duel && quietModal() && now - callAt > 8) { callAt = now; await readCall(a); }
     if (((tab === 'rank' && rankAt === 'friends' && SAVE.friends.length) || tab === 'visit') && panelOpen() && now - seenAt > 20) { seenAt = now; await readLive(a); }
+    if (!busy && !duel && now - askAt > (panelOpen() && (tab === 'mail' || (tab === 'rank' && rankAt === 'friends')) ? 20 : 60)) { askAt = now; await readPals(a).catch(e => { if (e.status !== 403) throw e; askAt = now + 600; }); }
     if (!busy && !duel && $('modal').hidden && !SAVE.away && now - palAt > 600) { palAt = now; await sendHome(a).catch(() => {}); await takeGifts(a).catch(e => { if (e.status !== 403) throw e; }); }
-  } catch (e) { if (e.status === 403) liveOff = true; }
+  } catch (e) { if (e.status === 403) liveOff = now + 300; }
   liveJob = false;
 }
 let seenBusy = false;
 async function seeAgain() {   // 접속 중인 친구를 바로 다시 불러온다
   if (seenBusy) return; seenBusy = true; redrawRank(); beep(300, .05);
-  try { const a = await signIn(); await Promise.all([SAVE.friends.length && readLive(a), nap(500)]); seenAt = secs(); } catch (e) { say('불러오지 못했어요', '인터넷 연결을 확인해 주세요.'); }
+  try { const a = await signIn(); await Promise.all([SAVE.friends.length && readLive(a), readPals(a).catch(e => { if (e.status !== 403) throw e; }), nap(500)]); seenAt = secs(); } catch (e) { say('불러오지 못했어요', '인터넷 연결을 확인해 주세요.'); }
   seenBusy = false; if (tab === 'rank' && panelOpen()) redrawRank();
 }
 async function readLive(a) {
@@ -3276,13 +3401,13 @@ async function readLive(a) {
 async function readCall(a) {
   const [r] = await store1(':batchGet', { documents: [`${docs()}/calls/${a.uid}`] }, 'POST', a.id); if (!r || !r.found) return;
   const f = r.found.fields, from = f.from.stringValue, no = f.no.stringValue, drop = () => store1('/calls/' + a.uid, null, 'DELETE', a.id).catch(() => {});
-  if (ageOf(r) > CALL_WAIT + 10) return drop(); if (!isFriend(from) || !/^\d{6}$/.test(no)) return;
+  if (ageOf(r) > CALL_WAIT + 10) return drop(); if (muted.has(from) || !/^\d{6}$/.test(no)) return drop();
   const room = await store1(`/rooms/${no}`, null, 'GET', a.id).catch(e => { if (e.status === 404) return null; throw e; });
   if (!room || room.fields.guest || room.fields.host.stringValue !== from) return drop();
-  if (S.mode !== 'title' || duel || !$('modal').hidden) { callAt = -99; return; }
+  if (S.mode !== 'title' || duel || !quietModal()) { callAt = -99; return; }
   const n = Number(room.fields.bet.integerValue), bet = n === 1 || STAKES.includes(n) ? n : 0, rival = readRival(room.fields.host, room.fields.nick, room.fields.me);
-  if (SAVE.wallet < stakeOf(bet)) { modal(`<h4>${esc(rival.name)}님의 대결 신청!</h4>${duelName(bet)}인데, 판돈이 모자라서 받을 수 없어요.`, [['확인', drop]]); return; }
-  ring('fresh'); buzz(60); modal(`<h4>${esc(rival.name)}님의 대결 신청!</h4><b>${duelName(bet)}</b><br>${duelRule(bet)}`, [['수락', () => joinRoom(no, bet, rival, drop), 'red'], ['거절', drop, 'white']]);
+  if (SAVE.wallet < stakeOf(bet)) { modal(`<h4>${esc(rival.name)}님의 대결 신청!</h4>${duelName(bet)}인데, 판돈이 모자라서 받을 수 없어요.`, [['확인', null]]); return drop(); }
+  ring('fresh'); buzz(60); modal(`<h4>${esc(rival.name)}님의 대결 신청!</h4><b>${duelName(bet)}</b><br>${duelRule(bet)}${isFriend(from) ? '' : '<br><small>아직 내 친구 목록에는 없는 사람이에요.</small>'}`, [['수락', () => joinRoom(no, bet, rival, drop), 'red'], ['거절', () => { if (!isFriend(from)) muted.add(from); drop(); }, 'white']]);
 }
 const liveText = uid => ({ on: '접속 중', busy: '게임 중' }[liveOf[uid]] || '');
 const giftButton = p => `<button class="gift" data-gift="${esc(p.uid)}" aria-label="${esc(p.nick)}님에게 선물" ${sentTo(p.uid) ? 'disabled' : ''}>${heartIcon}</button>`;
@@ -3298,7 +3423,7 @@ function refresh() { drawPanel(); const w = $('wallet'); w.classList.remove('bum
 function fanfare() { [523, 659, 784, 1046].forEach((f, i) => beep(f, .16, i * .1)); }
 const giftName = x => x.ticket ? `뽑기권 ${x.ticket}장` : price(x.money);
 // ---- 기록 보관: 기록을 글자 코드로 바꿔 두면 휴대폰을 바꾸거나 기록이 지워져도 되돌릴 수 있다. 순위 계정은 코드에 넣지 않는다 ----
-const KEEP = ['looks', 'pal', 'goals', 'title', 'stat', 'fest', 'wallet', 'home', 'items', 'pity', 'tickets', 'rank', 'normal', 'endless', 'room', 'guests', 'att', 'me', 'hairOf', 'nick', 'learned', 'tips', 'friends'];
+const KEEP = ['looks', 'pal', 'goals', 'title', 'stat', 'fest', 'wallet', 'home', 'items', 'pity', 'tickets', 'rank', 'normal', 'endless', 'room', 'guests', 'att', 'me', 'hairOf', 'nick', 'learned', 'tips', 'friends', 'mailGot'];
 const sumOf = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
 function keepCode() {
   const bytes = new TextEncoder().encode(JSON.stringify({ ...Object.fromEntries(KEEP.map(k => [k, SAVE[k]])), best, total }));
@@ -3325,13 +3450,14 @@ function readKeep(text) {   // 잘린 코드나 고친 코드는 받지 않고, 
       guests: Object.fromEntries(Object.entries(isMap(x.guests) ? x.guests : {}).filter(([id, n]) => /^\d+$/.test(id) && GUESTS[id] && count(n)).map(([id, n]) => [id, count(n)])),
       att: { date: typeof a.date === 'string' ? a.date.slice(0, 10) : '', n: count(a.n) }, me: cleanMe(x.me), hairOf: Array.isArray(x.hairOf) && x.hairOf.length === 2 && x.hairOf.every(i => Number.isInteger(i) && PARTS.hair[1][i]) ? x.hairOf : null,
       nick: typeof x.nick === 'string' ? [...x.nick.trim()].slice(0, NICK_MAX).join('') : '', learned: !!x.learned, tips: isMap(x.tips) ? { cash: x.tips.cash ? 1 : 0, clock: x.tips.clock ? 1 : 0, broom: x.tips.broom ? 1 : 0 } : {},
+      mailGot: Array.isArray(x.mailGot) ? x.mailGot.filter(id => typeof id === 'string' && id.length < 200).slice(-500) : [],
       friends: Array.isArray(x.friends) ? x.friends.filter(id => typeof id === 'string' && /^[\w-]{1,128}$/.test(id)).slice(0, 50) : [],
     };
   } catch (err) { return null; }
 }
 function putKeep(x) {   // 최고 기록은 둘 중 높은 쪽. 순위 참여와 친구는 이 기기에서 참여 중이면 그대로 둔다
-  const { best: b, total: t, friends, ...rest } = x, old = { rank: SAVE.rank, normal: SAVE.normal, endless: SAVE.endless };
-  Object.assign(SAVE, rest); if (!SAVE.code) SAVE.friends = friends;
+  const { best: b, total: t, friends, mailGot, ...rest } = x, old = { rank: SAVE.rank, normal: SAVE.normal, endless: SAVE.endless };
+  Object.assign(SAVE, rest); if (!SAVE.code) SAVE.friends = friends; SAVE.mailGot = [...new Set([...SAVE.mailGot, ...mailGot])].slice(-500);
   SAVE.rank = Math.max(SAVE.rank, old.rank); SAVE.normal = Math.max(SAVE.normal, old.normal || 0); if (old.endless.score > SAVE.endless.score) SAVE.endless = old.endless;
   best = Math.max(best, b); total = Math.max(total, t); board = null; store(); save('drawer-best', best); save('drawer-total', total);
 }
@@ -3398,14 +3524,17 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.act === 'duel') askDuel();
   else if (b.dataset.act === 'reload') { board = null; drawPanel(); refreshBoard(); }
   else if (b.dataset.who) showWho(b.dataset.who);
-  else if (b.dataset.unfriend) { const id = b.dataset.unfriend; modal('<h4>친구에서 뺄까요?</h4>상대에게는 알림이 가지 않아요.', [['친구 빼기', () => { unfriend(id); openPanel('rank'); }, 'red'], ['취소', null, 'white']]); }
-  else if (b.dataset.add) { const p = findPlayer(b.dataset.add) || visit.p; befriend(p); }
+  else if (b.dataset.unfriend) { const id = b.dataset.unfriend; modal('<h4>친구에서 뺄까요?</h4>서로의 친구 목록에서 빠지고, 상대에게는 알림이 가지 않아요.', [['친구 빼기', () => { unfriend(id); openPanel('rank'); }, 'red'], ['취소', null, 'white']]); }
+  else if (b.dataset.yes || b.dataset.no) { const p = asks.find(p => p.uid === (b.dataset.yes || b.dataset.no)); if (p) { b.disabled = true; answerAsk(p, !!b.dataset.yes); } }
   else if (b.dataset.goal) tapGoal(b.dataset.goal);
   else if (b.dataset.pal) askPal(b.dataset.pal);
   else if (b.dataset.gift) giveGifts([b.dataset.gift]);
   else if (b.dataset.visit) { beep(300, .05); openVisit(b.dataset.visit); }
   else if (b.dataset.act === 'giftall') giveGifts(board.friends.map(p => p.uid).filter(id => id !== board.uid));
   else if (b.dataset.act === 'seen') seeAgain();
+  else if (b.dataset.act === 'mail') { beep(300, .05); openMail(); }
+  else if (b.dataset.act === 'mailall') takeMail(mailOpen().filter(mailGift));
+  else if (b.dataset.mail) takeMail(mailOpen().filter(m => m.id === b.dataset.mail));
   else if (b.dataset.act === 'pal') { beep(300, .05); openPal(tab); }
   else if (b.dataset.act === 'palticket') palTicket();
   else if (b.dataset.fight) { const p = board.friends.find(p => p.uid === b.dataset.fight); if (p) askDuel(p); }

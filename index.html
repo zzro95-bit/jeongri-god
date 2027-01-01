@@ -103,6 +103,801 @@
 </section>
 <script>
 'use strict';
+// ---- 언어: 게임 안의 글은 모두 한국어로 쓰고, 영어를 고르면 화면에 나오는 순간 아래 표로 바꾼다. 새 글을 넣으면 표에도 한 줄 넣는다 ----
+// {}: 다시 옮길 말, {n}: 숫자, {@}: 닉네임처럼 그대로 둘 말. 영어 쪽의 {0}, {1}은 나온 순서
+const LANG = (() => { try { const v = localStorage.getItem('drawer-lang'); if (v === 'ko' || v === 'en') return v; } catch (e) {} return /^ko/i.test(navigator.language || 'ko') ? 'ko' : 'en'; })(), EN = LANG === 'en';
+const EN_TABLE = `
+정리의 신|Tidy God
+정리의 신 게임|Tidy God game
+닫기|Close
+내 집|Home
+원룸|Studio
+투룸|Two-Room Flat
+빌라|Villa
+아파트|Apartment
+타운하우스|Townhouse
+펜트하우스|Penthouse
+한옥 대저택|Hanok Mansion
+神의 궁전|Palace of the God
+원룸으로|Studio
+투룸으로|Two-Room Flat
+빌라로|Villa
+아파트로|Apartment
+타운하우스로|Townhouse
+펜트하우스로|Penthouse
+한옥 대저택으로|Hanok Mansion
+神의 궁전으로|Palace of the God
+양말|Socks
+셔츠|Shirt
+장갑|Gloves
+모자|Hat
+바지|Pants
+가방|Bag
+원피스|Dress
+정리 수익|Earnings
+콤보당 추가 수익|Extra per combo
+비상금|Cash
+대청소 수익|Sweep earnings
+한 줄 비우기|Empty column
+시작 시간|Starting time
+2배 시간|2x time
+시계 서랍|Clock drawer
+2배 보너스 배율|2x bonus
+{} 수익|{0} earnings
+{} +{n}%|{0} +{1}%
+{} +{n}초|{0} +{1}s
+{} +{n}원|{0} +₩{1}
+{} +{n}배|{0} +{1}x
+{} 적용 중|{0} · active
+희귀|Rare
+영웅|Epic
+전설|Legendary
+자취 필수템|Living Alone
+푹신 매트리스|Comfy Mattress
+빨래 건조대|Drying Rack
+양은냄비 라면|Pot of Ramen
+전자레인지|Microwave
+회전 선풍기|Swivel Fan
+미니 냉장고|Mini Fridge
+보글보글 주방|Bubbly Kitchen
+빨간 주전자|Red Kettle
+하늘 토스터|Blue Toaster
+계란 프라이팬|Egg Pan
+생일 케이크|Birthday Cake
+분홍 밥솥|Pink Rice Cooker
+커피 머신|Coffee Machine
+포근한 거실|Cozy Living Room
+달빛 스탠드|Moonlight Lamp
+몬스테라 화분|Monstera Plant
+도넛 러그|Donut Rug
+알록달록 책장|Colorful Bookshelf
+말랑 소파|Squishy Sofa
+벽걸이 TV|Wall TV
+뽀송뽀송 욕실|Fresh Bathroom
+러버덕|Rubber Duck
+호텔 수건|Hotel Towels
+공주 거울|Princess Mirror
+분홍 드라이기|Pink Hair Dryer
+드럼 세탁기|Washing Machine
+거품 욕조|Bubble Bath
+주말 캠핑|Weekend Camping
+감성 랜턴|Camp Lantern
+캠핑 의자|Camping Chair
+아이스박스|Cooler Box
+불멍 모닥불|Campfire
+통기타|Guitar
+오렌지 텐트|Orange Tent
+두근두근 차고|Dream Garage
+킥보드|Kick Scooter
+동네 자전거|City Bike
+민트 스쿠터|Mint Scooter
+병아리 경차|Yellow Mini Car
+민트 캠핑카|Mint Camper
+빨간 스포츠카|Red Sports Car
+고양이 왕국|Cat Kingdom
+전망 캣타워|Cat Tower
+식빵 방석|Toast Cushion
+특급 참치캔|Fancy Tuna Can
+깃털 낚싯대|Feather Wand
+스크래처|Scratcher
+구경용 어항|Fishbowl
+달콤 디저트|Sweet Desserts
+딸기 도넛|Strawberry Donut
+3단 아이스크림|Triple Ice Cream
+보라 마카롱|Purple Macaron
+탱글 푸딩|Jiggly Pudding
+회오리 사탕|Swirl Lollipop
+팥 붕어빵|Fish Pastry
+레트로 오락실|Retro Arcade
+추억의 오락기|Arcade Cabinet
+하트 네온사인|Heart Neon Sign
+턴테이블|Turntable
+주크박스|Jukebox
+필름 카메라|Film Camera
+벽돌 게임기|Brick Handheld
+우주 탐험대|Space Explorers
+꼬마 로켓|Little Rocket
+길 잃은 UFO|Lost UFO
+고리 행성|Ringed Planet
+별 망원경|Telescope
+우주 헬멧|Space Helmet
+진짜 달 조명|Real Moon Lamp
+神의 가구|Divine Furniture
+황금 변기|Golden Toilet
+구름 침대|Cloud Bed
+번개 리모컨|Thunder Remote
+황금 서랍장|Golden Drawers
+황금 왕좌|Golden Throne
+정리왕의 왕관|Tidy King's Crown
+전설의 보물|Legendary Treasure
+요술 램프|Magic Lamp
+해적 보물상자|Pirate Chest
+용의 알|Dragon Egg
+수정 구슬|Crystal Ball
+마법 양탄자|Magic Carpet
+황금 슈퍼카|Golden Supercar
+정리 3판 하기|Play 3 games
+착착착 40번 하기|Make 40 matches
+한 판에서 5콤보 하기|Reach a 5 combo in one game
+하나|Hana
+도윤|Doyun
+뽀글 사장님|Curly Boss
+이안|Ian
+서연|Seoyeon
+만복 할아버지|Grandpa Manbok
+루나|Luna
+태오|Theo
+코코|Coco
+강철 코치|Iron Coach
+봄이|Bomi
+준|Jun
+미도리|Midori
+박 셰프|Chef Park
+아리|Ari
+불꽃 형|Blaze
+은하|Eunha
+선비|The Scholar
+라떼|Latte
+민재|Minjae
+체리|Cherry
+해적 킹|Pirate King
+달님|Moon
+왕별이|Big Star
+양말이 산더미예요!|So many socks!
+택배가 밀렸어요|Parcels piled up!
+가게가 엉망이에요|My shop is a mess!
+박자 맞춰 착착착!|Feel the beat!
+셔츠가 안 보여요|Where's my shirt?
+비상금을 숨겼는데…|I hid some cash…
+장갑 한 짝이 없어요|I lost a glove!
+늦잠 잤어요…|I overslept…
+모자 쇼를 열 거예요|It's a hat show!
+끝까지 버텨 봐요!|Hang in there!
+한 줄을 싹 비워 줘요|Clear a whole column!
+콤보가 보고 싶어요|Show me a combo!
+모자 좀 부탁해요|Hats, please!
+손님 오기 전에 빨리!|Quick, guests are coming!
+양말 짝을 맞춰 줘요|Pair up my socks!
+펑펑 터뜨려 주세요|Make it go boom!
+시계를 찾아 주세요|Find my clocks!
+정갈함이 으뜸이오|Neatness is virtue.
+셔츠 다림질했어요|I ironed my shirts!
+용돈이 필요해요|I need pocket money!
+장갑 인형 만들래요|I'm making puppets!
+보물 모자를 찾아라!|Find the treasure hat!
+두 줄이나 비워요?|Two whole columns?
+8콤보, 할 수 있죠?|8 combo, can you?
+정말 고마워요!|Thank you so much!
+한 판에서 {} 서랍 {n}개를 정리해 주세요.|Tidy {1} {0} drawers in one game.
+한 판에서 착착착을 {n}번 해주세요.|Make {0} matches in one game.
+한 판에서 대청소를 {n}번 해주세요.|Do {0} big sweeps in one game.
+한 판에서 비상금 서랍을 {n}번 열어주세요.|Open {0} cash drawers in one game.
+한 판에서 시계 서랍을 {n}번 열어주세요.|Open {0} clock drawers in one game.
+한 판에서 {n}콤보를 만들어 주세요.|Reach a {0} combo in one game.
+한 판에서 한 줄을 {n}번 싹 비워주세요.|Empty a column {0} times in one game.
+한 판에서 {n}초 동안 버텨주세요.|Last {0} seconds in one game.
+착착착|Match
+대청소|Sweep
+시계|Clock
+콤보|Combo
+한 줄|Column
+버티기|Last
+설날 복주머니|Lunar New Year
+복주머니|lucky bags
+따끈 떡국|Rice Cake Soup
+윷놀이 윷|Yut Sticks
+큰 복주머니|Big Lucky Bag
+방패연|Shield Kite
+색동 한복|Rainbow Hanbok
+산수 병풍|Landscape Screen
+모으기 {n}일 남음|{0} days left to collect
+바꾸기 {n}일 남음|{0} days left to trade
+모으기 오늘까지|Last day to collect
+바꾸기 오늘까지|Last day to trade
+{n}일 남음|{0} days left
+오늘까지|Last day
+부탁 완료! +{}|Request done! +{0}
+순위전 시작!|Ranked match!
+무한모드 시작!|Endless mode!
+정리 시작!|Let's tidy!
+이 양말 서랍을 눌러요|Tap this sock drawer
+같은 것 3개를 모으면 정리돼요|Match 3 of a kind to tidy them
+양말이 있는 옆줄을 눌러요|Tap the column with socks
+이번엔 장갑을 눌러요|Now tap the gloves
+쉬지 않고 이어서 정리하면 콤보!|Keep matching without a break: combo!
+장갑이 있는 옆줄을 눌러요|Tap the column with gloves
+콤보가 이어질수록 돈을 더 벌어요|Longer combos earn more money
+검은 서랍은 특별해요. 눌러요|Black drawers are special. Tap!
+시계는 시간, 비상금은 돈, 대청소는 싹|Clock: time. Cash: money. Sweep: clears
+옆줄로 옮기면 터져요|Move it to set it off
+서랍을 더 꺼내 봐요|Pull out more drawers
+3콤보는 시간 추가, 5콤보는 돈 2배!|3 combo: extra time. 5 combo: 2x money!
+이제 시작! 3개씩 착착착|Here we go! Match 3
+건너뛰기|Skip
+옆줄로 옮기면 돈이 나와요|Move it to get money
+옆줄로 옮기면 시간이 늘어요|Move it to gain time
+옆줄로 옮기면 싹 치워요|Move it to sweep up
+이제 옆줄을 눌러요|Now tap another column
+옮기면 서랍이 잠깐 멈춰요|Move it to freeze the drawers
+서랍이 넘쳤어요!|Drawers overflowed!
+더 꺼내면 넘쳐요!|Any more will overflow!
++{n}초|+{0}s
+3콤보!|3 combo!
+{n}콤보!|{0} combo!
+{n}콤보! +{n}초|{0} combo! +{1}s
+정리의 신! 2배|Tidy God! 2x
+새 서랍! {} {n}배|New drawer! {0} {1}x
+한 줄 싹!|Column clear!
+비상금 +{}|Cash +{0}
+서랍 {n}초 멈춤!|Frozen for {0}s!
+시계 발견!|Clock!
+대청소!|Big sweep!
+X서랍은 못 옮겨요|X drawers can't move
+X서랍 공격!|X attack!
+옆에서 3개를 정리하면 깨져요|Match 3 beside it to break it
+막혀서 X가 깨졌어요!|Stuck! The X broke
+{n}개|{0}
+아쉽게 졌어요|So close! You lost
+비겼어요!|It's a draw!
+대결에서 이겼어요!|You won!
+연결이 끊겨서 졌어요|Disconnected. You lost
+서버가 바빠서 비겼어요|Server busy. Draw
+상대가 들어오지 않았어요|Your rival never joined
+상대가 나가서 이겼어요!|Rival left. You win!
+음악|Music
+효과음|Sound effects
+진동|Vibration
+화면 흔들림|Screen shake
+설정|Settings
+이 기기는 안 돼요|Not on this device
+켬|On
+끔|Off
+기록 보관하고 옮기기|Back up or move my data
+게임 방법 다시 보기|How to play
+착!|Clack!
+{} 돌파!|{0} reached!
+내 최고 기록 넘었다!|New personal best!
+손님이 왔어요!|The guest is here!
+{n}초|{0}s
+성별|Gender
+머리|Hair
+머리색|Color
+눈|Eyes
+피부|Skin
+코|Nose
+입|Mouth
+밝은|Fair
+복숭아|Peach
+살구|Apricot
+꿀|Honey
+구릿빛|Bronze
+초콜릿|Chocolate
+밤색|Chestnut
+검정|Black
+금발|Blonde
+오렌지|Orange
+핑크|Pink
+라벤더|Lavender
+바다|Ocean
+민트|Mint
+은색|Silver
+똥머리|Top Bun
+긴 생머리|Long Straight
+일자 단발|Blunt Bob
+양갈래|Pigtails
+뽀글머리|Curly
+숏컷|Short Cut
+가르마|Side Part
+뾰족머리|Spiky
+폭탄머리|Big Afro
+대머리|Bald
+모히칸|Mohawk
+리젠트|Pompadour
+바가지|Bowl Cut
+긴 웨이브|Long Waves
+사과머리|Sprout
+상투|Topknot
+반짝 눈|Sparkly
+동그란 눈|Round
+고양이 눈|Cat Eyes
+졸린 눈|Sleepy
+웃는 눈|Smiling
+콩알 눈|Bean Eyes
+없음|None
+점 코|Dot
+동글 코|Button
+세모 코|Triangle
+오똑 코|Sharp
+냥 입|Kitty
+미소|Smile
+활짝|Big Grin
+일자|Flat
+삐죽|Pout
+토끼 이빨|Bunny Teeth
+여자|Female
+남자|Male
+우리 집 벽|My House Wall
+줄무늬|Stripes
+땡땡이|Polka Dots
+체크|Checks
+구름|Clouds
+벽돌|Brick
+벚꽃|Cherry Blossom
+밤하늘|Night Sky
+神의 황금|Divine Gold
+나무 마루|Wood Floor
+짙은 마루|Dark Wood
+민트 타일|Mint Tile
+체스 타일|Chess Tile
+보라 카펫|Purple Carpet
+잔디밭|Lawn
+아치 창|Arched Window
+네모 창|Square Window
+동그란 창|Round Window
+하트 창|Heart Window
+가구|Items
+벽지|Walls
+바닥|Floor
+창문|Window
+부탁 {n}개 ›|Requests {0} ›
+손님 수첩 ›|Guests ›
+가구 놓을 자리|Room for items
+상점에서 골라요 ›|Visit the shop ›
+방 꾸미기|Decorate
+완료|Done
+사진 찍기|Photo
+나의 정리 기록|My Tidy Record
+{@}의 정리 기록|{0}'s Tidy Record
+대결|Duel
+순위전|Ranked
+무한모드|Endless
+보통 모드|Normal
+{} 최고 기록!|{0} best!
+{n}원|₩{0}
+이번에 번 돈|You earned
+정리한 블럭|Drawers tidied
+{n}콤보|{0} combo
+가장 긴 콤보|Longest combo
+버틴 시간|Survived
+정리한 시간|Time played
+내 방 사진|Photo of my room
+이번 판 결과 사진|Photo of my result
+사진을 길게 누르세요|Press and hold the photo
+사진을 길게 눌러 저장할 수 있어요.|Press and hold the photo to save it.
+찰칵!|Snap!
+저장·공유|Save / Share
+방이 꽉 찼어요|The room is full
+한 번에 {n}개까지 놓을 수 있어요. 하나를 치우고 놓아주세요.|You can place up to {0} items. Put one away first.
+확인|OK
+방에서 끌어 옮기고, 아래에서 눌러 놓거나 치워요.|Drag items in the room. Tap below to place or put away.
+아직 가구가 없어요. 상점에서 사거나 뽑기로 모아보세요.|No items yet. Get some from the shop or gacha.
+선반|Shelf
+창밖|Outside
+쓰는 중|In use
+보유|Owned
+손님 {n}명 만나기|Meet {0} guests
+손님 수첩에 {n}명을 모으면 열려요. 지금은 {n}명이에요.|Opens when you have met {0} guests. So far: {1}.
+{}이 더 필요해요.|You need {0} more.
+{} 살까요?|Buy {0}?
+살게요|Buy
+다음에|Not now
+맨 아래 서랍을 골라 옆줄로!|Move the bottom drawer over!
+같은 서랍 3개면 착착착|Match 3 to clear
+검은 서랍은 옮기면 펑!|Move black drawers: boom!
+정리 시작|Play
+다음 집, {}|Next: {0}
+{} 남음|{0} to go
+이사할 수 있어요!|Ready to move!
+꿈의 집에 살고 있어요|You live in your dream home
+닉네임 정하기|Set a nickname
+{} · 꾸미기 ›|{0} · Edit ›
+출석 도장|Check-in
+새 버전으로 바꿨어요|Updated to the new version
+부탁 완료!|Done!
+{} {n}/{n}|{0} {1}/{2}
+{} {n} / {n}|{0} {1} / {2}
+서랍 멈춤!|Frozen!
+남은 시간|Time left
+곧 손님이 와요!|Guest soon!
+{n}개 정리|{0} tidied
+번 돈|Earned
+X서랍 공격|X attack
+서랍 더 꺼내기|Pull more drawers
+내 판이 끝났어요|Your game is over
+상대의 결과를 기다리고 있어요|Waiting for your rival's result
+{@}님과 대결!|Duel with {0}!
+판돈 {}이 걸렸어요|{0} at stake
+이긴 사람이 수익을 모두 가져가요|Winner takes all earnings
+수익은 각자 가져요|You each keep your earnings
+게임이 다시 열렸어요|The game reopened
+화면이 가려졌어요|The screen was hidden
+곧 이어서 시작해요|Resuming soon
+{n}분 {n}초|{0}m {1}s
+음악 켬|Music on
+음악 끔|Music off
+효과음 켬|Sound on
+효과음 끔|Sound off
+진동 불가|No buzz
+진동 켬|Buzz on
+진동 끔|Buzz off
+뒤로 가기로 멈췄어요|Paused by Back
+화면이 가려져 멈췄어요|Paused: screen hidden
+하던 판이 남아 있어요|Your game is waiting
+잠깐 쉬는 중|Taking a break
+대결은 이렇게 해요|How duels work
+무한모드는 이렇게 해요|How endless mode works
+이렇게 하면 시간이 늘어나요|How to gain time
+공격하기|Attack
+블럭 {n}개 정리|Tidy {0} drawers
+X서랍|X drawers
+옮길 수 없어요|Can't be moved
+X서랍 깨기|Break an X
+옆에서 3개 정리|Match 3 beside it
+이기는 법|How to win
+상대 서랍이 넘칠 때|Rival overflows
+시간이 끝나면|When time is up
+많이 정리한 쪽|Most tidied wins
+시간 제한|Time limit
+끝나는 때|Game over
+서랍이 넘칠 때|Drawers overflow
+서랍 속도|Drawer speed
+조금씩 빨라져요|Slowly speeds up
+시계 서랍 옮기기|Move a clock drawer
+서랍 {n}초 멈춤|Freeze for {0}s
+내 최고 기록|My best
+착착착 할 때마다|Every match
+3콤보 만들기|Make a 3 combo
+5콤보마다|Every 5 combo
+한 줄 싹 비우기|Empty a column
+이어하기|Resume
+그만하고 홈으로|Quit to home
+그만두거나 20초 넘게 멈추면 지고, 모두 잃어요|Quit or pause over 20s and you lose it all
+그만두거나 20초 넘게 멈추면 지고, 번 돈도 못 받아요|Quit or pause over 20s: you lose and earn nothing
+그만두거나 20초 넘게 멈추면 져요|Quit or pause over 20s and you lose
+지금까지 번 {n}원은 지갑에 들어가요|The ₩{0} you earned goes to your wallet
+부탁을 들어줬어요!|Request complete!
+다음엔 꼭 부탁해요!|Next time, please!
+손님이 감탄했어요!|The guest is amazed!
+손님이 조금 놀랐어요|The guest is a bit shocked
+승자독식으로 번 돈|Winner-takes-all earnings
+환락경기에서 번 돈|High Stakes earnings
+대결에서 번 돈|Duel earnings
+순위전에서 번 돈|Ranked earnings
+무한모드에서 번 돈|Endless earnings
+최고 기록|New best
+최고 기록까지 {n}원|₩{0} to your best
+최고 {n}원|Best ₩{0}
+원|won
+내가 정리한 블럭|You tidied
+상대가 정리한 블럭|Rival tidied
+보낸 공격 / 받은 공격|Attacks sent / taken
+{n}번 / {n}번|{0} / {1}
+판돈|Stake
+돌려받음|Returned
+상대에게서 가져온 돈|Won from rival
+못 받은 내 정리수익|Earnings you lost
+걸린 시간|Time
+{n}개 · 복주머니 +{n}|{0} · lucky bags +{1}
+가장 오래 버틴 시간|Longest survived
+{}의 부탁|{0}'s request
+완료 +{}|Done +{0}
+완료 +{} · 뽑기권 1장|Done +{0} · 1 ticket
+그중 늘린 시간|Time gained
+{} 이사할 수 있어요!|You can move to the {0}!
+{}까지 {n}%|{0}: {1}%
+한 판 더|Play again
+쇼핑하러 가기|Go shopping
+자랑하기|Share
+홈으로|Home
+상점|Shop
+뽑기|Gacha
+도감|Album
+순위|Ranks
+아직 못 연 방이 {n}개 있어요|{0} rooms still locked
+{} 세트|{0} set
+{@}의 집|{0}'s Home
+오늘의 손님|Today's Guests
+내 캐릭터|My Character
+캐릭터 꾸미기|Edit character
+다음 집은 {}|Next home: {0}
+{} → {}|{0} → {1}
+이사 가기|Move
+더 이사 갈 곳이 없는 최고의 집이에요!|This is the best home there is!
+지금 받는 효과|Active bonuses
+아직 없어요. 상점에서 첫 가구를 사보세요.|None yet. Buy your first item in the shop.
+닉네임|Nickname
+8글자까지|Up to 8 letters
+랜덤|Random
+자취방|Studio
+주방|Kitchen
+거실|Living
+욕실|Bath
+캠핑|Camping
+차고|Garage
+보유 중|Owned
+{n}번 안에 전설 확정|Legendary guaranteed within {0} pulls
+1번 뽑기|Pull 1
+10번 뽑기|Pull 10
+오늘의 퀘스트|Daily quests
+하나마다 뽑기권 1장|1 ticket each
+받았어요|Claimed
+받기|Claim
+진행 중|In progress
+뽑기권 구하기|Get tickets
+번 돈으로 사기|Buy with earnings
+오늘 {n}장 남음|{0} left today
+뽑기권 충전|Top up tickets
+나중에 열려요|Coming later
+준비 중|Soon
+나올 확률|Drop rates
+{}, {}|{0}, {1}
+각 {n}%|{0}% each
+같은 아이템이 또 나오면 레벨이 올라 효과가 커져요. Lv.{n}를 넘으면 {} {}, {} {}, {} {}을 돌려받아요.|Duplicates level an item up and boost its bonus. Past Lv.{0} you get money back: {1} {2}, {3} {4}, {5} {6}.
+전체|All
+모은 아이템|Items collected
+행사가 끝났어요. 다음 행사에서 만나요!|The event is over. See you at the next one!
+내 {}|My {0}
+{}. 어느 모드에서든 블럭 {n}개를 정리할 때마다 1개씩 모여요.|{0}. You get 1 for every {1} drawers you tidy, in any mode.
+방 꾸미기에서 놓아요|Place it in Decorate
+바꿀 수 있어요|Ready to trade
+{n}개 더 모아요|{0} more to go
+방을 꾸미는 물건이라 수익이나 순위에는 영향이 없어요. 바꾸는 기간은 {n}월 {n}일까지예요. 못 모은 물건은 다음 설날에 다시 나와요.|These are decorations only, with no effect on earnings or ranks. You can trade until {0}/{1}. Anything you miss returns next Lunar New Year.
+이 물건으로 바꿀까요?|Trade for this?
+{} {n}개 → {n}개|{0}: {1} → {2}
+바꿀게요|Trade
+{} 받았어요!|You got {0}!
+방 꾸미기에서 놓을 수 있어요.|Place it in Decorate.
+부탁 완료|Done
+부탁 들어주기|Take the request
+세 손님의 부탁을 모두 들어주면 뽑기권 1장을 더 받아요.|Finish all three requests for 1 extra ticket.
+오늘 부탁은 모두 끝났어요. 내일 새 손님이 와요.|All done for today. New guests come tomorrow.
+손님 수첩|Guest book
+{n} / {n}명|{0} / {1}
+아직 몰라요|Not met yet
+상점에서 {}|{0} in the shop
+뽑기에서 나와요|Found in gacha
+다음 레벨 {}|Next level: {0}
+상점 가기|Go to shop
+보통|Normal
+지난주 {n}위!|#{0} last week!
+{}을 벌었어요.|You earned {0}.
+뽑기권 {n}장을 받았어요|You got {0} tickets
+좋아요|Nice!
+{@} 친구예요|{0}: friend
+{@} 친구 추가|Add {0} as a friend
+친구|Friends
++ 친구|+ Add
+순위에 참여하면 친구로 추가할 수 있어요.|Join the rankings to add friends.
+내 친구예요.|You are friends.
+친구 빼기|Remove friend
+친구로 추가하면 친구 순위에서 점수를 비교할 수 있어요. 상대에게는 알림이 가지 않아요.|Add them to compare scores in the friends ranking. They won't be notified.
+친구 추가|Add friend
+친구는 50명까지예요|You can have up to 50 friends
+{@}님을 추가했어요|Added {0}
+친구 순위에서 볼 수 있어요.|You'll see them in the friends ranking.
+빈자리|Open
+도전해 보세요|Go for it!
+이번 주 내 기록|My score this week
+이번 주 {n}위|#{0} this week
+전국 {n}위|#{0} overall
+이번 주 {n}위 · {}|#{0} this week · {1}
+아직 기록이 없어요|No score yet
+아직 기록이 없어요 · {}|No score yet · {0}
+순위전 · {}|Ranked · {0}
+순위전에서는 아이템과 집 효과가 모두 꺼져요. 누구나 같은 조건에서 실력으로만 겨뤄요.|Item and home bonuses are off in ranked mode. Pure skill, same rules for everyone.
+이 모드에서는 아이템과 집 효과가 점수에 더해져요.|Item and home bonuses count toward your score in this mode.
+다른 사람의 점수를 모으는 서버를 연결하면 열려요.|Opens once the ranking server is connected.
+순위에 참여할까요?|Join the rankings?
+닉네임, 캐릭터 모습, 모드별 최고 점수가 모든 사람에게 보여요. 닉네임에 실명이나 연락처는 쓰지 마세요.|Everyone can see your nickname, character and best scores. Don't use your real name or contact details.
+참여하기|Join
+내 친구 코드|My friend code
+친구 코드 6자리|6-character code
+친구 코드|Friend code
+추가|Add
+순위를 불러오는 중이에요…|Loading rankings…
+순위를 불러오지 못했어요|Couldn't load rankings
+인터넷 연결을 확인해 주세요.|Please check your internet connection.
+다시 시도|Try again
+{} 순위는 곧 열려요|{0} rankings open soon
+내 기록은 이 기기에 잘 남아 있어요. 순위가 열리면 그 기록으로 참여해요.|Your score is safe on this device and will count once rankings open.
+전국 순위에서 + 친구를 누르거나, 친구 코드를 넣어 보세요.|Tap + Add in the overall ranking, or enter a friend code.
+참여하면 친구 코드를 받을 수 있어요.|Join to get your friend code.
+아직 아무도 없어요. 첫 번째 주인공이 되어보세요!|No one here yet. Be the first!
+기록 없음|No score
+내 친구 {n}명 · 접속 중인 친구에게 대결을 신청할 수 있어요(서로 친구일 때). 내가 접속 중인 것도 나를 추가한 사람에게 보여요.|{0} friends · You can challenge friends who are online (if you added each other). People who added you can see when you're online.
+친구와 대결|Duel a friend
+친구 목록이나 방 번호로 만나요|Meet by friend list or room number
+시작|Start
+이번 주|This week
+전국 순위|Overall
+역대 최고|All time
+친구 순위|Friends
+월요일마다 새로 시작해요. 끝나면 3위까지 뽑기권 3장, 10위까지 2장, 참여한 모두에게 1장을 드려요.|Resets every Monday (Korea time). Top 3 get 3 tickets, top 10 get 2, everyone who joins gets 1.
+순위에서 내 기록 지우기|Delete my ranking data
+참여하지 못했어요|Couldn't join
+인터넷 연결을 확인하고 다시 눌러주세요.|Check your internet connection and try again.
+코드를 확인해 주세요|Please check the code
+친구 코드는 영문과 숫자 6자리예요.|Friend codes are 6 letters and numbers.
+내 코드예요|That's your code
+친구의 코드를 넣어주세요.|Enter your friend's code.
+친구를 찾지 못했어요|Friend not found
+코드가 맞는지, 친구가 순위에 참여했는지 확인해 주세요.|Check the code, and that your friend has joined the rankings.
+이미 추가한 친구예요|Already your friend
+추가하지 못했어요|Couldn't add friend
+순위에서 지울까요?|Delete from rankings?
+서버에 있는 내 닉네임, 캐릭터, 점수가 지워져요. 이 기기의 기록과 돈은 그대로예요.|Your nickname, character and scores on the server will be deleted. Progress and money on this device stay.
+지우기|Delete
+지웠어요|Deleted
+지우지 못했어요|Couldn't delete
+취소|Cancel
+환락경기 · 판돈 {}|High Stakes · {0} each
+환락경기 · 판돈 {}인데, 판돈이 모자라서 받을 수 없어요.|High Stakes · {0} each. You don't have enough money to accept.
+환락경기|High Stakes
+승자독식경기|Winner Takes All
+친선경기|Friendly
+각자 {}씩 걸고, 이긴 사람이 판돈 {}과 둘의 정리수익을 모두 가져가요. 지거나 그만두면 판돈과 정리수익을 잃어요.|You each put up {0}. The winner takes the {1} pot and both players' earnings. Lose or quit and you lose your stake and earnings.
+이긴 사람이 둘의 정리수익을 모두 가져가요. 지면 이번 판의 정리수익은 못 받아요.|The winner takes both players' earnings. Lose and you earn nothing this game.
+이기든 지든 정리수익은 각자 가져요.|Win or lose, you each keep your own earnings.
+친구와 대결할 수 없어요|Duels aren't available
+서버에 연결되어 있지 않아요.|Not connected to the server.
+닉네임을 먼저 정해요|Set a nickname first
+친구에게 보일 이름이 필요해요.|Your friend needs to see who you are.
+정하기|Set it
+{@}님과 대결|Duel {0}
+어떤 경기를 신청할까요?|Which match do you want?
+방을 만들고 번호를 친구에게 알려 주세요. 닉네임과 캐릭터가 상대에게 보여요.|Make a room and tell your friend the number. They will see your nickname and character.
+수익은 각자|Keep your own
+수익을 모두|Winner gets all
+판돈 걸기|Put up a stake
+받은 번호 6자리|6-digit room number
+방 번호|Room number
+참가|Join
+둘이 같은 판돈을 걸어요. 이긴 사람이 양쪽 판돈과 정리수익을 모두 가져가요. 지거나 그만두면 모두 잃어요.|You both put up the same stake. The winner takes both stakes and all earnings. Lose or quit and you lose it all.
+돈이 모자라요|Not enough money
+이기면 {}|Win {0}
+뒤로|Back
+친구와 대결은 곧 열려요|Friend duels open soon
+서버 준비가 끝나면 할 수 있어요.|Available once the server is ready.
+연결하지 못했어요|Couldn't connect
+방을 만드는 중…|Making a room…
+{@}님에게 신청했어요|Challenge sent to {0}
+대답을 기다리고 있어요. 이 화면을 켜 두세요.|Waiting for an answer. Keep this screen open.
+친구에게 이 번호를 알려 주세요.|Tell your friend this number.
+친구는 순위 → 친구와 대결에서 번호를 넣으면 돼요. 이 화면을 켜 두고 기다려 주세요.|Your friend enters it in Ranks → Duel a friend. Keep this screen open and wait.
+지금은 어렵대요|Not right now
+{@}님이 대결을 받지 않았어요.|{0} didn't accept the duel.
+방이 닫혔어요|The room closed
+다시 만들어 주세요.|Please make a new one.
+대답이 없어요|No answer
+서로 친구로 추가해야 신청이 보여요. 친구가 게임을 켜 두었는지도 확인해 주세요.|Challenges only show if you added each other. Check that your friend has the game open.
+친구가 오지 않았어요|Your friend didn't come
+번호를 다시 만들어 주세요.|Please make a new number.
+번호를 확인해 주세요|Please check the number
+방 번호는 숫자 6자리예요.|Room numbers have 6 digits.
+방을 찾는 중…|Finding the room…
+내가 만든 방이에요|This is your own room
+이 번호를 친구에게 알려 주세요.|Tell your friend this number.
+이미 시작한 방이에요|This room already started
+판돈이 모자라요|Not enough for the stake
+이 방은 {}씩 거는 환락경기예요.|This is a High Stakes room at {0} each.
+{@}님의 방|{0}'s room
+대결하기|Duel
+방을 찾지 못했어요|Room not found
+번호가 맞는지, 친구가 기다리고 있는지 확인해 주세요.|Check the number, and that your friend is waiting.
+친구를 기다리는 중…|Waiting for your friend…
+곧 시작해요.|Starting soon.
+들어가지 못했어요|Couldn't join
+친구가 방을 닫았거나 다른 사람이 먼저 들어갔어요.|Your friend closed the room, or someone else got in first.
+친구가 대답하지 않아요|Your friend isn't responding
+친구가 게임 화면을 켜 두었는지 확인해 주세요.|Check that your friend has the game open.
+X서랍이 와요!|X drawers incoming!
+{@}님의 대결 신청!|{0} challenges you!
+수락|Accept
+거절|Decline
+접속 중|Online
+게임 중|Playing
+{@}님에게 대결 신청|Challenge {0}
+빼기|Remove
+{@} 친구 빼기|Remove {0}
+뽑기권 {n}장|{0} tickets
+기록 보관하기|Back up my data
+기록은 이 기기에만 저장돼요. 휴대폰을 바꾸거나 기록이 지워질 때를 대비해 코드를 복사해 두세요.|Your progress is saved only on this device. Copy a code in case you change phones or lose it.
+코드 복사|Copy code
+불러오기|Load
+코드를 복사했어요|Code copied
+코드를 길게 눌러 복사하세요|Press and hold the code to copy
+메모장이나 나에게 보내는 메시지에 붙여넣어 보관하세요. 복사한 뒤에 번 돈은 코드에 들어 있지 않아요.|Paste it into a note or a message to yourself. Money earned after copying is not included.
+기록 코드|Backup code
+기록 불러오기|Load my data
+보관해 둔 코드를 모두 붙여넣어 주세요.|Paste your whole backup code.
+다음|Next
+코드를 읽지 못했어요|Couldn't read the code
+중간에 잘렸을 수 있어요. 처음부터 끝까지 다시 복사해 주세요.|It may be cut off. Copy it again from start to end.
+{} · 아이템 {n}개|{0} · {1} items
+이 기록으로 바꿀까요?|Switch to this data?
+지금 기록|Current data
+불러올 기록|Data to load
+지금 돈과 아이템은 사라져요. 최고 기록은 높은 쪽이 남아요.|Your current money and items will be replaced. The higher best score is kept.
+바꾸기|Switch
+기록을 불러왔어요|Data loaded
+{n}일 만이에요, 반가워요!|Welcome back! It's been {0} days
+돈도 집도 그대로 있어요.|Your money and home are just as you left them.
+반가운 마음으로|Here's a welcome gift:
+을 드렸어요.|.
+다음 집 {}까지 {} 남았어요.|{1} to go until your next home, the {0}.
+이제 다음 집, {}에 이사 갈 수 있어요!|You can now move to your next home, the {0}!
+며칠 쉬어도 도장은 그대로 남아 있어요.|Your stamps stay even if you skip some days.
+{n}번째|#{0}
+도장 찍기|Stamp it
+도장 7개를 모두 채웠어요. 내일부터 새 도장판이에요.|All 7 stamps done! A new card starts tomorrow.
+내일 또 도장을 찍으러 오세요.|Come back tomorrow for another stamp.
+{} 완성!|{0} complete!
+세트효과 발동!|Set bonus unlocked!
+{} 이사할까요?|Move to the {0}?
+이사 가자!|Let's move!
+{} 입주!|Welcome to the {0}!
+가구도 전부 옮겨 왔어요|All your items came along
+들어가기|Go in
+두근두근…|Drumroll…
+뽑기 결과|You got
+영웅 등장!|An Epic!
+전설 등장!|A Legendary!
+한 번 더|Again
+{} →|{0} →
+`;
+const toEnglish = (() => {
+  if (!EN) return s => s;
+  const words = new Map(), forms = [], seen = new Map(), ko = /[가-힣]/;
+  for (const line of EN_TABLE.trim().split('\n')) {
+    const at = line.indexOf('|'), a = line.slice(0, at), b = line.slice(at + 1); if (!/\{[n@]?\}/.test(a)) { words.set(a, b); continue; }
+    const kinds = []; const re = a.split(/(\{[n@]?\})/).map(p => { if (!/^\{[n@]?\}$/.test(p)) return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); kinds.push(p[1]); return p === '{n}' ? '([\\d,.]+)' : '(.+?)'; }).join('');
+    forms.push({ re: new RegExp('^' + re + '$'), b, kinds, size: a.replace(/\{[n@]?\}/g, '').length + kinds.filter(k => k === 'n').length * .5 });
+  }
+  forms.sort((x, y) => y.size - x.size);
+  const go = (s, deep) => {
+    if (!ko.test(s)) return s; const w = words.get(s); if (w !== undefined) return w; if (deep > 4) return s;
+    for (const f of forms) { const m = f.re.exec(s); if (!m) continue; return f.b.replace(/\{(\d)\}/g, (_, i) => f.kinds[i] === '@' || f.kinds[i] === 'n' ? m[+i + 1] : go(m[+i + 1].trim(), deep + 1)).replace(/(^|[^\d,.])1 (ticket|time|day|drawer|item|friend|room|game|match|sweep|guest|pull|column)(s|es)\b/g, '$11 $2'); }
+    if (self.missed) self.missed.add(s); return s;
+  };
+  return v => { const s = String(v); if (!ko.test(s)) return v; let r = seen.get(s); if (r === undefined) { const t = s.trim().replace(/\s+/g, ' '); r = s.replace(/^(\s*)[\s\S]*?(\s*)$/, (_, a, b) => a + go(t, 0) + b); if (seen.size > 3000) seen.clear(); seen.set(s, r); } return r; };
+})();
+if (EN) {
+  const P2 = CanvasRenderingContext2D.prototype, mine = s => { try { return s === SAVE.nick; } catch (e) { return false; } };
+  for (const k of ['fillText', 'strokeText']) { const old = P2[k]; P2[k] = function (s, x, y) { return old.call(this, mine(s) ? s : toEnglish(s), x, y, 344); }; }
+  const size = P2.measureText; P2.measureText = function (s) { return size.call(this, mine(s) ? s : toEnglish(s)); };
+  const nick = n => n.parentNode && n.parentNode.matches('.rank>span,.podium strong') && n.data !== '빈자리';   // 다른 사람의 닉네임은 그대로 둔다
+  const turn = root => {
+    const all = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let n = root; n; n = all.nextNode()) {
+      if (n.nodeType === 3) { if (!nick(n) && !(n.parentNode && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))) { const t = toEnglish(n.data); if (t !== n.data) n.data = t; } }
+      else if (n.nodeType === 1) for (const k of ['placeholder', 'aria-label', 'alt']) { const v = n.getAttribute(k); if (v) { const t = toEnglish(v); if (t !== v) n.setAttribute(k, t); } }
+    }
+  };
+  document.documentElement.lang = 'en'; document.title = 'Tidy God'; document.querySelector('meta[name="apple-mobile-web-app-title"]').content = 'Tidy God'; turn(document.body);
+  new MutationObserver(list => { for (const m of list) for (const n of m.addedNodes) if (n.isConnected) turn(n); }).observe(document.body, { childList: true, subtree: true });
+}
+function setLang(v) { if (v === LANG) return; try { localStorage.setItem('drawer-lang', v); } catch (e) {} location.reload(); }   // 글이 처음부터 다시 그려지게 새로 연다
+
 // 규칙: 맨 아래 서랍을 하나 골라 다른 줄로 옮긴다. 같은 서랍 3개가 이어지면 착착착 닫히며 사라진다.
 // ---- 조절하기 쉬운 값들 ----
 const W = 360;
@@ -828,8 +1623,9 @@ const shakes = () => SAVE.shake ?? !matchMedia('(prefers-reduced-motion:reduce)'
 const toggleSound = key => { SAVE[key] = key === 'shake' ? !shakes() : !SAVE[key]; store(); if (key === 'sfx') ring('start'); };
 function openSound() {
   const rows = [['music', '음악', SAVE.music], ['sfx', '효과음', SAVE.sfx], ['buzz', '진동', canBuzz && SAVE.buzz], ['shake', '화면 흔들림', shakes()]];
-  modal(`<h4>소리와 진동</h4><div class="toggles">${rows.map(([k, n, on]) => `<button data-sound="${k}" role="switch" aria-checked="${on}"${k === 'buzz' && !canBuzz ? ' disabled' : ''}>${n}<small>${k === 'buzz' && !canBuzz ? '이 기기는 안 돼요' : on ? '켬' : '끔'}</small><i></i></button>`).join('')}</div><button class="quiet" id="keep">기록 보관하고 옮기기</button>`, [['닫기', null], ['게임 방법 다시 보기', () => start(false, undefined, true), 'white']]);
+  modal(`<h4>설정</h4><div class="toggles">${rows.map(([k, n, on]) => `<button data-sound="${k}" role="switch" aria-checked="${on}"${k === 'buzz' && !canBuzz ? ' disabled' : ''}>${n}<small>${k === 'buzz' && !canBuzz ? '이 기기는 안 돼요' : on ? '켬' : '끔'}</small><i></i></button>`).join('')}</div><div class="switch" style="margin-top:12px"><button data-lang="ko" lang="ko" translate="no" aria-pressed="${!EN}">한국어</button><button data-lang="en" lang="en" aria-pressed="${EN}">English</button></div><button class="quiet" id="keep">기록 보관하고 옮기기</button>`, [['닫기', null], ['게임 방법 다시 보기', () => start(false, undefined, true), 'white']]);
   $('modal').querySelectorAll('[data-sound]').forEach(b => { b.onclick = () => { if (b.dataset.sound === 'buzz') toggleBuzz(); else toggleSound(b.dataset.sound); openSound(); }; });
+  $('modal').querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => setLang(b.dataset.lang); });
   $('keep').onclick = openKeep;
 }
 
@@ -1358,7 +2154,7 @@ function renderTitle(t) {
   rr(18, T + 5, W - 36, 104, 16, '#fffaf0', INK, 3); rr(9, T - 4, W - 18, 15, 7.5, '#fffaf0', INK, 3);
   button(33, T + 27, 134, 58, SUN, 0); txt('정리 시작', 100, T + 57, 25, INK); hit(33, T + 24, 134, 68, () => start());
   button(176, T + 27, 78, 58, '#bfe6ff', 0); txt('무한모드', 215, T + 57, 16, INK); hit(176, T + 24, 78, 68, () => start(false, undefined, undefined, true));
-  button(263, T + 27, 64, 58, '#fff', 0); txt('순위전', 295, T + 57, 16, INK); hit(263, T + 24, 64, 68, () => start(true));
+  button(263, T + 27, 64, 58, '#fff', 0); txt('순위전', 295, T + 57, EN ? 14.5 : 16, INK); hit(263, T + 24, 64, 68, () => start(true));
   // 다음 집
   rr(14, cardY, W - 28, 60, 20, '#fff'); hit(14, cardY, W - 28, 60, () => openPanel('house'));
   house(next ? SAVE.home + 1 : SAVE.home, 44, cardY + 50, .78);
@@ -1369,7 +2165,7 @@ function renderTitle(t) {
   g.save(); g.beginPath(); g.arc(35, y + 21, 21, 0, PI2); g.fillStyle = SUN; g.fill(); g.clip(); tenant(35, y + 62, 'still', .68, { ...SAVE.me, still: true }); g.restore();
   if (!SAVE.nick) oval(52, y + 5, 6, 6, RED);
   let z = 17; const name = SAVE.nick || '닉네임 정하기'; for (font(z, 'left'); z > 11 && g.measureText(name).width > px - 72; font(--z, 'left')); wallText(name, 64, y + 12, z, ink); wallText(`${h.name} · 꾸미기 ›`, 64, y + 32, 12, wallNow().dark ? '#e6e4f5' : '#3d3947');
-  hit(8, y - 6, px - 14, 54, () => openPanel('me')); rr(W - 94, y + 46, 80, 30, 15, '#fff'); txt('소리·진동', W - 54, y + 62, 13, INK); hit(W - 98, y + 38, 88, 46, openSound);
+  hit(8, y - 6, px - 14, 54, () => openPanel('me')); rr(W - 94, y + 46, 80, 30, 15, '#fff'); txt(EN ? 'Settings' : '설정', W - 54, y + 62, 13, INK); hit(W - 98, y + 38, 88, 46, openSound);
   rr(W - 182, y + 46, 80, 30, 15, '#fff'); txt('출석 도장', W - 142, y + 62, 13, INK); if (canAttend()) oval(W - 106, y + 49, 6, 6, RED); hit(W - 186, y + 42, 86, 40, openAttend);
   rr(W - 266, y + 46, 76, 30, 15, '#fff'); txt('방 꾸미기', W - 228, y + 62, 13, INK); hit(W - 270, y + 42, 82, 40, () => { picked = -1; openPanel('deco'); });
   const f = festNow(); if (f) { const n = festBag().n; rr(14, y + 46, 74, 30, 15, '#ff5a5a'); txt(f.bag, 51, y + 62, 13, '#fff'); if (f.items.some(([id, , need]) => !SAVE.items[id] && n >= need)) oval(84, y + 49, 6, 6, SUN, 2); hit(8, y + 48, 82, 36, () => openPanel('fest')); }
@@ -1404,11 +2200,12 @@ function drawFx() {
 function halo(x, y, r, lw) { g.beginPath(); g.ellipse(x, y, r, r * .3, 0, 0, PI2); g.strokeStyle = INK; g.lineWidth = lw * 2.1; g.stroke(); g.strokeStyle = '#ffd43b'; g.lineWidth = lw; g.stroke(); }
 function logo(t) {   // 글자가 적힌 서랍이 착착착 닫히고, 神이 후광과 함께 빛난다
   const c = t % 2.4;
-    [['정', 84, 62, 86, '#ff6b6b', -.06], ['리', 180, 56, 86, '#4d96ff', 0], ['의', 276, 62, 86, '#3ecf8e', .06], ['神', 180, 182, 124, '#ffd43b', 0]].forEach(([s, x, y, w, color, rot], i) => {
-    const q = c - .4 - i * .16, k = q > 0 && q < .3 ? Math.sin(q / .3 * Math.PI) : 0, h = w / 2, god = i === 3;
+    (EN ? [['T', 48, 62, 78, '#ff6b6b', -.06], ['I', 136, 56, 78, '#4d96ff', 0], ['D', 224, 56, 78, '#3ecf8e', 0], ['Y', 312, 62, 78, '#a27bff', .06], ['GOD', 180, 182, 124, '#ffd43b', 0]] : [['정', 84, 62, 86, '#ff6b6b', -.06], ['리', 180, 56, 86, '#4d96ff', 0], ['의', 276, 62, 86, '#3ecf8e', .06], ['神', 180, 182, 124, '#ffd43b', 0]]).forEach(([s, x, y, w, color, rot], i) => {
+    const q = c - .4 - i * .16, k = q > 0 && q < .3 ? Math.sin(q / .3 * Math.PI) : 0, h = w / 2, god = w > 100;
     g.save(); g.translate(x, y + k * 8); g.rotate(rot); g.scale(1 + k * .06, 1 - k * .08);
     rr(-h, -h + 7, w, w, god ? 28 : 22, INK, INK, 4); rr(-h, -h, w, w, god ? 28 : 22, color, INK, 4);
-    if (god) { g.font = '900 88px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = INK; g.lineWidth = 4; g.strokeText(s, 0, 4); g.fillText(s, 0, 4); }
+    if (god && EN) txt(s, 0, 3, 52, INK);
+    else if (god) { g.font = '900 88px "Malgun Gothic","Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = g.fillStyle = INK; g.lineWidth = 4; g.strokeText(s, 0, 4); g.fillText(s, 0, 4); }
     else txt(s, 0, 3, w * .74, '#fff');
     g.restore();
   });
@@ -1512,7 +2309,7 @@ function renderResult(t) {
   if (ready()) { hit(24, still + 296, W - 48, 68, again); hit(16, still + 368, 122, 48, () => openPanel('shop')); hit(140, still + 368, 98, 48, openShot); hit(244, still + 368, 96, 48, showRoom); }
 }
 // ---- 내 집 · 상점 · 뽑기 · 도감 화면 ----
-const $ = id => document.getElementById(id), cash = n => { n = Math.round(n); if (n < 1e8) return n.toLocaleString(); const man = Math.floor(n % 1e8 / 1e4); return `${Math.floor(n / 1e8).toLocaleString()}억${man ? ` ${man.toLocaleString()}만` : ''}`; }, won = n => cash(n) + '원';
+const $ = id => document.getElementById(id), short = n => n >= 1e9 ? `${+(Math.floor(n / 1e7) / 100).toFixed(2)}B` : n >= 1e6 ? `${+(Math.floor(n / 1e4) / 100).toFixed(2)}M` : n >= 1e4 && n % 1e3 === 0 ? `${n / 1e3}K` : n.toLocaleString(), cash = n => { n = Math.round(n); if (n < 1e8) return n.toLocaleString(); if (EN) return short(n); const man = Math.floor(n % 1e8 / 1e4); return `${Math.floor(n / 1e8).toLocaleString()}억${man ? ` ${man.toLocaleString()}만` : ''}`; }, won = n => EN ? '₩' + cash(n) : cash(n) + '원';
 const TABS = { home: '내 집', shop: '상점', gacha: '뽑기', book: '도감', rank: '순위' };
 let tab = 'home';
 const panelOpen = () => !$('panel').hidden && !$('panel').classList.contains('room');   // room: 첫 화면 위에 아래쪽 메뉴만 보이는 상태
@@ -1536,7 +2333,7 @@ function houseView() {   // 집을 반으로 자른 단면. 가구가 있는 방
 let shopAt = 0, bookAt = 'all', partAt = 'sex', cheer = 0;
 const SHOP = SERIES.filter(s => s.grade === undefined), GACHA = SERIES.filter(s => s.grade !== undefined), TOTAL = Object.values(ITEMS).filter(it => !it.fest).length;
 const gradeOf = it => it.grade === undefined ? { name: '상점', color: '#1f9d68' } : GRADES[it.grade];
-const price = n => n >= 1e8 ? won(n) : n >= 10000 && n % 1000 === 0 ? `${Math.floor(n / 10000).toLocaleString()}만${n % 10000 ? ' ' + (n % 10000 / 1000) + '천' : ''}원` : won(n);
+const price = n => EN ? '₩' + short(Math.round(n)) : n >= 1e8 ? won(n) : n >= 10000 && n % 1000 === 0 ? `${Math.floor(n / 10000).toLocaleString()}만${n % 10000 ? ' ' + (n % 10000 / 1000) + '천' : ''}원` : won(n);
 const bar = (p, color) => `<div class="bar"><span style="width:${Math.min(100, p * 100)}%;--b:${color}"></span></div>`;
 const chips = (key, list, now) => `<div class="chipbar">${list.map(([v, n]) => `<button data-${key}="${v}" aria-pressed="${v === now}">${n}</button>`).join('')}</div>`;
 const coinIcon = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10" fill="#ffd43b"/><path d="M-6-4-3 5 0-3 3 5 6-4M-7 0H7" fill="none" stroke="${K}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
@@ -1951,7 +2748,7 @@ async function readCall(a) {
   if (S.mode !== 'title' || duel || !$('modal').hidden) { callAt = -99; return; }
   const n = Number(room.fields.bet.integerValue), bet = n === 1 || STAKES.includes(n) ? n : 0, rival = readRival(room.fields.host, room.fields.nick, room.fields.me);
   if (SAVE.wallet < stakeOf(bet)) { modal(`<h4>${esc(rival.name)}님의 대결 신청!</h4>${duelName(bet)}인데, 판돈이 모자라서 받을 수 없어요.`, [['확인', drop]]); return; }
-  ring('fresh'); buzz(60); modal(`<h4>${esc(rival.name)}님의 대결 신청!</h4><b>${duelName(bet)}</b><br>${duelRule(bet)}`, [['받기', () => joinRoom(no, bet, rival, drop), 'red'], ['거절', drop, 'white']]);
+  ring('fresh'); buzz(60); modal(`<h4>${esc(rival.name)}님의 대결 신청!</h4><b>${duelName(bet)}</b><br>${duelRule(bet)}`, [['수락', () => joinRoom(no, bet, rival, drop), 'red'], ['거절', drop, 'white']]);
 }
 const liveText = uid => ({ on: '접속 중', busy: '게임 중' }[liveOf[uid]] || '');
 const duelButton = p => liveOf[p.uid] === 'on' ? `<button class="add" data-fight="${esc(p.uid)}" aria-label="${esc(p.nick)}님에게 대결 신청">대결</button>` : `<button data-unfriend="${esc(p.uid)}" aria-label="${esc(p.nick)} 친구 빼기">빼기</button>`;

@@ -19,14 +19,19 @@ jobs:
           xcodebuild -project Jeongrisin.xcodeproj -scheme Jeongrisin -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
       - name: Run on a simulated iPhone
         run: |
-          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if 'Pro Max' in x['name']][-1])")
           xcrun simctl boot "$ID"
-          xcrun simctl bootstatus "$ID"
+          xcrun simctl bootstatus "$ID" > /dev/null
+          xcrun simctl status_bar "$ID" override --time 9:41 --batteryState charged --batteryLevel 100
           xcrun simctl install "$ID" ios-app/build/Build/Products/Debug-iphonesimulator/Jeongrisin.app
-          xcrun simctl launch "$ID" com.jeongrisin.app
           mkdir shots
-          sleep 2; xcrun simctl io "$ID" screenshot shots/1-start.png
-          sleep 12; xcrun simctl io "$ID" screenshot shots/2-home.png
+          xcrun simctl launch "$ID" com.jeongrisin.app -AppleLanguages "(ko)" -AppleLocale ko_KR
+          sleep 15; xcrun simctl io "$ID" screenshot shots/1-start.png
+          for f in ios-app/shots/*.js; do
+            xcrun simctl terminate "$ID" com.jeongrisin.app
+            SIMCTL_CHILD_SHOT_JS="$(cat "$f")" xcrun simctl launch "$ID" com.jeongrisin.app -AppleLanguages "(ko)" -AppleLocale ko_KR
+            sleep 18; xcrun simctl io "$ID" screenshot "shots/$(basename "$f" .js).png"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

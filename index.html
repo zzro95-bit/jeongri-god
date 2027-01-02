@@ -95,6 +95,12 @@
   .stamps .on{background:#e4dfd4;color:var(--mute)} .stamps .now{background:var(--sun);box-shadow:inset 0 0 0 3px var(--ink)} .stamps small{display:block;color:var(--mute);font-size:12px} .stamps .now small{color:var(--ink)}
   .shake svg{animation:shake .12s infinite} @keyframes shake{0%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}100%{transform:rotate(-5deg)}}
   .truck{overflow:hidden;height:110px;margin-bottom:12px;border-radius:18px;background:linear-gradient(#c3e2f7 76%,#77717f 76%)} .truck svg{width:130px;height:108px;animation:drive 2s ease-in-out both} @keyframes drive{0%{transform:translateX(-240px)}100%{transform:translateX(40px)}}
+  #outside{position:fixed;inset:0;z-index:9;overflow-y:auto;background:#ffd43b;color:#1d1b26;font-family:"Noto Sans KR",sans-serif;font-weight:700;letter-spacing:-.03em;text-align:center;line-height:1.5;-webkit-text-size-adjust:100%} #outside .in{box-sizing:border-box;max-width:420px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
+  #outside img{display:block;margin:0 auto 12px;border-radius:22px} #outside h2{margin:0 0 8px;font-weight:900;font-size:24px;line-height:1.3;word-break:keep-all} #outside p{margin:0;font-size:15px;word-break:keep-all} #outside .point{position:absolute;top:8px;right:16px;width:44px;height:80px}
+  #outside .how{margin-top:18px;padding:20px 18px;border-radius:26px;background:#fff} #outside button{display:block;width:100%;min-height:52px;font-family:inherit;font-weight:900;font-size:16.5px;letter-spacing:inherit;cursor:pointer} #outside .btn{--ink:#1d1b26;--sun:#ffd43b;margin-top:14px;white-space:normal} #outside .btn.red{margin-top:0} #outside .how p{margin-top:4px;font-size:14px;color:#6b6575}
+  #outside .or{display:flex;align-items:center;gap:12px;margin:20px 0 14px;font-size:14px;color:#6b6575} #outside .or::before,#outside .or::after{content:"";flex:1;height:1.5px;background:#e4dfd4} #outside .step{display:flex;align-items:center;gap:10px;text-align:left;font-size:16px} #outside .step b{font-weight:900;word-break:keep-all} #outside .step i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#1d1b26;color:#ffd43b;font-style:normal;font-weight:900}
+  #outside .pic{display:flex;align-items:center;margin:10px 0 18px;padding:10px 12px 10px 18px;border-radius:18px;background:#f3f0e9;font-size:15px} #outside .top span{flex:1} #outside .top em{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ffd43b;font-style:normal;box-shadow:0 0 0 3px #1d1b26} #outside .menu{gap:12px;min-height:44px} #outside .menu svg{width:26px;height:26px}
+  #outside textarea{box-sizing:border-box;width:100%;height:84px;margin-top:10px;padding:12px;border:0;border-radius:16px;background:#f3f0e9;color:#1d1b26;font:inherit;font-size:16px;word-break:break-all;resize:none;user-select:text;-webkit-user-select:text} #outside .stay{margin-top:14px;border:0;background:none;color:#1d1b26;font-size:15px;text-decoration:underline;text-underline-offset:4px}
   @media(max-width:340px){.pulls .btn{font-size:15px} .goods{gap:8px} .pill{font-size:13px} #title{font-size:21px} .chipbar{gap:14px}}
   @media(prefers-reduced-motion:reduce){#panel *{animation:none!important}}
 </style>
@@ -107,6 +113,7 @@
   <nav id="tabs" role="tablist"></nav>
   <div id="modal" hidden><div></div></div>
 </section>
+<section id="outside" hidden aria-label="바깥 브라우저 안내"></section>
 <script>
 'use strict';
 // ---- 언어: 게임 안의 글은 모두 한국어로 쓰고, 영어를 고르면 화면에 나오는 순간 아래 표로 바꾼다. 새 글을 넣으면 표에도 한 줄 넣는다 ----
@@ -1145,6 +1152,76 @@ X서랍이 와요!|X drawers incoming!
 선물을 받았어요!|Gift received!
 {n}월 {n}일까지|Until {0}/{1}
 나중에|Later
+구글 계정 연결됨|Google account linked
+구글 계정 연결하기|Link Google account
+기록은 구글 계정에도 저장돼요. 코드를 따로 복사해 둘 수도 있어요.|Your progress is also saved to your Google account. You can still copy a code.
+기록을 맞추는 중…|Syncing…
+기록을 맞췄어요|All synced
+이제 이 기록으로 이어져요.|You'll continue with this progress.
+고르지 않은 쪽의 돈과 아이템은 사라지고 되돌릴 수 없어요.|Money and items on the other side will be lost for good.
+이걸로 할게요|Use this one
+다시 고르기|Choose again
+어느 기록으로 이어 할까요?|Which progress do you want to keep?
+구글에 저장된 기록|Saved with Google
+기록을 읽지 못했어요.|Couldn't read this data.
+이 기기의 기록|On this device
+친구 목록과 친구 코드는 구글 계정의 것을 써요.|Friends and friend code come from the Google account.
+구글 기록|Google data
+이 기기 기록|This device
+구글 기록으로 이어 할까요?|Continue with the Google data?
+이 기기 기록으로 이어 할까요?|Continue with this device's data?
+바깥 브라우저 안내|Open in your browser
+구글 로그인은 바깥에서 할 수 있어요|Google sign-in needs your browser
+바깥 브라우저에서 열어 주세요|Please open in your browser
+지금은 다른 앱 안에서 열려 있어요.|The game is open inside another app.
+기록을 안전하게 지키려면|To keep your progress safe,
+사파리나 크롬에서 열어 주세요.|please open it in Safari or Chrome.
+바깥 브라우저로 바로 열기|Open in browser
+잘 안 되면|If that doesn't work
+오른쪽 위의 점 세 개를 누르세요|Tap the three dots at the top right
+점 세 개나 공유 단추를 누르세요|Tap the three dots or the share button
+바깥 브라우저로 열기를 고르세요|Choose to open in your browser
+외부 브라우저로 열기|Open in external browser
+Safari로 열기|Open in Safari
+다른 브라우저로 열기|Open in another browser
+주소 복사|Copy address
+복사할 글|Text to copy
+여기서 하던 기록이 있어요|You have progress here
+기록은 저절로 따라가지 않아요. 코드를 복사해 새로 연 곳의 설정에서 불러와 주세요.|Progress won't move by itself. Copy the code and load it from Settings in the new browser.
+기록 코드 복사|Copy data code
+그냥 여기서 할게요|Keep playing here
+복사했어요!|Copied!
+아래 글을 길게 눌러 복사하세요|Press and hold the text below to copy
+구글로 이동하는 중…|Opening Google…
+구글 로그인은 곧 열려요|Google sign-in is coming soon
+구글 연결을 취소했어요|Google linking canceled
+기록은 그대로예요.|Your progress is safe.
+연결을 마치지 못했어요|Linking didn't finish
+처음에 단추를 누른 곳에서 다시 해 주세요. 기록은 그대로예요.|Please try again from where you first tapped the button. Your progress is safe.
+구글 계정을 연결했어요!|Google account linked!
+기록이 서버에 저장돼 있어요. 이제 휴대폰을 바꿔도 이어서 할 수 있어요.|Your progress is saved online. You can keep playing even on a new phone.
+기록은 잠시 뒤에 서버에 저장할게요.|We'll save your progress online shortly.
+새 버전이 필요해요|Update needed
+게임을 껐다가 다시 켠 뒤에 해 주세요. 기록은 그대로예요.|Close and reopen the game, then try again. Your progress is safe.
+저장해 둔 기록을 불러왔어요.|Your saved progress is loaded.
+이제 휴대폰을 바꿔도 이어서 할 수 있어요.|You can keep playing even on a new phone.
+연결하지 않았어요|Not linked
+인터넷 연결을 확인하고 다시 해 주세요. 기록은 그대로예요.|Check your connection and try again. Your progress is safe.
+구글 계정에 연결돼 있어요|Linked to your Google account
+아직 서버와 맞추지 못했어요. 인터넷에 연결하고 게임을 다시 켜 주세요.|Not synced yet. Connect to the internet and reopen the game.
+돈, 집, 아이템이 서버에 저장돼요. 다른 휴대폰에서도 같은 구글 계정으로 이어서 할 수 있어요.|Money, home and items are saved online. Use the same Google account on another phone to continue.
+로그아웃|Sign out
+구글에 다시 로그인해 주세요|Please sign in to Google again
+기록을 안전하게 보관하세요|Keep your progress safe
+로그인이 풀려서 서버 저장을 쉬고 있어요. 기록은 그대로예요.|You were signed out, so online saving is paused. Your progress is safe.
+구글 계정에 연결하면 휴대폰을 바꿔도 이어서 할 수 있어요. 지금 돈, 아이템, 친구, 순위는 그대로예요.|Link a Google account to keep playing on a new phone. Your money, items, friends and rank stay the same.
+구글 계정의 이름과 이메일은 로그인에만 쓰고 다른 사람에게 보이지 않아요.|Your Google name and email are used only for sign-in and never shown to others.
+Google 계정으로 계속하기|Continue with Google
+로그아웃할까요?|Sign out?
+기록을 서버에 저장한 뒤 이 기기에서 지워요. 다시 로그인하면 이어서 할 수 있어요.|We'll save your progress online, then clear it from this device. Sign in again to continue.
+저장하는 중…|Saving…
+로그아웃하지 못했어요|Couldn't sign out
+기록을 서버에 저장하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.|Your progress couldn't be saved online. Check your connection and try again.
 `;
 const toEnglish = (() => {
   if (!EN) return s => s;
@@ -1248,7 +1325,8 @@ addEventListener('resize', () => { const old = cv.width; resize(); if (cv.width 
 if (window.ResizeObserver) new ResizeObserver(() => { const old = cv.width; resize(); if (cv.width !== old) cache.clear(); }).observe(probe);   // 켜진 뒤에 크기가 바뀌어도 따라간다
 
 function load(k) { try { return Number(localStorage.getItem(k)) || 0; } catch (e) { return 0; } }
-function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+let closed = false;   // 로그아웃해서 기록을 지운 뒤에는 아무것도 다시 적지 않는다
+function save(k, v) { if (closed) return; try { localStorage.setItem(k, v); } catch (e) {} }
 let best = load('drawer-best'), total = load('drawer-total');   // total: 지금까지 번 돈(기록용)
 
 // ---- 아이템 그림: 가운데가 (0,0)인 48x48 ----
@@ -1974,10 +2052,10 @@ const shakes = () => SAVE.shake ?? !matchMedia('(prefers-reduced-motion:reduce)'
 const toggleSound = key => { SAVE[key] = key === 'shake' ? !shakes() : !SAVE[key]; store(); if (key === 'sfx') ring('start'); };
 function openSound() {
   const rows = [['music', '음악', SAVE.music], ['sfx', '효과음', SAVE.sfx], ['buzz', '진동', canBuzz && SAVE.buzz], ['shake', '화면 흔들림', shakes()]];
-  modal(`<h4>설정</h4><div class="toggles">${rows.map(([k, n, on]) => `<button data-sound="${k}" role="switch" aria-checked="${on}"${k === 'buzz' && !canBuzz ? ' disabled' : ''}>${n}<small>${k === 'buzz' && !canBuzz ? '이 기기는 안 돼요' : on ? '켬' : '끔'}</small><i></i></button>`).join('')}</div><div class="switch" style="margin-top:12px"><button data-lang="ko" lang="ko" translate="no" aria-pressed="${!EN}">한국어</button><button data-lang="en" lang="en" aria-pressed="${EN}">English</button></div><button class="quiet" id="keep">기록 보관하고 옮기기</button>`, [['닫기', null], ['게임 방법 다시 보기', () => start(false, undefined, true), 'white']]);
+  modal(`<h4>설정</h4><div class="toggles">${rows.map(([k, n, on]) => `<button data-sound="${k}" role="switch" aria-checked="${on}"${k === 'buzz' && !canBuzz ? ' disabled' : ''}>${n}<small>${k === 'buzz' && !canBuzz ? '이 기기는 안 돼요' : on ? '켬' : '끔'}</small><i></i></button>`).join('')}</div><div class="switch" style="margin-top:12px"><button data-lang="ko" lang="ko" translate="no" aria-pressed="${!EN}">한국어</button><button data-lang="en" lang="en" aria-pressed="${EN}">English</button></div><button class="quiet" id="google">${linked() && !lostLink() ? '구글 계정 연결됨' : '구글 계정 연결하기'}</button><button class="quiet" id="keep">기록 보관하고 옮기기</button>`, [['닫기', null], ['게임 방법 다시 보기', () => start(false, undefined, true), 'white']]);
   $('modal').querySelectorAll('[data-sound]').forEach(b => { b.onclick = () => { if (b.dataset.sound === 'buzz') toggleBuzz(); else toggleSound(b.dataset.sound); openSound(); }; });
   $('modal').querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => setLang(b.dataset.lang); });
-  $('keep').onclick = openKeep;
+  $('keep').onclick = openKeep; $('google').onclick = openGoogle;
 }
 
 // ---- 입력 ----
@@ -2945,11 +3023,12 @@ function signIn() { return authJob = authJob || signInNow().finally(() => { auth
 async function signInNow() {
   let a = null; try { a = JSON.parse(localStorage.getItem('drawer-auth')); } catch (e) {}
   if (a && a.project === FB.project) {
+    if (a.lost) throw Object.assign(new Error('login'), { status: 401 });
     if (Date.now() < a.until) return a;
     try {
       const r = await call(`https://securetoken.googleapis.com/v1/token?key=${FB.key}`, `grant_type=refresh_token&refresh_token=${encodeURIComponent(a.refresh)}`);
       a = { ...a, id: r.id_token, refresh: r.refresh_token, until: Date.now() + 3300e3 }; save('drawer-auth', JSON.stringify(a)); return a;
-    } catch (e) { if (e.status !== 400) throw e; if (SAVE.code) SAVE.code = newCode(); SAVE.sent = ''; store(); }   // 계정이 사라졌으면 새로 만든다
+    } catch (e) { if (e.status !== 400) throw e; if (a.google) { save('drawer-auth', JSON.stringify({ ...a, lost: true })); throw Object.assign(new Error('login'), { status: 401 }); } if (SAVE.code) SAVE.code = newCode(); SAVE.sent = ''; store(); }   // 계정이 사라졌으면 새로 만든다
   }
   const r = await call(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB.key}`, { returnSecureToken: true });
   a = { project: FB.project, uid: r.localId, id: r.idToken, refresh: r.refreshToken, until: Date.now() + 3300e3 }; save('drawer-auth', JSON.stringify(a)); return a;
@@ -3177,9 +3256,7 @@ async function addFriend(text) {
 function askLeave() {
   modal('<h4>순위에서 지울까요?</h4>서버에 있는 내 닉네임, 캐릭터, 집, 점수가 지워져요. 이 기기의 기록과 돈은 그대로예요.', [['지우기', async () => {
     try {
-      const a = await signIn(); for (const id of SAVE.weeks) await store1(`/weeks/${id}/entries/${a.uid}`, null, 'DELETE', a.id).catch(e => { if (e.status !== 403 || !weekOff) throw e; });
-      for (const m of Object.keys(SAVE.modeSent)) await store1(`/modes/${m}/entries/${a.uid}`, null, 'DELETE', a.id);
-      await store1('/players/' + a.uid, null, 'DELETE', a.id); for (const k of ['live', 'calls', 'homes']) await store1(`/${k}/${a.uid}`, null, 'DELETE', a.id).catch(() => {}); await Promise.all([...SAVE.asked.map(id => wipe(a, id, a.uid)), ...asks.map(p => wipe(a, a.uid, p.uid))]).catch(() => {}); asks = []; SAVE.asked = []; liveOf = {}; SAVE.homeSent = ''; SAVE.modeSent = {}; SAVE.code = ''; SAVE.sent = ''; SAVE.weeks = []; SAVE.lastWeek = null; week().sent = ''; store(); board = null; drawPanel(); await refreshBoard(); say('지웠어요'); }
+      const a = await signIn(); await dropMine(a); asks = []; SAVE.asked = []; liveOf = {}; SAVE.homeSent = ''; SAVE.modeSent = {}; SAVE.code = ''; SAVE.sent = ''; SAVE.weeks = []; SAVE.lastWeek = null; week().sent = ''; store(); board = null; drawPanel(); await refreshBoard(); say('지웠어요'); }
     catch (e) { say('지우지 못했어요', '인터넷 연결을 확인하고 다시 눌러주세요.'); }
   }, 'red'], ['취소', null, 'white']]);
 }
@@ -3476,7 +3553,7 @@ function putKeep(x) {   // 최고 기록은 둘 중 높은 쪽. 순위 참여와
   best = Math.max(best, b); total = Math.max(total, t); board = null; store(); save('drawer-best', best); save('drawer-total', total);
 }
 function openKeep() {
-  modal('<h4>기록 보관하기</h4>기록은 이 기기에만 저장돼요. 휴대폰을 바꾸거나 기록이 지워질 때를 대비해 코드를 복사해 두세요.', [['코드 복사', copyKeep], ['불러오기', loadKeep, 'white'], ['닫기', null, 'white']]);
+  modal('<h4>기록 보관하기</h4>' + (linked() ? '기록은 구글 계정에도 저장돼요. 코드를 따로 복사해 둘 수도 있어요.' : '기록은 이 기기에만 저장돼요. 휴대폰을 바꾸거나 기록이 지워질 때를 대비해 코드를 복사해 두세요.'), [['코드 복사', copyKeep], ['불러오기', loadKeep, 'white'], ['닫기', null, 'white']]);
 }
 async function copyKeep() {
   const code = keepCode(); let ok = false; try { await navigator.clipboard.writeText(code); ok = true; } catch (e) {}
@@ -3489,6 +3566,153 @@ function loadKeep() {
     const line = v => `${HOMES[v.home].name} · 아이템 ${Object.keys(v.items).filter(id => ITEMS[id]).length}개<br>${won(v.wallet)}`;
     modal(`<h4>이 기록으로 바꿀까요?</h4><div class="set"><b>지금 기록</b><div class="on">${line(SAVE)}</div></div><div class="set"><b>불러올 기록</b><div class="on">${line(x)}</div></div><p>지금 돈과 아이템은 사라져요. 최고 기록은 높은 쪽이 남아요.</p>`, [['바꾸기', () => { putKeep(x); fanfare(); say('기록을 불러왔어요'); }, 'red'], ['취소', null, 'white']]);
   }], ['취소', null, 'white']]);
+}
+// ---- 구글 계정 연결과 서버 저장: 지금 쓰는 익명 계정에 구글을 이어 붙여서 아이디(uid)가 바뀌지 않는다. 기록은 /saves/{uid}에 한 벌만 둔다 ----
+// n: 저장한 횟수. 서버 규칙이 1씩만 늘어나게 막아서, 두 기기가 서로의 기록을 모르고 덮어쓰지 못한다. dev: 마지막에 저장한 기기
+const CLOUD_V = 1, IDT = 'https://identitytoolkit.googleapis.com/v1/accounts', readBox = k => { try { const v = JSON.parse(localStorage.getItem(k)); return isMap(v) ? v : null; } catch (e) { return null; } };
+const authNow = () => { const a = readBox('drawer-auth'); return a && a.project === FB.project ? a : null; }, linked = () => !!(authNow() || {}).google, lostLink = () => !!(authNow() || {}).lost;
+const G_LOGO = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="vertical-align:-4px;margin-right:8px"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24s.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
+let link = readBox('drawer-cloud'), cloudJob = false, cloudOk = false, cloudHold = false, cloudAsk = false, cloudAt = -99, cloudOff = 0, cloudHid = 0, loginBusy = false;   // cloudOk: 이번에 켠 뒤로 서버 기록과 견주어 보았다. cloudHold: 고르기를 미뤄서 다시 켤 때까지 저장을 쉰다
+const keepLink = () => save('drawer-cloud', JSON.stringify(link));
+const markOf = s => sumOf(JSON.stringify([...KEEP.map(k => k === 'pal' ? s.pal.p : k === 'fest' ? (s.fest && s.fest.n ? s.fest : null) : s[k]), s.best, s.total])), markNow = () => markOf({ ...SAVE, best, total });   // 날짜만 바뀐 것은 달라진 것으로 치지 않는다
+const cloudMore = () => JSON.stringify({ asked: SAVE.asked, palGot: SAVE.palGot, palSent: SAVE.palSent, day: SAVE.day, week: SAVE.week, lastWeek: SAVE.lastWeek, weeks: SAVE.weeks });
+const isNew = () => !best && !total && !SAVE.wallet && !SAVE.home && !Object.keys(SAVE.items).length;
+const canAsk = () => S.mode === 'title' && !duel && $('modal').hidden && !$('panel').hidden && performance.now() - BORN > SPLASH + 300;
+async function getCloud(a) {
+  const r = await store1('/saves/' + a.uid, null, 'GET', a.id).catch(e => { if (e.status === 404) return null; throw e; }); if (!r) return null;
+  const f = r.fields, word = k => (f[k] && f[k].stringValue) || ''; let x = {}; try { x = JSON.parse(word('x')); } catch (e) {}
+  return { n: Number(f.n.integerValue), v: Number(f.v.integerValue), dev: word('dev'), d: word('d'), x: isMap(x) ? x : {} };
+}
+const uidsOf = (v, max) => Array.isArray(v) ? [...new Set(v.filter(id => typeof id === 'string' && /^[\w-]{1,128}$/.test(id)))].slice(0, max) : [];
+const gotOf = v => Object.fromEntries(Object.entries(isMap(v) ? v : {}).filter(([id, n]) => /^[\w-]{1,128}$/.test(id) && count(n)).map(([id, n]) => [id, count(n, 1e6)]));
+const weekOf = v => isMap(v) && Number.isInteger(v.id) ? { id: v.id, score: count(v.score), sent: '' } : null;
+function dayOf(v) {
+  if (!isMap(v) || typeof v.date !== 'string' || !Array.isArray(v.claimed)) return null;
+  const d = { date: v.date, plays: count(v.plays), clears: count(v.clears), combo: count(v.combo), claimed: v.claimed.filter(k => QUESTS.some(q => q.key === k)), bought: count(v.bought) };
+  if (Array.isArray(v.guests) && v.guests.length === GUEST_DAILY && v.guests.every(x => isMap(x) && GUESTS[x.id])) d.guests = v.guests.map(x => ({ id: x.id, done: !!x.done })); return d;
+}
+async function dropMine(a) {   // 서버의 순위표에서 내 것을 지운다
+  for (const id of SAVE.weeks) await store1(`/weeks/${id}/entries/${a.uid}`, null, 'DELETE', a.id).catch(e => { if (e.status !== 403 || !weekOff) throw e; });
+  for (const m of Object.keys(SAVE.modeSent)) await store1(`/modes/${m}/entries/${a.uid}`, null, 'DELETE', a.id);
+  await store1('/players/' + a.uid, null, 'DELETE', a.id); for (const k of ['live', 'calls', 'homes']) await store1(`/${k}/${a.uid}`, null, 'DELETE', a.id).catch(() => {}); await Promise.all([...SAVE.asked.map(id => wipe(a, id, a.uid)), ...asks.map(p => wipe(a, a.uid, p.uid))]).catch(() => {});
+}
+// 서버 기록을 이 기기에 들이거나(cloud), 이 기기 기록을 그 계정의 것으로 삼는다(phone). old: 다른 계정으로 옮길 때 쓰던 계정. 친구, 친구 코드, 받은 선물은 언제나 그 계정 것을 쓴다
+async function switchTo(a, doc, take, old, ready = () => true) {
+  const x = doc && readKeep(doc.d), more = doc ? doc.x : {}; if (take === 'cloud' && !x) throw new Error('save');
+  const names = ['/players/', '/modes/normal/entries/', '/modes/endless/entries/'], r = await store1(':batchGet', { documents: names.map(p => docs() + p + a.uid) }, 'POST', a.id);
+  const at = p => { const y = r.find(y => y.found && y.found.name.endsWith(p + a.uid)); return y ? readPlayer(y.found) : { score: 0, code: '' }; }, [me, normal, endless] = names.map(at);
+  if (!ready()) return false; if (old && SAVE.code) await dropMine(old);
+  if (take === 'cloud') { const { best: b, total: t, ...rest } = x; Object.assign(SAVE, rest); best = b; total = t; SAVE.day = dayOf(more.day); SAVE.week = weekOf(more.week); SAVE.lastWeek = weekOf(more.lastWeek); SAVE.away = 0; }
+  else { SAVE.friends = x ? x.friends : []; SAVE.mailGot = [...new Set([...(x ? x.mailGot : []), ...SAVE.mailGot])].slice(-500); if (SAVE.week) SAVE.week.sent = ''; SAVE.lastWeek = null; }
+  SAVE.asked = uidsOf(more.asked, 50); SAVE.palGot = gotOf(more.palGot); SAVE.palSent = isMap(more.palSent) ? { day: count(more.palSent.day), ids: uidsOf(more.palSent.ids, 200) } : { day: 0, ids: [] }; SAVE.weeks = Array.isArray(more.weeks) ? more.weeks.filter(Number.isInteger) : [];
+  SAVE.rank = Math.max(SAVE.rank, me.score); SAVE.normal = Math.max(SAVE.normal || 0, normal.score); if (endless.score > SAVE.endless.score) SAVE.endless = { ...SAVE.endless, score: endless.score };   // 순위표의 점수보다 낮으면 서버가 받지 않는다
+  SAVE.code = me.code || (take === 'phone' ? SAVE.code : ''); SAVE.sent = ''; SAVE.modeSent = {}; SAVE.homeSent = '';
+  if (old) dropRun(); asks = []; liveOf = {}; rivals = {}; board = null; mailAt = askAt = palAt = -999; save('drawer-rivals', '{}'); save('drawer-auth', JSON.stringify(a)); save('drawer-best', best); save('drawer-total', total); changed();
+  const mark = markNow(); link = { uid: a.uid, dev: link && link.uid === a.uid ? link.dev : newCode() + newCode(), n: doc ? doc.n : 0, sum: take === 'cloud' ? mark : '', all: take === 'cloud' ? sumOf(keepCode() + cloudMore()) : '' }; keepLink(); cloudOk = true; cloudHold = cloudAsk = false;
+  if (S.mode === 'title') openPanel('home'); syncMe().catch(() => {}); return true;
+}
+async function syncCloud(force) {   // 서버와 똑같아졌으면 true
+  if (!online() || cloudJob || cloudHold || cloudAsk || duel || (loginBusy && !force) || !linked() || lostLink()) return false; cloudJob = true; let done = false;
+  try {
+    const a = await signIn(); if (!link || link.uid !== a.uid) link = { uid: a.uid, dev: newCode() + newCode(), n: 0, sum: '', all: '' };
+    let ready = cloudOk;
+    if (!ready) {
+      const doc = await getCloud(a);
+      if (!doc) { link.n = 0; link.all = ''; ready = true; }
+      else if (doc.v > CLOUD_V) cloudHold = true;   // 더 새로운 버전에서 저장한 기록은 건드리지 않는다
+      else if (doc.n === link.n || doc.dev === link.dev) { link.n = doc.n; ready = true; }
+      else {
+        const x = readKeep(doc.d), mine = markNow(), free = () => canAsk() || (force && S.mode === 'title');
+        if (x && markOf(x) === mine) { link.n = doc.n; ready = true; }
+        else if (!free()) cloudOff = secs() + 3;
+        else if (x && (link.sum === mine || isNew())) ready = await switchTo(a, doc, 'cloud', null, () => free() && markNow() === mine);   // 이 기기에서 달라진 것이 없으면 묻지 않고 이어 받는다
+        else askCloud(x, take => switchTo(a, doc, take, null), () => { cloudHold = true; });
+      }
+      cloudOk = ready; if (ready) keepLink();
+    }
+    if (ready) {
+      const d = keepCode(), x = cloudMore(), all = sumOf(d + x), sum = markNow();
+      if (all !== link.all) { const n = link.n + 1; await store1('/saves/' + a.uid, { fields: { d: str(d), x: str(x), dev: str(link.dev), n: int(n), v: int(CLOUD_V) } }, 'PATCH', a.id); link = { ...link, n, sum, all }; keepLink(); }
+      cloudAt = secs(); done = true;
+    }
+  } catch (e) { if (e.status === 403) cloudOk = false; cloudOff = secs() + (e.status === 403 ? 60 : 20); }   // 403: 다른 기기가 먼저 저장했거나, 서버에 규칙이 아직 없다
+  cloudJob = false; return done;
+}
+function cloudTick() { if (S.mode === 'play' || document.hidden || secs() < cloudOff || (cloudOk && secs() - cloudAt < 10)) return; syncCloud(); }
+setInterval(cloudTick, 2000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { cloudHid = Date.now(); if (cloudOk) syncCloud(); } else if (Date.now() - cloudHid > 60000) cloudOk = false; });   // 오래 떠나 있었으면 다른 기기에서 한 것이 있는지 다시 본다
+addEventListener('pageshow', e => { if (e.persisted && loginBusy) { loginBusy = false; $('modal').hidden = true; } });
+function askCloud(x, pick, later) {   // 기록이 두 벌일 때. x가 없으면 서버 기록을 읽지 못한 것
+  cloudAsk = true; const line = v => `${HOMES[v.home].name} · 아이템 ${Object.keys(v.items).filter(id => ITEMS[id]).length}개<br>${won(v.wallet)}`;
+  const go = take => async () => { modal('<h4>기록을 맞추는 중…</h4>', []); try { await pick(take); cloudAsk = false; fanfare(); say('기록을 맞췄어요', '이제 이 기록으로 이어져요.'); } catch (e) { askCloud(x, pick, later); } };
+  const sure = (take, text) => () => modal(`<h4>${text}</h4>고르지 않은 쪽의 돈과 아이템은 사라지고 되돌릴 수 없어요.`, [['이걸로 할게요', go(take), 'red'], ['다시 고르기', () => askCloud(x, pick, later), 'white']]);
+  modal(`<h4>어느 기록으로 이어 할까요?</h4><div class="set"><b>구글에 저장된 기록</b><div class="on">${x ? line(x) : '기록을 읽지 못했어요.'}</div></div><div class="set"><b>이 기기의 기록</b><div class="on">${line(SAVE)}</div></div><p>친구 목록과 친구 코드는 구글 계정의 것을 써요.</p>`, [...(x ? [['구글 기록', sure('cloud', '구글 기록으로 이어 할까요?')]] : []), ['이 기기 기록', sure('phone', '이 기기 기록으로 이어 할까요?')], ['나중에', () => { cloudAsk = false; later(); }, 'white']]);
+}
+const backUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '');
+let leaveTo = url => { location.href = url; };
+const inApp = (ua = navigator.userAgent) => /KAKAOTALK|NAVER\(inapp|DaumApps|Instagram|FBAN|FBAV|\bLine\/|; wv\)/i.test(ua);   // 다른 앱 안에서 열린 화면. 구글이 이런 화면의 로그인을 막는다(disallowed_useragent)
+const onPhone = ua => /iPhone|iPad|iPod/i.test(ua) ? 'ios' : /Android/i.test(ua) ? 'android' : '';
+function outsideUrl(ua = navigator.userAgent, url = backUrl()) {   // 단추 하나로 바깥 브라우저를 여는 주소. 공식으로 보장된 방법이 아니라서 아래에 손으로 여는 방법도 늘 함께 보여 준다
+  return onPhone(ua) === 'android' ? `intent://${url.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;end` : /KAKAOTALK/i.test(ua) ? 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url) : '';
+}
+function showOutside(login) {   // 다른 앱 안에서 열었을 때의 전체 화면 안내. 여기서 계속할 수도 있다
+  const box = $('outside'), ua = navigator.userAgent, go = outsideUrl(ua), insta = /Instagram/i.test(ua), ios = onPhone(ua) === 'ios';
+  box.innerHTML = `${insta ? '<svg class="point" viewBox="0 0 60 110" aria-hidden="true"><path d="M8 104C40 82 46 50 40 10M26 26 40 8 54 24" fill="none" stroke="#1d1b26" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}<div class="in"><img src="icon-180.png" alt="" width="84" height="84"><h2>${login ? '구글 로그인은 바깥에서 할 수 있어요' : '바깥 브라우저에서 열어 주세요'}</h2><p>지금은 다른 앱 안에서 열려 있어요.<br>기록을 안전하게 지키려면<br>사파리나 크롬에서 열어 주세요.</p>
+<div class="how">${go ? '<button class="btn red" data-do="go">바깥 브라우저로 바로 열기</button><div class="or">잘 안 되면</div>' : ''}<div class="step"><i>1</i><b>${insta ? '오른쪽 위의 점 세 개를 누르세요' : '점 세 개나 공유 단추를 누르세요'}</b></div><div class="pic top"><span>정리의 신</span><em>•••</em></div><div class="step"><i>2</i><b>바깥 브라우저로 열기를 고르세요</b></div><div class="pic menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5M14 4h6v6M20 4 11 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${insta ? '외부 브라우저로 열기' : ios ? 'Safari로 열기' : '다른 브라우저로 열기'}</span></div><button class="btn white" data-do="url">주소 복사</button><textarea readonly hidden aria-label="복사할 글"></textarea></div>
+${isNew() ? '' : '<div class="how"><b>여기서 하던 기록이 있어요</b><p>기록은 저절로 따라가지 않아요. 코드를 복사해 새로 연 곳의 설정에서 불러와 주세요.</p><button class="btn white" data-do="code">기록 코드 복사</button></div>'}<button class="stay" data-do="stay">${login ? '닫기' : '그냥 여기서 할게요'}</button></div>`;
+  box.hidden = false; box.scrollTop = 0;
+}
+$('outside').addEventListener('click', async e => {
+  const b = e.target.closest('[data-do]'), what = b && b.dataset.do; if (!b) return;
+  if (what === 'stay') { try { sessionStorage.setItem('drawer-inside', 1); } catch (x) {} $('outside').hidden = true; return; }
+  if (what === 'go') return leaveTo(outsideUrl());
+  const text = what === 'url' ? backUrl() : keepCode(), area = $('outside').querySelector('textarea'); let ok = false; try { await navigator.clipboard.writeText(text); ok = true; } catch (x) {}
+  area.hidden = true; for (const [k, v] of [['url', '주소 복사'], ['code', '기록 코드 복사']]) { const x = $('outside').querySelector(`[data-do=${k}]`); if (x) x.textContent = v; }
+  if (ok) { b.textContent = '복사했어요!'; return; }
+  area.value = text; area.hidden = false; b.after(area); area.focus(); area.select(); b.textContent = '아래 글을 길게 눌러 복사하세요';
+});
+function checkOutside() { let in2 = false; try { in2 = !!sessionStorage.getItem('drawer-inside'); } catch (e) {} if (inApp() && !in2) showOutside(); }
+async function startGoogle() {   // 구글 화면으로 갔다가 이 주소로 돌아온다
+  if (inApp()) return showOutside(true);
+  if (loginBusy) return; loginBusy = true; modal('<h4>구글로 이동하는 중…</h4>', [['취소', () => { loginBusy = false; }, 'white']]);
+  try {
+    const r = await call(`${IDT}:createAuthUri?key=${FB.key}`, { providerId: 'google.com', continueUri: backUrl(), authFlowType: 'CODE_FLOW', customParameter: { prompt: 'select_account' } }); if (!loginBusy) return;
+    if (!/^https:\/\/accounts\.google\.com\//.test(r.authUri) || !r.sessionId) throw new Error('uri');
+    save('drawer-login', JSON.stringify({ s: r.sessionId, at: Date.now() })); leaveTo(r.authUri);
+  } catch (e) { if (!loginBusy) return; loginBusy = false; if (e.status === 400) say('구글 로그인은 곧 열려요', '서버 준비가 끝나면 할 수 있어요.'); else say('연결하지 못했어요', '인터넷 연결을 확인해 주세요.'); }
+}
+async function endGoogle(url = location.href) {   // 구글에서 돌아왔을 때. 주소에 붙어 온 것은 한 번만 쓰고 바로 지운다
+  const u = new URL(url), q = [u.searchParams, new URLSearchParams(u.hash.slice(1))], has = k => q.some(p => p.has(k)); if (!has('state') || !(has('code') || has('error'))) return;
+  const w = readBox('drawer-login'); try { history.replaceState(null, '', location.pathname); localStorage.removeItem('drawer-login'); } catch (e) {}
+  const shown = async () => { while (performance.now() - BORN < SPLASH + 400 || (S.mode === 'title' && $('panel').hidden)) await nap(100); }, fail = async (...t) => { await shown(); loginBusy = false; say(...t); };
+  loginBusy = true; if (has('error')) return fail('구글 연결을 취소했어요', '기록은 그대로예요.');
+  if (!w || typeof w.s !== 'string' || Date.now() - w.at > 600000) return fail('연결을 마치지 못했어요', '처음에 단추를 누른 곳에서 다시 해 주세요. 기록은 그대로예요.');
+  try {
+    const was = authNow(), old = was && was.lost ? null : await signIn(), idp = body => call(`${IDT}:signInWithIdp?key=${FB.key}`, { returnSecureToken: true, ...body });
+    let r = await idp({ requestUri: url, sessionId: w.s, returnIdpCredential: true, ...(old ? { idToken: old.id } : {}) });
+    if (r.errorMessage === 'FEDERATED_USER_ID_ALREADY_LINKED') r = await idp({ requestUri: backUrl(), postBody: new URLSearchParams({ ...(r.oauthIdToken ? { id_token: r.oauthIdToken } : { access_token: r.oauthAccessToken }), providerId: 'google.com' }).toString() });   // 이미 다른 기록에 이어진 구글 계정이면 그 계정으로 들어간다
+    if (r.errorMessage || !r.localId || !r.idToken || !r.refreshToken) throw new Error(r.errorMessage || 'login');
+    const a = { project: FB.project, uid: r.localId, id: r.idToken, refresh: r.refreshToken, until: Date.now() + 3300e3, google: true };
+    if (was && was.uid === a.uid || !was) {
+      save('drawer-auth', JSON.stringify(a)); cloudOk = cloudHold = false; await shown(); $('modal').hidden = true; const ok = await syncCloud(true); loginBusy = false; if (cloudAsk) return;
+      fanfare(); return say('구글 계정을 연결했어요!', ok ? '기록이 서버에 저장돼 있어요. 이제 휴대폰을 바꿔도 이어서 할 수 있어요.' : '기록은 잠시 뒤에 서버에 저장할게요.');
+    }
+    const doc = await getCloud(a), done = () => { loginBusy = false; syncCloud(); }; await shown(); if (doc && doc.v > CLOUD_V) return fail('새 버전이 필요해요', '게임을 껐다가 다시 켠 뒤에 해 주세요. 기록은 그대로예요.');
+    if (!doc || isNew()) { await switchTo(a, doc, doc ? 'cloud' : 'phone', old); done(); fanfare(); return say('구글 계정을 연결했어요!', doc ? '저장해 둔 기록을 불러왔어요.' : '이제 휴대폰을 바꿔도 이어서 할 수 있어요.'); }
+    askCloud(readKeep(doc.d), take => switchTo(a, doc, take, old).then(done), () => { loginBusy = false; say('연결하지 않았어요', '기록은 그대로예요.'); });
+  } catch (e) { await fail('연결하지 못했어요', '인터넷 연결을 확인하고 다시 해 주세요. 기록은 그대로예요.'); }
+}
+function openGoogle() {
+  const on = linked(), lost = lostLink();
+  if (on && !lost) return modal(`<h4>구글 계정에 연결돼 있어요</h4>${cloudHold || !cloudOk ? '아직 서버와 맞추지 못했어요. 인터넷에 연결하고 게임을 다시 켜 주세요.' : '돈, 집, 아이템이 서버에 저장돼요. 다른 휴대폰에서도 같은 구글 계정으로 이어서 할 수 있어요.'}`, [['닫기', null], ['로그아웃', askLogout, 'white']]);
+  modal(`<h4>${lost ? '구글에 다시 로그인해 주세요' : '기록을 안전하게 보관하세요'}</h4>${lost ? '로그인이 풀려서 서버 저장을 쉬고 있어요. 기록은 그대로예요.' : '구글 계정에 연결하면 휴대폰을 바꿔도 이어서 할 수 있어요. 지금 돈, 아이템, 친구, 순위는 그대로예요.'}<p><small>구글 계정의 이름과 이메일은 로그인에만 쓰고 다른 사람에게 보이지 않아요.</small></p>`, [[G_LOGO + '<span>Google 계정으로 계속하기</span>', startGoogle, 'white'], ['닫기', null, 'white']]);
+}
+function askLogout() {
+  modal('<h4>로그아웃할까요?</h4>기록을 서버에 저장한 뒤 이 기기에서 지워요. 다시 로그인하면 이어서 할 수 있어요.', [['로그아웃', async () => {
+    modal('<h4>저장하는 중…</h4>', []); const ok = await syncCloud(); if (cloudAsk) return; if (!ok) return say('로그아웃하지 못했어요', '기록을 서버에 저장하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.');
+    for (const k of ['save', 'best', 'total', 'auth', 'rivals', 'run', 'cloud', 'login', 'wall']) try { localStorage.removeItem('drawer-' + k); } catch (e) {}
+    closed = true; location.reload();
+  }, 'red'], ['취소', null, 'white']]);
 }
 function welcomeBack() {   // 오랜만에 온 사람에게 뽑기권 1장과 다음 목표를 보여 준다. 선물은 창을 띄울 때 이미 들어가 있어 놓칠 수 없다
   const n = SAVE.away, next = HOMES[SAVE.home + 1], left = next ? next.price - SAVE.wallet : 0; SAVE.away = 0; SAVE.tickets++; store(); fanfare();
@@ -3635,7 +3859,7 @@ setInterval(() => {
   if (awake || !navigator.wakeLock || performance.now() - askedAt < 5000) return;
   askedAt = performance.now(); navigator.wakeLock.request('screen').then(l => { awake = l; l.addEventListener('release', () => { if (awake === l) awake = null; }); }).catch(() => {});
 }, 1000);
-setInterval(() => { homeFor = resting() ? homeFor + 1 : 0; if (newer && homeFor > 1) openNew(); else if (SAVE.away && !newer && homeFor > 1 && performance.now() - BORN > SPLASH + 600) welcomeBack(); }, 500);
+setInterval(() => { homeFor = resting() ? homeFor + 1 : 0; if (newer && homeFor > 1) openNew(); else if (SAVE.away && !newer && homeFor > 1 && !(linked() && !cloudOk && performance.now() - BORN < 8000) && performance.now() - BORN > SPLASH + 600) welcomeBack(); }, 500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNew(); }); addEventListener('pageshow', checkNew);
 let last = performance.now();
 let trips = 0;
@@ -3649,6 +3873,8 @@ function frame(now) {
   catch (e) { g = gMain; cv.width = 0; resize(); cache.clear(); if (trips++ < 3) setTimeout(() => { throw e; }); }   // 한 장면을 못 그려도 게임은 이어진다
 }
 loadRun();
+endGoogle();
+checkOutside();
 requestAnimationFrame(frame);
 </script>
 </body>

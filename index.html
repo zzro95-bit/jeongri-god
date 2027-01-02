@@ -81,7 +81,7 @@
   .mail p{margin:6px 0 0;white-space:pre-line;overflow-wrap:anywhere} .mail b{display:block;overflow-wrap:anywhere} .mail .foot{display:flex;align-items:center;justify-content:space-between;margin-top:12px} .mail .foot small{color:var(--mute);font-weight:700} .mail .btn{min-height:44px;padding:0 20px} .btn.wide{width:100%;margin-bottom:12px}
   .gifts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;font-weight:900;font-size:15px} #modal .gifts{justify-content:center} .gifts span{display:inline-flex;align-items:center;gap:6px;padding:6px 12px 6px 8px;border-radius:99px;background:var(--ground)} #modal .gifts span{background:#fff} .gifts svg{width:26px;height:26px}
   .rank[data-visit]{cursor:pointer} .rank .gift{flex:none;display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;background:#ffe0ea;text-decoration:none} .rank .gift svg{width:22px;height:22px} .rank .gift:disabled{opacity:.35} .pals{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px} .pals button{display:flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:0;border-radius:99px;background:var(--ground);color:var(--ink);font-size:14.5px} .pals i{width:9px;height:9px;border-radius:50%;background:#22b573} .pals i.busy{background:#ff9f1a}
-  .quiet{display:block;margin:18px auto 0} #addFriend{display:flex;gap:8px;margin-top:12px} #addFriend input{flex:1;padding:8px 13px;background:var(--ground);text-transform:uppercase}
+  .quiet{display:block;margin:18px auto 0} .links{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-top:12px} .links .quiet{margin:0;min-height:44px;width:100%} #addFriend{display:flex;gap:8px;margin-top:12px} #addFriend input{flex:1;padding:8px 13px;background:var(--ground);text-transform:uppercase}
   .dress{display:block;margin:14px auto 0} #house{display:block;width:100%} #me{display:block;width:120px;height:92px;margin:0 auto -7px}
   .move{margin-top:18px;padding:16px 16px 18px;border-radius:22px;background:#fff;font-size:17px;font-weight:900} .move>div:first-child{display:flex;align-items:center;gap:12px} .move p{flex:1;margin:0;line-height:1.35} .move small{display:block;font-size:13px;color:var(--mute)}
   .hero{padding:20px 16px 22px;border-radius:26px;background:#dccffa;text-align:center} .hero.sun{background:var(--sun)} .hero svg{display:block;width:142px;height:159px;margin:0 auto 10px}
@@ -692,6 +692,65 @@ X서랍 깨기|Break an X
 이렇게 정할까요?|Use this nickname?
 다시 쓰기|Edit
 닉네임을 정했어요!|Nickname set!
+이 이름은 쓸 수 없어요|You can't use this name
+욕설이나 남을 불편하게 하는 말, 운영자로 보이는 이름은 쓸 수 없어요.|Swear words, offensive words and names that look like staff aren't allowed.
+지금 이름은 다른 사람에게 가려져 보여요. 이번에는 무료로 바꿀 수 있어요.|Your current name is hidden from others. You can change it for free this time.
+방을 닫았어요|Room closed
+차단한 사람이 들어왔어요. 방을 새로 만들어 주세요.|Someone you blocked joined. Please make a new room.
+차단한 사람의 방이에요|This room belongs to someone you blocked
+차단을 풀면 들어갈 수 있어요.|Unblock them to join.
+차단한 사람이에요|You blocked this person
+설정의 차단한 사람에서 풀 수 있어요.|You can unblock them in Settings.
+차단한 사람이에요. 이름과 모습, 집이 보이지 않고 친구 신청과 대결 신청도 받지 않아요.|You blocked this person. Their name, look and home are hidden, and you won't get their friend or duel requests.
+신고하기|Report
+차단하기|Block
+차단 풀기|Unblock
+풀기|Unblock
+{@}님을 차단할까요?|Block {0}?
+이 사람의 이름과 모습, 집이 가려지고 친구 신청과 대결 신청도 오지 않아요. 상대에게는 알리지 않아요.|Their name, look and home will be hidden, and you won't get their friend or duel requests. They won't be told.
+이 사람의 이름과 모습, 집이 가려지고 친구 신청과 대결 신청도 오지 않아요. 친구에서도 빠져요. 상대에게는 알리지 않아요.|Their name, look and home will be hidden, and you won't get their friend or duel requests. They'll also leave your friends. They won't be told.
+차단은 {n}명까지예요|You can block up to {0} people
+차단했어요|Blocked
+설정의 차단한 사람에서 언제든지 풀 수 있어요.|You can unblock them anytime in Settings.
+차단을 풀었어요|Unblocked
+차단한 사람|Blocked people
+이미 신고했어요|Already reported
+운영자가 확인할게요. 보고 싶지 않으면 차단할 수 있어요.|We'll look into it. You can also block them.
+{@}님을 신고할까요?|Report {0}?
+이유를 골라 주세요. 상대에게는 알리지 않아요.|Choose a reason. They won't be told.
+나쁜 말이나 불쾌한 이름|Offensive name or words
+다른 사람인 척해요|Pretending to be someone else
+개인정보가 보여요|Shows personal information
+그 밖의 문제|Something else
+신고를 보내는 중…|Sending report…
+신고는 곧 열려요|Reporting opens soon
+신고를 보내지 못했어요|Couldn't send the report
+신고했어요|Report sent
+알려 주셔서 고마워요. 운영자가 확인할게요.|Thanks for telling us. We'll look into it.
+이 사람 차단하기|Block this person
+개인정보 안내와 문의|Privacy and contact
+계정 삭제|Delete account
+계정을 삭제할까요?|Delete your account?
+닉네임, 캐릭터, 집, 돈, 아이템, 점수, 친구를 서버와 이 기기에서 모두 지워요.|Your nickname, character, home, money, items, scores and friends will be deleted from the server and this device.
+닉네임, 캐릭터, 집, 돈, 아이템, 점수, 친구, 구글 로그인 정보를 서버와 이 기기에서 모두 지워요.|Your nickname, character, home, money, items, scores, friends and Google sign-in info will be deleted from the server and this device.
+지우면 되돌릴 수 없어요.|This can't be undone.
+본인 확인을 위해 구글에 한 번 더 로그인해요.|You'll sign in with Google once more to confirm it's you.
+계속하기|Continue
+정말 모두 지울까요?|Delete everything?
+지운 기록은 운영자도 되살릴 수 없어요.|Not even we can bring it back.
+모두 지우기|Delete everything
+지우는 중…|Deleting…
+화면을 닫지 말아 주세요.|Please keep this screen open.
+본인 확인이 필요해요|Please confirm it's you
+구글에 다시 로그인하면 이어서 지울 수 있어요.|Sign in with Google again to finish deleting.
+구글에 로그인|Sign in with Google
+모두 지우지 못했어요|Couldn't delete everything
+인터넷 연결을 확인하고 계정 삭제를 다시 눌러 주세요.|Check your connection and tap Delete account again.
+계정을 삭제했어요|Account deleted
+그동안 함께해 주셔서 고마워요.|Thanks for playing with us.
+처음으로|Start over
+다른 구글 계정이에요|That's a different Google account
+이 게임에 연결한 구글 계정으로 로그인해 주세요. 아무것도 지우지 않았어요.|Please use the Google account linked to this game. Nothing was deleted.
 닉네임 변경권을 살까요?|Buy a name change ticket?
 랜덤|Random
 자취방|Studio
@@ -1449,7 +1508,7 @@ addEventListener('resize', () => { const old = cv.width; resize(); if (cv.width 
 if (window.ResizeObserver) new ResizeObserver(() => { const old = cv.width; resize(); if (cv.width !== old) cache.clear(); }).observe(probe);   // 켜진 뒤에 크기가 바뀌어도 따라간다
 
 function load(k) { try { return Number(localStorage.getItem(k)) || 0; } catch (e) { return 0; } }
-let closed = false;   // 로그아웃해서 기록을 지운 뒤에는 아무것도 다시 적지 않는다
+let leaving = false, closed = false;   // 로그아웃해서 기록을 지운 뒤에는 아무것도 다시 적지 않는다
 function save(k, v) { if (closed) return; try { localStorage.setItem(k, v); } catch (e) {} }
 let best = load('drawer-best'), total = load('drawer-total');   // total: 지금까지 번 돈(기록용)
 
@@ -1652,7 +1711,7 @@ const isWorn = id => { const it = ITEMS[id]; return !!it.slot && WEARS[it.slot][
 // ---- 저장: 지갑, 집, 가진 아이템 ----
 const DEFAULT_ME = { sex: 0, hair: 13, color: 0, eye: 0, skin: 1, nose: 0, mouth: 0 }, NICK_MAX = 8;   // 내 캐릭터 생김새
 const NEW_STAT = { plays: 0, clears: 0, broom: 0, cash: 0, combo: 0, duel: 0, gift: 0 };   // 업적을 위해 세는 것
-const NEW_SAVE = { pal: { p: 0, day: 0, got: 0 }, palGot: {}, palSent: { day: 0, ids: [] }, goals: [], title: '', stat: NEW_STAT, looks: [], duels: [], skin: 0, skins: [], rename: 0, homeSent: '', shake: null, fest: null, normal: null, modeSent: {}, endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], asked: [], mailGot: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
+const NEW_SAVE = { pal: { p: 0, day: 0, got: 0 }, palGot: {}, palSent: { day: 0, ids: [] }, goals: [], title: '', stat: NEW_STAT, looks: [], duels: [], blocked: [], reported: [], skin: 0, skins: [], rename: 0, homeSent: '', shake: null, fest: null, normal: null, modeSent: {}, endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], asked: [], mailGot: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
 const OLD_HOMES = [0, 1, 3, 5, 7];   // 집이 5단계이던 때의 저장을 지금 단계로 옮긴다. 살던 집은 그대로
 function loadSave() {
   try {
@@ -2207,10 +2266,10 @@ const shakes = () => SAVE.shake ?? !matchMedia('(prefers-reduced-motion:reduce)'
 const toggleSound = key => { SAVE[key] = key === 'shake' ? !shakes() : !SAVE[key]; store(); if (key === 'sfx') ring('start'); };
 function openSound() {
   const rows = [['music', '음악', SAVE.music], ['sfx', '효과음', SAVE.sfx], ['buzz', '진동', canBuzz && SAVE.buzz], ['shake', '화면 흔들림', shakes()]];
-  modal(`<h4>설정</h4><div class="toggles">${rows.map(([k, n, on]) => `<button data-sound="${k}" role="switch" aria-checked="${on}"${k === 'buzz' && !canBuzz ? ' disabled' : ''}>${n}<small>${k === 'buzz' && !canBuzz ? '이 기기는 안 돼요' : on ? '켬' : '끔'}</small><i></i></button>`).join('')}</div><div class="switch" style="margin-top:12px"><button data-lang="ko" lang="ko" translate="no" aria-pressed="${!EN}">한국어</button><button data-lang="en" lang="en" aria-pressed="${EN}">English</button></div><button class="quiet" id="know">서랍별 값 보기</button><button class="quiet" id="google">${linked() && !lostLink() ? '구글 계정 연결됨' : '구글 계정 연결하기'}</button><button class="quiet" id="keep">기록 보관하고 옮기기</button>${trouble.length ? '<button class="quiet" id="trouble">끊긴 기록 보기</button>' : ''}`, [['닫기', null], ['게임 방법 다시 보기', () => start(false, undefined, true), 'white']]);
+  modal(`<h4>설정</h4><div class="toggles">${rows.map(([k, n, on]) => `<button data-sound="${k}" role="switch" aria-checked="${on}"${k === 'buzz' && !canBuzz ? ' disabled' : ''}>${n}<small>${k === 'buzz' && !canBuzz ? '이 기기는 안 돼요' : on ? '켬' : '끔'}</small><i></i></button>`).join('')}</div><div class="switch" style="margin-top:12px"><button data-lang="ko" lang="ko" translate="no" aria-pressed="${!EN}">한국어</button><button data-lang="en" lang="en" aria-pressed="${EN}">English</button></div><div class="links"><button class="quiet" id="know">서랍별 값 보기</button><button class="quiet" id="google">${linked() && !lostLink() ? '구글 계정 연결됨' : '구글 계정 연결하기'}</button><button class="quiet" id="keep">기록 보관하고 옮기기</button>${SAVE.blocked.length ? '<button class="quiet" id="blocked">차단한 사람</button>' : ''}<button class="quiet" id="privacy">개인정보 안내와 문의</button><button class="quiet" id="wipe">계정 삭제</button>${trouble.length ? '<button class="quiet" id="trouble">끊긴 기록 보기</button>' : ''}</div>`, [['닫기', null], ['게임 방법 다시 보기', () => start(false, undefined, true), 'white']]);
   $('modal').querySelectorAll('[data-sound]').forEach(b => { b.onclick = () => { if (b.dataset.sound === 'buzz') toggleBuzz(); else toggleSound(b.dataset.sound); openSound(); }; });
   $('modal').querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => setLang(b.dataset.lang); });
-  $('know').onclick = openKnow; $('keep').onclick = openKeep; $('google').onclick = openGoogle; if (trouble.length) $('trouble').onclick = openTrouble;
+  $('know').onclick = openKnow; $('keep').onclick = openKeep; $('google').onclick = openGoogle; $('privacy').onclick = () => window.open('privacy.html', '_blank'); $('wipe').onclick = askWipe; if (SAVE.blocked.length) $('blocked').onclick = openBlocked; if (trouble.length) $('trouble').onclick = openTrouble;
 }
 
 function openKnow() {   // 서랍 종류마다 버는 돈과 나오는 때. 숫자는 게임이 쓰는 값을 그대로 읽는다
@@ -3293,13 +3352,18 @@ async function signInNow() {
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), v => CODE_CHARS[v % 32]).join('');
 const int = v => ({ integerValue: String(v) });
 const cleanMe = m => Object.fromEntries([...Object.entries(PARTS).map(([k, v]) => [k, v[1].length]), ...Object.entries(WEARS).map(([k, v]) => [k, v.length])].map(([k, size]) => { const v = Number(m && m[k]); return [k, Number.isInteger(v) && v >= 0 && v < size ? v : 0]; }));
+// 닉네임 거르기: 띄어쓰기나 기호를 끼워 넣어도 찾는다. 정할 때 막고, 그래도 올라온 이름은 가려서 보여 준다. 멀쩡한 말(보지마, 시발점 등)은 막지 않는다
+const BAD_NICK = new RegExp(['씨+발', '시발(?!점|역|택시)', '씨바', '씹', 'ㅅㅂ', 'ㅆㅂ', 'ㅂㅅ', 'ㅈㄴ', 'ㅗㅗ', '병신', '븅신', '개새', '새끼(?!고양|강아|손|발|토|곰|오리|돼지|양|사자|호랑)', '좆', '존나', '졸라(?!맨)', '지랄', '느금', '니애미', '니애비', '니미럴', '엠창', '창녀', '창년', '썅', '미친[년놈]', '보지(?!마|말|않|도|못|는|요)', '자지(?!마|말|않|도|못|는|요)', '섹스', '야동', '강간', '성폭행', '일베', '한남충', '김치녀', '자살', '운영자', '관리자', '고객센터',
+  'fuck', 'fuk', 'shit', 'bitch', 'cunt', 'nigg', 'faggot', 'asshole', 'pussy', 'penis', 'porn', 'whore', 'slut', 'hitler', '^sex(?!t)', '^rape', '^admin'].join('|').normalize('NFKC'), 'u');
+const badNick = v => { const s = String(v).normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), low = s.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's'); return BAD_NICK.test(s) || BAD_NICK.test(s.replace(/\d/g, '')) || BAD_NICK.test(low); };
+const isBlocked = uid => SAVE.blocked.some(x => x.u === uid), hideNick = (uid, n) => isBlocked(uid) ? (EN ? 'Blocked' : '차단한 사람') : badNick(n) ? (EN ? 'Hidden' : '가려진 이름') : n;
 function readPlayer(doc) {
-  const f = doc.fields || {}, m = (f.me && f.me.mapValue.fields) || {};
-  return { uid: doc.name.split('/').pop(), nick: [...((f.nick && f.nick.stringValue) || '?')].slice(0, NICK_MAX).join(''), score: (Number(f.score && f.score.integerValue) || 0) * 100, code: (f.code && f.code.stringValue) || '', me: cleanMe(Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.integerValue]))) };
+  const f = doc.fields || {}, uid = doc.name.split('/').pop(), m = (!isBlocked(uid) && f.me && f.me.mapValue.fields) || {};
+  return { uid, nick: hideNick(uid, [...((f.nick && f.nick.stringValue) || '?')].slice(0, NICK_MAX).join('')), raw: [...((f.nick && f.nick.stringValue) || '?')].slice(0, NICK_MAX).join(''), score: (Number(f.score && f.score.integerValue) || 0) * 100, code: (f.code && f.code.stringValue) || '', me: cleanMe(Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v.integerValue]))) };
 }
 // 점수, 닉네임, 생김새가 바뀌었을 때만 올린다. 참여하기를 누른 사람만 해당된다
 async function syncMe() {
-  if (!online() || !SAVE.code || !SAVE.nick) return;
+  if (leaving || !online() || !SAVE.code || !SAVE.nick) return;
   const a = await signIn(), me = cleanMe(SAVE.me), key = JSON.stringify([a.uid, SAVE.nick, SAVE.rank, SAVE.code, me]);
   const card = score => ({ nick: { stringValue: SAVE.nick }, score: int(Math.round(score / 100)), me: { mapValue: { fields: Object.fromEntries(Object.entries(me).map(([k, v]) => [k, int(v)])) } } });
   if (key !== SAVE.sent) { await store1('/players/' + a.uid, { fields: { ...card(SAVE.rank), code: { stringValue: SAVE.code } } }, 'PATCH', a.id); SAVE.sent = key; store(); }
@@ -3377,7 +3441,7 @@ async function readPals(a) {
   const gone = SAVE.asked.length ? (await store1(':batchGet', { documents: SAVE.asked.map(id => docs() + palPath(id, a.uid)) }, 'POST', a.id)).filter(x => x.missing).map(x => x.missing.split('/').at(-3)) : [];   // 거절하면 신청이 지워진다. 수락 소식을 놓치지 않게 이것부터 읽는다
   const r = await store1(`/pals/${a.uid}:runQuery`, { structuredQuery: { from: [{ collectionId: 'from' }], limit: 40 } }, 'POST', a.id), news = r.filter(x => x.document).map(x => [x.document.name.split('/').pop(), x.document.fields.k.stringValue]), made = [], bye = [], open = [];
   for (const [id, k] of news) {
-    if (k === 'bye') bye.push(id); else if (k === 'yes') { if (SAVE.asked.includes(id)) made.push(id); } else if (muted.has(id)) { await wipe(a, a.uid, id); continue; } else if (isFriend(id) || SAVE.asked.includes(id)) { await tell(a, id, 'yes'); if (!isFriend(id)) made.push(id); } else { open.push(id); continue; }
+    if (k === 'bye') bye.push(id); else if (k === 'yes') { if (SAVE.asked.includes(id)) made.push(id); } else if (muted.has(id) || isBlocked(id)) { await wipe(a, a.uid, id); continue; } else if (isFriend(id) || SAVE.asked.includes(id)) { await tell(a, id, 'yes'); if (!isFriend(id)) made.push(id); } else { open.push(id); continue; }
   }
   const want = [...made, ...open.filter(id => !asks.some(p => p.uid === id))], who = want.length ? (await store1(':batchGet', { documents: want.map(id => `${docs()}/players/${id}`) }, 'POST', a.id)).filter(x => x.found).map(x => readPlayer(x.found)) : [], was = JSON.stringify([SAVE.friends, SAVE.asked, asks.map(p => p.uid)]);
   asks = open.map(id => asks.find(p => p.uid === id) || who.find(p => p.uid === id)).filter(p => p && !isFriend(p.uid));
@@ -3406,7 +3470,7 @@ async function readMail() {
   mailJob = false;
 }
 function mailTick() {
-  if (!online() || document.hidden || S.mode !== 'title' || duel) return; const now = secs();
+  if (leaving || !online() || document.hidden || S.mode !== 'title' || duel) return; const now = secs();
   if (now - mailAt > 600) { mailAt = now; readMail(); }
   if (!$('modal').hidden || SAVE.away || tab === 'mail' || performance.now() - BORN < SPLASH + 1200) return;
   const asksNew = asks.filter(p => !mailSeen.has(p.uid)), gifts = mailOpen().filter(m => !mailSeen.has(m.id)); if (!asksNew.length && !gifts.length) return;   // 새 소식은 한 번만 창으로 알린다
@@ -3449,7 +3513,7 @@ async function cancelAsk(p) {
 const palFail = e => say(...(e.status === 403 ? ['친구 신청은 곧 열려요', '서버 준비가 끝나면 할 수 있어요.'] : ['연결하지 못했어요', '인터넷 연결을 확인해 주세요.']));
 const isFriend = uid => SAVE.friends.includes(uid);
 const palState = uid => isFriend(uid) ? '친구' : asks.some(p => p.uid === uid) ? '수락' : SAVE.asked.includes(uid) ? '신청함' : '+ 친구';
-const addButton = p => p.uid === board.uid ? '' : `<button class="add${isFriend(p.uid) || SAVE.asked.includes(p.uid) ? ' on' : ''}" data-who="${esc(p.uid)}" aria-label="${esc(p.nick)} ${isFriend(p.uid) ? '친구예요' : '친구 추가'}">${palState(p.uid)}</button>`;
+const addButton = p => p.uid === board.uid || isBlocked(p.uid) ? '' : `<button class="add${isFriend(p.uid) || SAVE.asked.includes(p.uid) ? ' on' : ''}" data-who="${esc(p.uid)}" aria-label="${esc(p.nick)} ${isFriend(p.uid) ? '친구예요' : '친구 추가'}">${palState(p.uid)}</button>`;
 function showWho(uid) {
   const p = findPlayer(uid) || asks.find(p => p.uid === uid) || (visit && visit.p.uid === uid && visit.p); if (!p) return;
   if (isFriend(uid)) return openVisit(uid);
@@ -3467,6 +3531,33 @@ async function befriend(p) {
 function unfriend(uid) {   // 상대의 목록에서도 빠지게 알린다
   signIn().then(a => tell(a, uid, 'bye')).catch(() => {});
   SAVE.friends = SAVE.friends.filter(id => id !== uid); for (const x of [board, ...Object.values(board.modes || {})]) if (x && x.friends) x.friends = x.friends.filter(p => p.uid !== uid); if (board.ids) board.ids = board.ids.filter(id => id !== uid); store(); redrawRank();
+}
+// ---- 신고와 차단: 차단은 내 기록에만 적고(상대는 모른다), 신고는 /reports/{신고된 사람}_{나}에 적는다. 신고는 운영자만 Firebase 화면에서 본다 ----
+const BLOCK_MAX = 200, REPORT_WHY = { word: '나쁜 말이나 불쾌한 이름', fake: '다른 사람인 척해요', info: '개인정보가 보여요', etc: '그 밖의 문제' };
+function askBlock(p) {
+  modal(`<h4>${esc(p.nick)}님을 차단할까요?</h4>이 사람의 이름과 모습, 집이 가려지고 친구 신청과 대결 신청도 오지 않아요.${isFriend(p.uid) ? ' 친구에서도 빠져요.' : ''} 상대에게는 알리지 않아요.`, [['차단하기', () => {
+    if (SAVE.blocked.length >= BLOCK_MAX) return say(`차단은 ${BLOCK_MAX}명까지예요`);
+    const pal = isFriend(p.uid), sent = SAVE.asked.includes(p.uid); SAVE.blocked = [...SAVE.blocked.filter(x => x.u !== p.uid), { u: p.uid, n: p.nick }]; SAVE.asked = SAVE.asked.filter(id => id !== p.uid); SAVE.friends = SAVE.friends.filter(id => id !== p.uid);
+    if (pal || sent) signIn().then(a => pal ? tell(a, p.uid, 'bye') : wipe(a, p.uid, a.uid)).catch(() => {}); if (asks.some(x => x.uid === p.uid)) signIn().then(a => wipe(a, a.uid, p.uid)).catch(() => {}); asks = asks.filter(x => x.uid !== p.uid);
+    store(); board = null; openPanel('rank'); refreshBoard(); say('차단했어요', '설정의 차단한 사람에서 언제든지 풀 수 있어요.');
+  }, 'red'], ['취소', null, 'white']]);
+}
+function unblock(uid) { SAVE.blocked = SAVE.blocked.filter(x => x.u !== uid); store(); board = null; if (panelOpen() && (tab === 'rank' || tab === 'visit')) { openPanel('rank'); refreshBoard(); } say('차단을 풀었어요'); }
+function openBlocked() {
+  modal(`<h4>차단한 사람</h4><div class="know">${SAVE.blocked.map((x, i) => `<div style="padding-left:14px"><p data-raw translate="no">${esc(badNick(x.n) ? hideNick('', x.n) : x.n)}</p><button class="btn white" data-free="${i}">풀기</button></div>`).join('')}</div>`, [['닫기', null], ['설정으로', openSound, 'white']]);
+  $('modal').querySelectorAll('[data-free]').forEach(b => { b.onclick = () => unblock(SAVE.blocked[b.dataset.free].u); });
+}
+function openReport(p) {
+  if (SAVE.reported.includes(p.uid)) return modal('<h4>이미 신고했어요</h4>운영자가 확인할게요. 보고 싶지 않으면 차단할 수 있어요.', [...(isBlocked(p.uid) ? [] : [['차단하기', () => askBlock(p), 'red']]), ['닫기', null, 'white']]);
+  modal(`<h4>${esc(p.nick)}님을 신고할까요?</h4>이유를 골라 주세요. 상대에게는 알리지 않아요.<div class="toggles">${Object.entries(REPORT_WHY).map(([k, n]) => `<button data-why="${k}" style="background:#fff">${n}</button>`).join('')}</div>`, [['취소', null, 'white']]);
+  $('modal').querySelectorAll('[data-why]').forEach(b => { b.onclick = () => sendReport(p, b.dataset.why); });
+}
+async function sendReport(p, why) {
+  modal('<h4>신고를 보내는 중…</h4>', []);
+  try { const a = await signIn(); await store1(`/reports/${p.uid}_${a.uid}`, { fields: { to: str(p.uid), from: str(a.uid), nick: str(p.raw || p.nick), why: str(why) } }, 'PATCH', a.id); }
+  catch (e) { return e.status === 403 ? say('신고는 곧 열려요', '서버 준비가 끝나면 할 수 있어요.') : say('신고를 보내지 못했어요', '인터넷 연결을 확인하고 다시 해 주세요.'); }
+  SAVE.reported = [...SAVE.reported, p.uid].slice(-500); store();
+  modal('<h4>신고했어요</h4>알려 주셔서 고마워요. 운영자가 확인할게요.', [...(isBlocked(p.uid) ? [] : [['이 사람 차단하기', () => askBlock(p), 'red']]), ['닫기', null, 'white']]);
 }
 function redrawRank() { const y = $('page').scrollTop; drawPanel(); $('page').scrollTop = y; }
 const placeIn = (list, p) => list.findIndex(q => q.score === p.score) + 1;   // 점수가 같으면 같은 등수
@@ -3506,7 +3597,7 @@ async function addFriend(text) {
   try {
     const [p] = await query({ where: where('code', 'EQUAL', { stringValue: code }), limit: 1 });
     if (!p) return say('친구를 찾지 못했어요', '코드가 맞는지, 친구가 순위에 참여했는지 확인해 주세요.');
-    if (SAVE.friends.includes(p.uid)) return say('이미 추가한 친구예요');
+    if (SAVE.friends.includes(p.uid)) return say('이미 추가한 친구예요'); if (isBlocked(p.uid)) return say('차단한 사람이에요', '설정의 차단한 사람에서 풀 수 있어요.');
     if ($('friendCode')) $('friendCode').value = ''; if (SAVE.asked.includes(p.uid)) return say('이미 친구 신청을 보냈어요', '상대가 수락하면 서로 친구가 돼요.'); await befriend(p);
   } catch (e) { say('추가하지 못했어요', '인터넷 연결을 확인해 주세요.'); }
 }
@@ -3558,7 +3649,7 @@ async function makeRoom(bet, pal) {
   else modal(`<h4>${duelName(bet)}</h4>친구에게 이 번호를 알려 주세요.<div style="margin:14px 0;font-size:40px;font-weight:900;letter-spacing:4px">${d.no}</div>친구는 순위 → 친구와 대결에서 번호를 넣으면 돼요. 이 화면을 켜 두고 기다려 주세요.`, [['취소', stop, 'white']]);
   for (let i = 0, gone = 0; i < (pal ? CALL_WAIT / 1.5 : 200) && duel === d; i++) {   // 번호로 만날 때는 5분, 신청했을 때는 1분쯤 기다린다
     await nap(1500); if (duel !== d) return;
-    try { const a = await signIn(); if (pal && i % 2) { const r = await store1('/calls/' + pal.uid, null, 'GET', a.id).catch(e => { if (e.status === 404 || e.status === 403) return null; throw e; }); if (!r || r.fields.no.stringValue !== d.no) gone++; } const f = (await store1(`/rooms/${d.no}`, null, 'GET', a.id)).fields; if (duel === d && f.guest) return startDuel(d, readRival(f.guest, f.gnick, f.gme)); if (gone > 1 && duel === d) { duel = null; dropRoom(d); return say('지금은 어렵대요', `${esc(pal.nick)}님이 대결을 받지 않았어요.`); } }
+    try { const a = await signIn(); if (pal && i % 2) { const r = await store1('/calls/' + pal.uid, null, 'GET', a.id).catch(e => { if (e.status === 404 || e.status === 403) return null; throw e; }); if (!r || r.fields.no.stringValue !== d.no) gone++; } const f = (await store1(`/rooms/${d.no}`, null, 'GET', a.id)).fields; if (duel === d && f.guest && isBlocked(f.guest.stringValue)) { duel = null; dropRoom(d); return say('방을 닫았어요', '차단한 사람이 들어왔어요. 방을 새로 만들어 주세요.'); } if (duel === d && f.guest) return startDuel(d, readRival(f.guest, f.gnick, f.gme)); if (gone > 1 && duel === d) { duel = null; dropRoom(d); return say('지금은 어렵대요', `${esc(pal.nick)}님이 대결을 받지 않았어요.`); } }
     catch (e) { if (e.status === 404 && duel === d) { duel = null; return say('방이 닫혔어요', '다시 만들어 주세요.'); } }
   }
   if (duel === d) { stop(); if (pal) say('대답이 없어요', '친구가 게임 중이거나 화면을 꺼 두었을 수 있어요. 잠시 뒤에 다시 신청해 주세요.'); else say('친구가 오지 않았어요', '번호를 다시 만들어 주세요.'); }
@@ -3570,7 +3661,7 @@ async function findRoom(no) {
   try {
     const a = await signIn(), f = (await store1(`/rooms/${no}`, null, 'GET', a.id)).fields;
     if (f.host.stringValue === a.uid) return say('내가 만든 방이에요', '이 번호를 친구에게 알려 주세요.');
-    if (f.guest) return say('이미 시작한 방이에요');
+    if (f.guest) return say('이미 시작한 방이에요'); if (isBlocked(f.host.stringValue)) return say('차단한 사람의 방이에요', '차단을 풀면 들어갈 수 있어요.');
     const n = Number(f.bet && f.bet.integerValue), bet = n === 1 || STAKES.includes(n) ? n : 0, rival = readRival(f.host, f.nick, f.me);
     if (SAVE.wallet < stakeOf(bet)) return say('판돈이 모자라요', `이 방은 ${price(stakeOf(bet))}씩 거는 환락경기예요.`);
     modal(`<h4>${esc(rival.name)}님의 방</h4><b>${duelName(bet)}</b><br>${duelRule(bet)}`, [['대결하기', () => joinRoom(no, bet, rival), 'red'], ['닫기', null, 'white']]);
@@ -3658,10 +3749,10 @@ const findPlayer = uid => [board, board && board.week, ...Object.values(board &&
 let visit = null;   // { p: 사람, mine, h: 집, pic: 그림, best: 모드별 최고, state }
 async function openVisit(uid) {   // 프로필: 시상대나 순위에서 사람을 누르면 열린다
   const p = findPlayer(uid) || asks.find(p => p.uid === uid); if (!p) return;
-  const v = visit = { p, mine: uid === board.uid, state: SAVE.code ? 'load' : 'join', best: rankAt === 'week' && rankMode === 'ranked' ? null : { [rankMode]: p.score } }; openPanel('visit'); seenAt = -99;
+  const v = visit = { p, mine: uid === board.uid, state: isBlocked(uid) ? 'block' : SAVE.code ? 'load' : 'join', best: rankAt === 'week' && rankMode === 'ranked' ? null : { [rankMode]: p.score } }; openPanel('visit'); seenAt = -99;
   const redo = () => { if (v === visit && tab === 'visit') redrawRank(); };
   store1(':batchGet', { documents: ['players/' + uid, 'modes/normal/entries/' + uid, 'modes/endless/entries/' + uid].map(x => `${docs()}/${x}`) }).then(r => { v.best = {}; for (const x of r) if (x.found) { const k = x.found.name.split('/documents/')[1]; v.best[k.startsWith('players') ? 'ranked' : k.split('/')[1]] = readPlayer(x.found).score; } redo(); }).catch(() => {});
-  if (!SAVE.code) return;
+  if (!SAVE.code || v.state === 'block') return;
   try {
     if (v.mine) v.h = readHome(homeCard()); else { const a = await signIn(), r = await store1('/homes/' + uid, null, 'GET', a.id); v.h = readHome(r.fields.d.stringValue); }
     await Promise.all([...v.h.things.map(t => t[0]), v.h.car].filter(id => id && id !== 'shelf').map(id => { const old = g; g = document.createElement('canvas').getContext('2d'); item(id, 0, 0, 1); g = old; return pics[id].decode().catch(() => {}); }));
@@ -3682,9 +3773,10 @@ function drawVisit(page) {
     + `<div class="three">${Object.entries(MODES).map(([m, n]) => `<div><small>${n}</small><b>${b[m] ? price(b[m]) : '-'}</b></div>`).join('')}</div>`
     + (mine ? row('내 캐릭터', '닉네임과 모습을 바꿔요', '<button class="btn" data-act="dress">바꾸기</button>')
       : pal ? row('우정포인트 선물', `${PAL_GIFT}p를 보내요. 내 포인트는 줄지 않아요`, `<button class="btn red" data-gift="${esc(p.uid)}" ${sent ? 'disabled' : ''}>${sent ? '보냈어요' : '선물하기'}</button>`) + (on === 'on' ? row('대결 신청', '지금 접속 중이에요', `<button class="btn" data-fight="${esc(p.uid)}">대결</button>`) : '')
-      : SAVE.code ? row('친구 신청', '친구가 되면 선물을 보내고 대결할 수 있어요', `<button class="btn red" data-who="${esc(p.uid)}">${{ 수락: '수락', 신청함: '신청함' }[palState(p.uid)] || '신청'}</button>`) : '')
-    + (state === 'ok' ? `<h3>${HOMES[h.home].name}<small>아이템 ${h.count}개</small></h3><img src="${pic}" alt="집" style="display:block;width:100%;border-radius:24px">` : `<p class="set">${{ load: '집을 불러오는 중이에요…', join: '순위에 참여하면 집과 접속 여부를 볼 수 있어요.', none: '아직 집이 없어요. 게임을 한 번 더 열면 보여요.', soon: '집 구경은 곧 열려요.', error: '집을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' }[state]}</p>`)
-    + (pal && !mine ? `<button class="quiet" data-unfriend="${esc(p.uid)}">친구 빼기</button>` : '');
+      : SAVE.code && state !== 'block' ? row('친구 신청', '친구가 되면 선물을 보내고 대결할 수 있어요', `<button class="btn red" data-who="${esc(p.uid)}">${{ 수락: '수락', 신청함: '신청함' }[palState(p.uid)] || '신청'}</button>`) : '')
+    + (state === 'ok' ? `<h3>${HOMES[h.home].name}<small>아이템 ${h.count}개</small></h3><img src="${pic}" alt="집" style="display:block;width:100%;border-radius:24px">` : `<p class="set">${{ block: '차단한 사람이에요. 이름과 모습, 집이 보이지 않고 친구 신청과 대결 신청도 받지 않아요.', load: '집을 불러오는 중이에요…', join: '순위에 참여하면 집과 접속 여부를 볼 수 있어요.', none: '아직 집이 없어요. 게임을 한 번 더 열면 보여요.', soon: '집 구경은 곧 열려요.', error: '집을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' }[state]}</p>`)
+    + (pal && !mine ? `<button class="quiet" data-unfriend="${esc(p.uid)}">친구 빼기</button>` : '')
+    + (mine ? '' : `<div style="display:flex;justify-content:center;gap:10px"><button class="quiet" style="margin:18px 0 0" data-report="${esc(p.uid)}">신고하기</button><button class="quiet" style="margin:18px 0 0" data-block="${esc(p.uid)}">${state === 'block' ? '차단 풀기' : '차단하기'}</button></div>`);
   const main = g; g = $('faceOf').getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(55, 107, 'happy', 1, { ...p.me, still: true }); g = main;
 }
 // ---- 우정포인트: 친구마다 하루 한 번 보낸다. /gifts/{받는 사람}/from/{보낸 사람}에 d(보낸 날)와 n(지금까지 보낸 횟수)만 적고, 받는 쪽이 n이 늘어난 만큼 받는다 ----
@@ -3726,7 +3818,7 @@ let liveOff = 0, liveAt = -99, liveBusy = null, callAt = -99, seenAt = -99, live
 const ageOf = r => (Date.parse(r.readTime) - Date.parse(r.found.updateTime)) / 1000;   // 기기 시계가 틀려도 되게 서버의 시각끼리 뺀다
 async function liveTick() {
   const busy = S.mode !== 'title', now = secs();
-  if (now < liveOff || liveJob || !online() || !SAVE.code || !SAVE.sent || document.hidden) return; liveJob = true;
+  if (leaving || now < liveOff || liveJob || !online() || !SAVE.code || !SAVE.sent || document.hidden) return; liveJob = true;
   try {
     const a = await signIn();
     if ((now - liveAt > LIVE_BEAT || (busy !== liveBusy && now - liveAt > 5))) { liveAt = now; liveBusy = busy; await store1('/live/' + a.uid, { fields: { n: int(Math.floor(Math.random() * 1e9)), busy: { booleanValue: busy } } }, 'PATCH', a.id); }
@@ -3752,7 +3844,7 @@ async function readLive(a) {
 async function readCall(a) {
   const [r] = await store1(':batchGet', { documents: [`${docs()}/calls/${a.uid}`] }, 'POST', a.id); if (!r || !r.found) return;
   const f = r.found.fields, from = f.from.stringValue, no = f.no.stringValue, drop = () => store1('/calls/' + a.uid, null, 'DELETE', a.id).catch(() => {});
-  if (ageOf(r) > CALL_WAIT + 10) return drop(); if (muted.has(from) || !/^\d{6}$/.test(no)) return drop();
+  if (ageOf(r) > CALL_WAIT + 10) return drop(); if (muted.has(from) || isBlocked(from) || !/^\d{6}$/.test(no)) return drop();
   const room = await store1(`/rooms/${no}`, null, 'GET', a.id).catch(e => { if (e.status === 404) return null; throw e; });
   if (!room || room.fields.guest || room.fields.host.stringValue !== from) return drop();
   if (S.mode !== 'title' || duel || !quietModal()) { callAt = -99; return; }
@@ -3774,7 +3866,7 @@ function refresh() { drawPanel(); const w = $('wallet'); w.classList.remove('bum
 function fanfare() { [523, 659, 784, 1046].forEach((f, i) => beep(f, .16, i * .1)); }
 const giftName = x => x.ticket ? `뽑기권 ${x.ticket}장` : price(x.money);
 // ---- 기록 보관: 기록을 글자 코드로 바꿔 두면 휴대폰을 바꾸거나 기록이 지워져도 되돌릴 수 있다. 순위 계정은 코드에 넣지 않는다 ----
-const KEEP = ['looks', 'skin', 'skins', 'pal', 'goals', 'title', 'stat', 'fest', 'wallet', 'home', 'items', 'pity', 'tickets', 'rank', 'normal', 'endless', 'room', 'guests', 'att', 'me', 'hairOf', 'nick', 'learned', 'tips', 'friends', 'mailGot', 'rename'];
+const KEEP = ['looks', 'skin', 'skins', 'pal', 'goals', 'title', 'stat', 'fest', 'wallet', 'home', 'items', 'pity', 'tickets', 'rank', 'normal', 'endless', 'room', 'guests', 'att', 'me', 'hairOf', 'nick', 'learned', 'tips', 'friends', 'mailGot', 'rename', 'blocked'];
 const sumOf = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
 function keepCode() {
   const bytes = new TextEncoder().encode(JSON.stringify({ ...Object.fromEntries(KEEP.map(k => [k, SAVE[k]])), best, total }));
@@ -3804,13 +3896,14 @@ function readKeep(text) {   // 잘린 코드나 고친 코드는 받지 않고, 
       att: { date: typeof a.date === 'string' ? a.date.slice(0, 10) : '', n: count(a.n) }, me: cleanMe(x.me), hairOf: Array.isArray(x.hairOf) && x.hairOf.length === 2 && x.hairOf.every(i => Number.isInteger(i) && PARTS.hair[1][i]) ? x.hairOf : null,
       nick: typeof x.nick === 'string' ? [...x.nick.trim()].slice(0, NICK_MAX).join('') : '', rename: count(x.rename, 999), learned: !!x.learned, tips: isMap(x.tips) ? { cash: x.tips.cash ? 1 : 0, clock: x.tips.clock ? 1 : 0, broom: x.tips.broom ? 1 : 0 } : {},
       mailGot: Array.isArray(x.mailGot) ? x.mailGot.filter(id => typeof id === 'string' && id.length < 200).slice(-500) : [],
+      blocked: Array.isArray(x.blocked) ? x.blocked.filter(b => isMap(b) && typeof b.u === 'string' && /^[\w-]{1,128}$/.test(b.u)).map(b => ({ u: b.u, n: [...String(b.n)].slice(0, NICK_MAX).join('') })).slice(0, BLOCK_MAX) : [],
       friends: Array.isArray(x.friends) ? x.friends.filter(id => typeof id === 'string' && /^[\w-]{1,128}$/.test(id)).slice(0, 50) : [],
     };
   } catch (err) { return null; }
 }
 function putKeep(x) {   // 최고 기록은 둘 중 높은 쪽. 순위 참여와 친구는 이 기기에서 참여 중이면 그대로 둔다
-  const { best: b, total: t, friends, mailGot, ...rest } = x, old = { rank: SAVE.rank, normal: SAVE.normal, endless: SAVE.endless };
-  Object.assign(SAVE, rest); if (!SAVE.code) SAVE.friends = friends; SAVE.mailGot = [...new Set([...SAVE.mailGot, ...mailGot])].slice(-500);
+  const { best: b, total: t, friends, mailGot, blocked, ...rest } = x, old = { rank: SAVE.rank, normal: SAVE.normal, endless: SAVE.endless };
+  Object.assign(SAVE, rest); if (!SAVE.code) SAVE.friends = friends; SAVE.blocked = [...SAVE.blocked, ...blocked.filter(b => !isBlocked(b.u))].slice(0, BLOCK_MAX); SAVE.mailGot = [...new Set([...SAVE.mailGot, ...mailGot])].slice(-500);
   SAVE.rank = Math.max(SAVE.rank, old.rank); SAVE.normal = Math.max(SAVE.normal, old.normal || 0); if (old.endless.score > SAVE.endless.score) SAVE.endless = old.endless;
   best = Math.max(best, b); total = Math.max(total, t); board = null; store(); save('drawer-best', best); save('drawer-total', total);
 }
@@ -3836,7 +3929,7 @@ const authNow = () => { const a = readBox('drawer-auth'); return a && a.project 
 const G_LOGO = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="vertical-align:-4px;margin-right:8px"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24s.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 let link = readBox('drawer-cloud'), cloudJob = false, cloudOk = false, cloudHold = false, cloudAsk = false, cloudAt = -99, cloudOff = 0, cloudHid = 0, loginBusy = false;   // cloudOk: 이번에 켠 뒤로 서버 기록과 견주어 보았다. cloudHold: 고르기를 미뤄서 다시 켤 때까지 저장을 쉰다
 const keepLink = () => save('drawer-cloud', JSON.stringify(link));
-const markOf = s => sumOf(JSON.stringify([...KEEP.filter(k => k !== 'rename' || s.rename).map(k => k === 'pal' ? s.pal.p : k === 'fest' ? (s.fest && s.fest.n ? s.fest : null) : s[k]), s.best, s.total])), markNow = () => markOf({ ...SAVE, best, total });   // 날짜만 바뀐 것은 달라진 것으로 치지 않는다
+const markOf = s => sumOf(JSON.stringify([...KEEP.filter(k => k === 'rename' ? s.rename : k === 'blocked' ? s.blocked.length : true).map(k => k === 'pal' ? s.pal.p : k === 'fest' ? (s.fest && s.fest.n ? s.fest : null) : s[k]), s.best, s.total])), markNow = () => markOf({ ...SAVE, best, total });   // 날짜만 바뀐 것은 달라진 것으로 치지 않는다
 const cloudMore = () => JSON.stringify({ asked: SAVE.asked, palGot: SAVE.palGot, palSent: SAVE.palSent, day: SAVE.day, week: SAVE.week, lastWeek: SAVE.lastWeek, weeks: SAVE.weeks });
 const isNew = () => !best && !total && !SAVE.wallet && !SAVE.home && !Object.keys(SAVE.items).length;
 const canAsk = () => S.mode === 'title' && !duel && $('modal').hidden && !$('panel').hidden && performance.now() - BORN > SPLASH + 300;
@@ -3874,7 +3967,7 @@ async function switchTo(a, doc, take, old, ready = () => true) {
   if (S.mode === 'title') openPanel('home'); syncMe().catch(() => {}); return true;
 }
 async function syncCloud(force) {   // 서버와 똑같아졌으면 true
-  if (!online() || cloudJob || cloudHold || cloudAsk || duel || (loginBusy && !force) || !linked() || lostLink()) return false; cloudJob = true; let done = false;
+  if (leaving || !online() || cloudJob || cloudHold || cloudAsk || duel || (loginBusy && !force) || !linked() || lostLink()) return false; cloudJob = true; let done = false;
   try {
     const a = await signIn(); if (!link || link.uid !== a.uid) link = { uid: a.uid, dev: newCode() + newCode(), n: 0, sum: '', all: '' };
     let ready = cloudOk;
@@ -3934,13 +4027,13 @@ $('outside').addEventListener('click', async e => {
   area.value = text; area.hidden = false; b.after(area); area.focus(); area.select(); b.textContent = '아래 글을 길게 눌러 복사하세요';
 });
 function checkOutside() { let in2 = false; try { in2 = !!sessionStorage.getItem('drawer-inside'); } catch (e) {} if (inApp() && !in2) showOutside(); }
-async function startGoogle() {   // 구글 화면으로 갔다가 이 주소로 돌아온다
+async function startGoogle(wipe) {   // 구글 화면으로 갔다가 이 주소로 돌아온다
   if (inApp()) return showOutside(true);
   if (loginBusy) return; loginBusy = true; modal('<h4>구글로 이동하는 중…</h4>', [['취소', () => { loginBusy = false; }, 'white']]);
   try {
     const r = await call(`${IDT}:createAuthUri?key=${FB.key}`, { providerId: 'google.com', continueUri: backUrl(), authFlowType: 'CODE_FLOW', customParameter: { prompt: 'select_account' } }); if (!loginBusy) return;
     if (!/^https:\/\/accounts\.google\.com\//.test(r.authUri) || !r.sessionId) throw new Error('uri');
-    save('drawer-login', JSON.stringify({ s: r.sessionId, at: Date.now() })); leaveTo(r.authUri);
+    save('drawer-login', JSON.stringify({ s: r.sessionId, at: Date.now(), ...(wipe === true ? { wipe: 1 } : {}) })); leaveTo(r.authUri);
   } catch (e) { if (!loginBusy) return; loginBusy = false; if (e.status === 400) say('구글 로그인은 곧 열려요', '서버 준비가 끝나면 할 수 있어요.'); else say('연결하지 못했어요', '인터넷 연결을 확인해 주세요.'); }
 }
 async function endGoogle(url = location.href) {   // 구글에서 돌아왔을 때. 주소에 붙어 온 것은 한 번만 쓰고 바로 지운다
@@ -3950,11 +4043,15 @@ async function endGoogle(url = location.href) {   // 구글에서 돌아왔을 �
   loginBusy = true; if (has('error')) return fail('구글 연결을 취소했어요', '기록은 그대로예요.');
   if (!w || typeof w.s !== 'string' || Date.now() - w.at > 600000) return fail('연결을 마치지 못했어요', '처음에 단추를 누른 곳에서 다시 해 주세요. 기록은 그대로예요.');
   try {
-    const was = authNow(), old = was && was.lost ? null : await signIn(), idp = body => call(`${IDT}:signInWithIdp?key=${FB.key}`, { returnSecureToken: true, ...body });
+    const was = authNow(), old = w.wipe || (was && was.lost) ? null : await signIn(), idp = body => call(`${IDT}:signInWithIdp?key=${FB.key}`, { returnSecureToken: true, ...body });
     let r = await idp({ requestUri: url, sessionId: w.s, returnIdpCredential: true, ...(old ? { idToken: old.id } : {}) });
     if (r.errorMessage === 'FEDERATED_USER_ID_ALREADY_LINKED') r = await idp({ requestUri: backUrl(), postBody: new URLSearchParams({ ...(r.oauthIdToken ? { id_token: r.oauthIdToken } : { access_token: r.oauthAccessToken }), providerId: 'google.com' }).toString() });   // 이미 다른 기록에 이어진 구글 계정이면 그 계정으로 들어간다
     if (r.errorMessage || !r.localId || !r.idToken || !r.refreshToken) throw new Error(r.errorMessage || 'login');
     const a = { project: FB.project, uid: r.localId, id: r.idToken, refresh: r.refreshToken, until: Date.now() + 3300e3, google: true };
+    if (w.wipe) {   // 계정을 지우기 전의 본인 확인. 다른 구글 계정이면 아무것도 지우지 않는다
+      if (!was || was.uid !== a.uid) { if (r.isNewUser) await call(`${IDT}:delete?key=${FB.key}`, { idToken: a.id }).catch(() => {}); return fail('다른 구글 계정이에요', '이 게임에 연결한 구글 계정으로 로그인해 주세요. 아무것도 지우지 않았어요.'); }
+      save('drawer-auth', JSON.stringify(a)); await shown(); loginBusy = false; return sureWipe();
+    }
     if (was && was.uid === a.uid || !was) {
       save('drawer-auth', JSON.stringify(a)); cloudOk = cloudHold = false; await shown(); $('modal').hidden = true; const ok = await syncCloud(true); loginBusy = false; if (cloudAsk) return;
       fanfare(); return say('구글 계정을 연결했어요!', ok ? '기록이 서버에 저장돼 있어요. 이제 휴대폰을 바꿔도 이어서 할 수 있어요.' : '기록은 잠시 뒤에 서버에 저장할게요.');
@@ -3983,6 +4080,36 @@ function nudge() {
   nudged = true; try { localStorage.setItem('drawer-nudge', 1); } catch (e) {}
   modal(`<h4>벌써 ${SAVE.stat.plays}판이나 정리했어요!</h4>모은 돈과 아이템을 잃어버리지 않게 구글 계정에 연결해 두세요. 휴대폰을 바꿔도 이어서 할 수 있어요.<p><b>처음 연결하면 뽑기권 5개를 드려요!</b></p><p><small>나중에 설정에서도 연결할 수 있어요.</small></p>`, [[G_LOGO + '<span>Google 계정으로 계속하기</span>', startGoogle, 'white'], ['나중에', null, 'white']]);
 }
+// ---- 계정 삭제: 서버의 기록과 로그인 정보, 이 기기의 기록을 모두 지운다. 구글 계정은 방금 로그인한 것이어야 지울 수 있어서 먼저 본인 확인을 한다 ----
+const freshLogin = a => { try { return Date.now() / 1000 - JSON.parse(atob(a.id.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).auth_time < 200; } catch (e) { return false; } };
+function askWipe() {
+  const google = linked();
+  modal(`<h4>계정을 삭제할까요?</h4>닉네임, 캐릭터, 집, 돈, 아이템, 점수, 친구${google ? ', 구글 로그인 정보' : ''}를 서버와 이 기기에서 모두 지워요.<p><b>지우면 되돌릴 수 없어요.</b></p>${google ? '<p><small>본인 확인을 위해 구글에 한 번 더 로그인해요.</small></p>' : ''}`, [['계속하기', () => google ? startGoogle(true) : sureWipe(), 'red'], ['취소', null, 'white']]);
+}
+const sureWipe = () => modal('<h4>정말 모두 지울까요?</h4>지운 기록은 운영자도 되살릴 수 없어요.', [['모두 지우기', wipeAll, 'red'], ['취소', null, 'white']]);
+async function dropAll(a) {
+  const gone = p => store1(p, null, 'DELETE', a.id), soft = p => gone(p).catch(e => { if (e.status !== 403 && e.status !== 404) throw e; }), w = weekNow();   // soft: 서버 규칙이 아직 없으면 넘어간다
+  const list = async path => (await store1(path + ':runQuery', { structuredQuery: { from: [{ collectionId: path.startsWith('/box') ? 'mails' : 'from' }], limit: 300 } }, 'POST', a.id)).filter(x => x.document).map(x => x.document.name.split('/').pop());
+  const [pals, gifts, box] = await Promise.all([`/pals/${a.uid}`, `/gifts/${a.uid}`, `/box/${a.uid}`].map(p => list(p).catch(e => { if (e.status !== 403) throw e; return []; })));
+  await Promise.all([...new Set([...SAVE.weeks, ...Array.from({ length: 12 }, (_, i) => w - i)])].map(id => soft(`/weeks/${id}/entries/${a.uid}`)));
+  await Promise.all([...['normal', 'endless'].map(m => `/modes/${m}/entries/${a.uid}`), ...['live', 'calls', 'homes'].map(k => `/${k}/${a.uid}`), ...pals.map(id => palPath(a.uid, id)), ...[...new Set([...SAVE.asked, ...SAVE.friends])].map(id => palPath(id, a.uid)), ...gifts.map(id => `/gifts/${a.uid}/from/${id}`), ...box.map(id => `/box/${a.uid}/mails/${id}`)].map(soft));
+  await Promise.all([gone('/players/' + a.uid), gone('/saves/' + a.uid)]);
+}
+async function wipeAll() {
+  modal('<h4>지우는 중…</h4>화면을 닫지 말아 주세요.', []); leaving = true; const had = authNow();
+  try {
+    for (let i = 0; i < 40 && (cloudJob || liveJob); i++) await nap(500);   // 저장하던 일이 지운 뒤에 다시 적지 않게 기다린다
+    if (had) {
+      const a = await signIn(); if (a.google && !freshLogin(a)) throw Object.assign(new Error('old'), { status: 400 });
+      await dropAll(a); await call(`${IDT}:delete?key=${FB.key}`, { idToken: a.id }).catch(e => { if (a.google || e.status !== 400) throw e; });   // 이름 없는 계정은 기록이 모두 지워졌으면 번호만 남아도 괜찮다
+    }
+  } catch (e) {
+    leaving = false; cloudOk = false; SAVE.sent = ''; SAVE.modeSent = {}; SAVE.homeSent = ''; if (SAVE.week) SAVE.week.sent = ''; store();
+    return e.status === 400 || e.status === 401 ? modal('<h4>본인 확인이 필요해요</h4>구글에 다시 로그인하면 이어서 지울 수 있어요.', [['구글에 로그인', () => startGoogle(true), 'red'], ['취소', null, 'white']]) : say('모두 지우지 못했어요', '인터넷 연결을 확인하고 계정 삭제를 다시 눌러 주세요.');
+  }
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith('drawer-') && k !== 'drawer-lang') localStorage.removeItem(k); } catch (e) {}
+  closed = true; modal('<h4>계정을 삭제했어요</h4>그동안 함께해 주셔서 고마워요.', [['처음으로', () => location.reload()]]);
+}
 function askLogout() {
   modal('<h4>로그아웃할까요?</h4>기록을 서버에 저장한 뒤 이 기기에서 지워요. 다시 로그인하면 이어서 할 수 있어요.', [['로그아웃', async () => {
     modal('<h4>저장하는 중…</h4>', []); const ok = await syncCloud(); if (cloudAsk) return; if (!ok) return say('로그아웃하지 못했어요', '기록을 서버에 저장하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.');
@@ -4005,14 +4132,15 @@ function buyRename() {
   modal(`<h4>닉네임 변경권을 살까요?</h4>${won(SAVE.wallet)} → ${won(SAVE.wallet - RENAME_PRICE)}`, [['살게요', () => { if (!takeRename()) return; const y = $('page').scrollTop; refresh(); $('page').scrollTop = y; }, 'red'], ['취소', null, 'white']]);
 }
 function askNick(text = SAVE.nick) {
-  if (SAVE.nick && !SAVE.rename) {
+  if (SAVE.nick && !SAVE.rename && !badNick(SAVE.nick)) {
     const short = RENAME_PRICE - SAVE.wallet;
     return modal(`<h4>닉네임 변경권이 필요해요</h4>처음 정한 뒤로는 변경권 1장으로 한 번씩 바꿀 수 있어요.${short > 0 ? `<p>${price(Math.ceil(short / 1e4) * 1e4)} 모자라요.</p>` : ''}`, short > 0 ? [['닫기', null, 'white']] : [[`${price(RENAME_PRICE)}에 사기`, () => { if (takeRename()) { refresh(); askNick(); } }, 'red'], ['닫기', null, 'white']]);
   }
-  modal(`<h4>어떤 이름으로 할까요?</h4><div>${SAVE.nick ? `변경권 1장을 써요. 지금 ${SAVE.rename}장 있어요.` : '처음 한 번은 무료예요. 다음부터 바꾸려면 닉네임 변경권이 필요해요.'}</div><input id="nick" maxlength="${NICK_MAX}" placeholder="8글자까지" aria-label="닉네임" autocomplete="off" spellcheck="false" enterkeyhint="done">`, [['다음', () => {
+  modal(`<h4>어떤 이름으로 할까요?</h4><div>${SAVE.nick && badNick(SAVE.nick) ? '지금 이름은 다른 사람에게 가려져 보여요. 이번에는 무료로 바꿀 수 있어요.' : SAVE.nick ? `변경권 1장을 써요. 지금 ${SAVE.rename}장 있어요.` : '처음 한 번은 무료예요. 다음부터 바꾸려면 닉네임 변경권이 필요해요.'}</div><input id="nick" maxlength="${NICK_MAX}" placeholder="8글자까지" aria-label="닉네임" autocomplete="off" spellcheck="false" enterkeyhint="done">`, [['다음', () => {
     const name = [...$('nick').value.trim()].slice(0, NICK_MAX).join(''); if (!name || name === SAVE.nick) return askNick(name);
+    if (badNick(name)) return modal('<h4>이 이름은 쓸 수 없어요</h4>욕설이나 남을 불편하게 하는 말, 운영자로 보이는 이름은 쓸 수 없어요.', [['다시 쓰기', () => askNick(''), 'red'], ['닫기', null, 'white']]);
     modal('<h4>이렇게 정할까요?</h4><strong id="newNick" data-raw></strong>', [['정하기', () => {
-      if (SAVE.nick) { if (!SAVE.rename) return; SAVE.rename--; } SAVE.nick = name; store(); refresh(); fanfare(); say('닉네임을 정했어요!');
+      if (SAVE.nick && !badNick(SAVE.nick)) { if (!SAVE.rename) return; SAVE.rename--; } SAVE.nick = name; store(); refresh(); fanfare(); say('닉네임을 정했어요!');
     }, 'red'], ['다시 쓰기', () => askNick(name), 'white']]); $('newNick').textContent = name;
   }, 'red'], ['취소', null, 'white']]);
   const box = $('nick'); box.value = text; box.focus(); box.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) box.blur(); };
@@ -4058,6 +4186,8 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.who) showWho(b.dataset.who);
   else if (b.dataset.unfriend) { const id = b.dataset.unfriend; modal('<h4>친구에서 뺄까요?</h4>서로의 친구 목록에서 빠지고, 상대에게는 알림이 가지 않아요.', [['친구 빼기', () => { unfriend(id); openPanel('rank'); }, 'red'], ['취소', null, 'white']]); }
   else if (b.dataset.yes || b.dataset.no) { const p = asks.find(p => p.uid === (b.dataset.yes || b.dataset.no)); if (p) { b.disabled = true; answerAsk(p, !!b.dataset.yes); } }
+  else if (b.dataset.report) openReport(visit.p);
+  else if (b.dataset.block) { if (isBlocked(b.dataset.block)) unblock(b.dataset.block); else askBlock(visit.p); }
   else if (b.dataset.goal) tapGoal(b.dataset.goal);
   else if (b.dataset.pal) askPal(b.dataset.pal);
   else if (b.dataset.gift) giveGifts([b.dataset.gift]);

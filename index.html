@@ -57,7 +57,7 @@
   .grade{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--g);color:#fff;font-size:12px;letter-spacing:0;vertical-align:2px}
   .chips{display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0;list-style:none} .chips li{padding:8px 13px;border-radius:99px;background:#fff;font-size:14px}
   .stage{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:10px 16px 0 6px;border-radius:24px;background:var(--wall)} .stage #me{flex:none;width:168px;height:140px;margin:0} .stage>div{flex:1;min-width:0;padding-bottom:12px} .stage label{display:block;margin-bottom:5px;font-size:13.5px}
-  .stage input,#addFriend input{box-sizing:border-box;min-width:0;border:0;border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:17px} .stage input{width:100%;margin-bottom:9px;padding:9px 12px} #panel input:focus{outline:3px solid #2f6fe0} .stage .btn{width:100%}
+  #modal input,#addFriend input{box-sizing:border-box;min-width:0;border:0;border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:17px} #panel input:focus{outline:3px solid #2f6fe0} .stage .btn{width:100%} .stage .btn+.btn{margin-top:8px} .stage .nick{display:block;margin-bottom:9px;font-size:19px;line-height:1.25;word-break:break-all} #modal input{display:block;width:100%;margin-top:14px;padding:12px 14px;text-align:center;user-select:text;-webkit-user-select:text} #modal input:focus{outline:3px solid #2f6fe0}
   .look{padding:5px 2px 11px;border:0;border-radius:19px;background:#fff;font-size:13.5px} .look canvas{display:block;width:84px;height:76px;margin:0 auto 6px} .look[aria-pressed=true]{background:var(--sun);box-shadow:inset 0 0 0 3px var(--ink)}
   .switch{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:22px 0 12px;padding:4px;border-radius:17px;background:#e4dfd4} .switch button{min-height:42px;border:0;border-radius:13px;background:none;color:var(--mute);font-size:15.5px} .switch button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:900}
   .rank{display:flex;align-items:center;gap:8px;margin-bottom:7px;padding:5px 15px 5px 8px;border-radius:18px;background:#fff;font-size:15.5px} .rank.mine{background:var(--sun)} .rank b{flex:none;display:grid;place-items:center;min-width:32px;height:32px;border-radius:99px;font-weight:900}
@@ -642,6 +642,21 @@ X서랍 깨기|Break an X
 아직 없어요. 상점에서 첫 가구를 사보세요.|None yet. Buy your first item in the shop.
 닉네임|Nickname
 8글자까지|Up to 8 letters
+아직 없어요|Not set yet
+닉네임 바꾸기|Change name
+닉네임 변경권|Name change ticket
+닉네임을 한 번 바꿀 수 있어요 · {n}장 보유|Change your nickname once · {0} owned
+닉네임 변경권이 필요해요|You need a name change ticket
+처음 정한 뒤로는 변경권 1장으로 한 번씩 바꿀 수 있어요.|After your first nickname, each change uses 1 ticket.
+{}에 사기|Buy for {0}
+{} 모자라요.|You need {0} more.
+어떤 이름으로 할까요?|Choose your nickname
+처음 한 번은 무료예요. 다음부터 바꾸려면 닉네임 변경권이 필요해요.|The first one is free. After that, each change needs a name change ticket.
+변경권 1장을 써요. 지금 {n}장 있어요.|This uses 1 ticket. You have {0}.
+이렇게 정할까요?|Use this nickname?
+다시 쓰기|Edit
+닉네임을 정했어요!|Nickname set!
+닉네임 변경권을 살까요?|Buy a name change ticket?
 랜덤|Random
 자취방|Studio
 주방|Kitchen
@@ -1217,6 +1232,12 @@ Safari로 열기|Open in Safari
 구글 계정에 연결하면 휴대폰을 바꿔도 이어서 할 수 있어요. 지금 돈, 아이템, 친구, 순위는 그대로예요.|Link a Google account to keep playing on a new phone. Your money, items, friends and rank stay the same.
 구글 계정의 이름과 이메일은 로그인에만 쓰고 다른 사람에게 보이지 않아요.|Your Google name and email are used only for sign-in and never shown to others.
 Google 계정으로 계속하기|Continue with Google
+벌써 {n}판이나 정리했어요!|{0} games already!
+모은 돈과 아이템을 잃어버리지 않게 구글 계정에 연결해 두세요. 휴대폰을 바꿔도 이어서 할 수 있어요.|Link a Google account so you don't lose your money and items. You can keep playing even on a new phone.
+나중에 설정에서도 연결할 수 있어요.|You can also link it later in Settings.
+처음 연결하면 뽑기권 5개를 드려요!|Get 5 gacha tickets the first time you link!
+뽑기권 5개를 받았어요!|You got 5 gacha tickets!
+구글 계정을 연결해 주셔서 고마워요. 뽑기에서 쓸 수 있어요.|Thanks for linking your Google account. Use them in the gacha.
 로그아웃할까요?|Sign out?
 기록을 서버에 저장한 뒤 이 기기에서 지워요. 다시 로그인하면 이어서 할 수 있어요.|We'll save your progress online, then clear it from this device. Sign in again to continue.
 저장하는 중…|Saving…
@@ -1471,6 +1492,7 @@ const SERIES = [
 const SLOTS = { hat: '모자', glass: '안경', deco: '얼굴장식', ear: '귀고리', neck: '목걸이', wrist: '팔찌' }, WEAR_MUL = 2;   // WEAR_MUL: 한 번에 6개만 착용하므로 다른 아이템보다 능력치가 크다
 const SET_HALF = 3, SET_FULL = 6, HALF_RATE = .4;   // 3개 모으면 세트효과의 일부, 6개면 전부
 const PITY = 50, MAX_LV = 5;                      // 전설 확정까지의 횟수, 최대 레벨
+const RENAME_PRICE = 50000000;   // 닉네임 변경권
 const TICKET_PRICE = 500000, TICKET_DAILY = 3;      // 번 돈으로 사는 뽑기권: 값, 하루 한도
 // 일일 퀘스트. 하나 끝낼 때마다 뽑기권을 준다
 const QUESTS = [
@@ -1527,7 +1549,7 @@ const isWorn = id => { const it = ITEMS[id]; return !!it.slot && WEARS[it.slot][
 // ---- 저장: 지갑, 집, 가진 아이템 ----
 const DEFAULT_ME = { sex: 0, hair: 13, color: 0, eye: 0, skin: 1, nose: 0, mouth: 0 }, NICK_MAX = 8;   // 내 캐릭터 생김새
 const NEW_STAT = { plays: 0, clears: 0, broom: 0, cash: 0, combo: 0, duel: 0, gift: 0 };   // 업적을 위해 세는 것
-const NEW_SAVE = { pal: { p: 0, day: 0, got: 0 }, palGot: {}, palSent: { day: 0, ids: [] }, goals: [], title: '', stat: NEW_STAT, looks: [], homeSent: '', shake: null, fest: null, normal: null, modeSent: {}, endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], asked: [], mailGot: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
+const NEW_SAVE = { pal: { p: 0, day: 0, got: 0 }, palGot: {}, palSent: { day: 0, ids: [] }, goals: [], title: '', stat: NEW_STAT, looks: [], rename: 0, homeSent: '', shake: null, fest: null, normal: null, modeSent: {}, endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], asked: [], mailGot: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
 const OLD_HOMES = [0, 1, 3, 5, 7];   // 집이 5단계이던 때의 저장을 지금 단계로 옮긴다. 살던 집은 그대로
 function loadSave() {
   try {
@@ -2911,20 +2933,17 @@ function drawPanel() {
       <h3>지금 받는 효과</h3>${list ? `<ul class="chips">${list}</ul>` : '<p class="note">아직 없어요. 상점에서 첫 가구를 사보세요.</p>'}`;
   }
   if (tab === 'me') {
-    const old = $('nick'), typing = old && document.activeElement === old;
-    page.innerHTML = `<div class="stage"><canvas id="me" width="504" height="420"></canvas><div><label for="nick">닉네임</label><input id="nick" maxlength="${NICK_MAX}" placeholder="8글자까지" autocomplete="off" spellcheck="false" enterkeyhint="done"><button class="btn" data-act="dice">랜덤</button></div></div>
+    page.innerHTML = `<div class="stage"><canvas id="me" width="504" height="420"></canvas><div><label>닉네임</label><strong class="nick"${SAVE.nick ? ' data-raw' : ''}></strong><button class="btn red" data-act="nick">${SAVE.nick ? '닉네임 바꾸기' : '닉네임 정하기'}</button><button class="btn" data-act="dice">랜덤</button></div></div>
       ${chips('part', [...Object.entries(PARTS).map(([k, [n]]) => [k, n]), ...Object.entries(SLOTS)], partAt)}
       ${SLOTS[partAt] ? wearGrid(partAt) : [0, 1].map(more => { const list = PARTS[partAt][1].map((n, i) => !!lookPrice(partAt, i) !== !!more ? '' : `<button class="look" data-look="${i}" aria-pressed="${SAVE.me[partAt] === i}"><canvas width="252" height="228"></canvas>${n}${lookPrice(partAt, i) ? `<small>${SAVE.me[partAt] === i ? '쓰는 중' : hasLook(partAt, i) ? '보유' : price(lookPrice(partAt, i))}</small>` : ''}</button>`).join(''); return list && `${more ? '<h3>특별한 모양<small>모습만 바뀌어요</small></h3>' : ''}<div class="grid looks">${list}</div>`; }).join('')}`;
-    const box = $('nick'); box.value = SAVE.nick; if (typing) box.focus();
-    box.oninput = () => { SAVE.nick = [...box.value.trim()].slice(0, NICK_MAX).join(''); store(); };
-    box.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) box.blur(); };
+    page.querySelector('.nick').textContent = SAVE.nick || '아직 없어요';
     const main = g;
     page.querySelectorAll('.look canvas').forEach((c, i) => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(42, 80, 'still', .77, { ...SAVE.me, ...(partAt === 'sex' ? { hair: hairFor(i) } : {}), [partAt]: i, still: true }); });
     g = main;
   }
   if (tab === 'shop') {
     const s = SHOP[shopAt];
-    page.innerHTML = chips('series', ['자취방', '주방', '거실', '욕실', '캠핑', '차고', '외출', '파티'].map((n, i) => [i, n]), shopAt) + `<div class="row"><p>우정 상점<span>친구에게 받은 우정포인트로 사요</span></p><button class="btn" data-act="pal">가기</button></div>` + setBox(s) + `<div class="goods">${s.items.map(it => { const got = SAVE.items[it.id], short = SAVE.wallet < it.price; return `<div class="good${got ? ' got' : ''}" style="--c:${s.color}"><div class="art">${art(it.id).replace('<svg', '<svg class="i"')}</div><p>${it.name}<span>${optText(it.opt)}</span></p>${got ? it.slot ? `<button class="btn" data-wear="${it.id}">${isWorn(it.id) ? '벗기' : '착용하기'}</button>` : '<button class="btn" disabled>보유 중</button>' : `<button class="btn" data-buy="${it.id}" ${short ? 'disabled' : ''}>${price(it.price)}</button>`}</div>`; }).join('')}</div>${s.wear ? WEAR_NOTE : ''}`;
+    page.innerHTML = chips('series', ['자취방', '주방', '거실', '욕실', '캠핑', '차고', '외출', '파티'].map((n, i) => [i, n]), shopAt) + `<div class="row"><p>우정 상점<span>친구에게 받은 우정포인트로 사요</span></p><button class="btn" data-act="pal">가기</button></div><div class="row"><p>닉네임 변경권<span>닉네임을 한 번 바꿀 수 있어요 · ${SAVE.rename}장 보유</span></p><button class="btn" data-act="rename" ${SAVE.wallet < RENAME_PRICE ? 'disabled' : ''}>${price(RENAME_PRICE)}</button></div>` + setBox(s) + `<div class="goods">${s.items.map(it => { const got = SAVE.items[it.id], short = SAVE.wallet < it.price; return `<div class="good${got ? ' got' : ''}" style="--c:${s.color}"><div class="art">${art(it.id).replace('<svg', '<svg class="i"')}</div><p>${it.name}<span>${optText(it.opt)}</span></p>${got ? it.slot ? `<button class="btn" data-wear="${it.id}">${isWorn(it.id) ? '벗기' : '착용하기'}</button>` : '<button class="btn" disabled>보유 중</button>' : `<button class="btn" data-buy="${it.id}" ${short ? 'disabled' : ''}>${price(it.price)}</button>`}</div>`; }).join('')}</div>${s.wear ? WEAR_NOTE : ''}`;
   }
   if (tab === 'gacha') {
     const d = today(), left = TICKET_DAILY - d.bought;
@@ -3271,7 +3290,7 @@ const duelName = bet => bet >= 100 ? `환락경기 · 판돈 ${price(stakeOf(bet
 const duelRule = bet => bet >= 100 ? `각자 ${price(stakeOf(bet))}씩 걸고, 이긴 사람이 판돈 ${price(stakeOf(bet) * 2)}과 둘의 정리수익을 모두 가져가요. 지거나 그만두면 판돈과 정리수익을 잃어요.` : bet ? '이긴 사람이 둘의 정리수익을 모두 가져가요. 지면 이번 판의 정리수익은 못 받아요.' : '이기든 지든 정리수익은 각자 가져요.';
 function askDuel(pal) {   // pal: 친구 목록에서 고른 친구. 없으면 방 번호로 만난다
   if (!online()) return say('친구와 대결할 수 없어요', '서버에 연결되어 있지 않아요.');
-  if (!SAVE.nick) return modal('<h4>닉네임을 먼저 정해요</h4>친구에게 보일 이름이 필요해요.', [['정하기', () => openPanel('me')], ['닫기', null, 'white']]);
+  if (!SAVE.nick) return modal('<h4>닉네임을 먼저 정해요</h4>친구에게 보일 이름이 필요해요.', [['정하기', () => { openPanel('me'); askNick(); }], ['닫기', null, 'white']]);
   modal((pal ? `<h4>${esc(pal.nick)}님과 대결</h4>어떤 경기를 신청할까요?` : '<h4>친구와 대결</h4>방을 만들고 번호를 친구에게 알려 주세요. 닉네임과 캐릭터가 상대에게 보여요.') + '<div class="toggles"><button data-bet="0" style="background:#fff">친선경기<small>수익은 각자</small></button><button data-bet="1" style="background:#fff">승자독식경기<small>수익을 모두</small></button><button data-bet="2" style="background:#fff">환락경기<small>판돈 걸기</small></button></div>' + (pal ? '' : '<form id="joinDuel" style="display:flex;gap:8px;margin-top:14px"><input id="roomNo" inputmode="numeric" maxlength="6" placeholder="받은 번호 6자리" aria-label="방 번호" autocomplete="off" style="flex:1;min-width:0;box-sizing:border-box;border:0;border-radius:14px;padding:10px 13px;background:#fff;color:inherit;font:inherit;font-size:17px"><button class="btn">참가</button></form>'), [['닫기', null, 'white']]);
   $('modal').querySelectorAll('[data-bet]').forEach(b => { b.onclick = () => b.dataset.bet === '2' ? askStake(pal) : makeRoom(Number(b.dataset.bet), pal); });
   if (!pal) $('joinDuel').onsubmit = e => { e.preventDefault(); findRoom($('roomNo').value.trim()); };
@@ -3514,7 +3533,7 @@ function refresh() { drawPanel(); const w = $('wallet'); w.classList.remove('bum
 function fanfare() { [523, 659, 784, 1046].forEach((f, i) => beep(f, .16, i * .1)); }
 const giftName = x => x.ticket ? `뽑기권 ${x.ticket}장` : price(x.money);
 // ---- 기록 보관: 기록을 글자 코드로 바꿔 두면 휴대폰을 바꾸거나 기록이 지워져도 되돌릴 수 있다. 순위 계정은 코드에 넣지 않는다 ----
-const KEEP = ['looks', 'pal', 'goals', 'title', 'stat', 'fest', 'wallet', 'home', 'items', 'pity', 'tickets', 'rank', 'normal', 'endless', 'room', 'guests', 'att', 'me', 'hairOf', 'nick', 'learned', 'tips', 'friends', 'mailGot'];
+const KEEP = ['looks', 'pal', 'goals', 'title', 'stat', 'fest', 'wallet', 'home', 'items', 'pity', 'tickets', 'rank', 'normal', 'endless', 'room', 'guests', 'att', 'me', 'hairOf', 'nick', 'learned', 'tips', 'friends', 'mailGot', 'rename'];
 const sumOf = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
 function keepCode() {
   const bytes = new TextEncoder().encode(JSON.stringify({ ...Object.fromEntries(KEEP.map(k => [k, SAVE[k]])), best, total }));
@@ -3540,7 +3559,7 @@ function readKeep(text) {   // 잘린 코드나 고친 코드는 받지 않고, 
       room: { wall: deco('wall'), floor: deco('floor'), win: deco('win'), own, things: Array.isArray(r.things) ? r.things.filter(t => Array.isArray(t) && (t[0] === 'shelf' || Object.hasOwn(ITEMS, t[0])) && t.slice(1).every(Number.isFinite)) : null, car: Object.hasOwn(ITEMS, r.car) ? r.car : '' },
       guests: Object.fromEntries(Object.entries(isMap(x.guests) ? x.guests : {}).filter(([id, n]) => /^\d+$/.test(id) && GUESTS[id] && count(n)).map(([id, n]) => [id, count(n)])),
       att: { date: typeof a.date === 'string' ? a.date.slice(0, 10) : '', n: count(a.n) }, me: cleanMe(x.me), hairOf: Array.isArray(x.hairOf) && x.hairOf.length === 2 && x.hairOf.every(i => Number.isInteger(i) && PARTS.hair[1][i]) ? x.hairOf : null,
-      nick: typeof x.nick === 'string' ? [...x.nick.trim()].slice(0, NICK_MAX).join('') : '', learned: !!x.learned, tips: isMap(x.tips) ? { cash: x.tips.cash ? 1 : 0, clock: x.tips.clock ? 1 : 0, broom: x.tips.broom ? 1 : 0 } : {},
+      nick: typeof x.nick === 'string' ? [...x.nick.trim()].slice(0, NICK_MAX).join('') : '', rename: count(x.rename, 999), learned: !!x.learned, tips: isMap(x.tips) ? { cash: x.tips.cash ? 1 : 0, clock: x.tips.clock ? 1 : 0, broom: x.tips.broom ? 1 : 0 } : {},
       mailGot: Array.isArray(x.mailGot) ? x.mailGot.filter(id => typeof id === 'string' && id.length < 200).slice(-500) : [],
       friends: Array.isArray(x.friends) ? x.friends.filter(id => typeof id === 'string' && /^[\w-]{1,128}$/.test(id)).slice(0, 50) : [],
     };
@@ -3574,7 +3593,7 @@ const authNow = () => { const a = readBox('drawer-auth'); return a && a.project 
 const G_LOGO = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="vertical-align:-4px;margin-right:8px"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24s.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 let link = readBox('drawer-cloud'), cloudJob = false, cloudOk = false, cloudHold = false, cloudAsk = false, cloudAt = -99, cloudOff = 0, cloudHid = 0, loginBusy = false;   // cloudOk: 이번에 켠 뒤로 서버 기록과 견주어 보았다. cloudHold: 고르기를 미뤄서 다시 켤 때까지 저장을 쉰다
 const keepLink = () => save('drawer-cloud', JSON.stringify(link));
-const markOf = s => sumOf(JSON.stringify([...KEEP.map(k => k === 'pal' ? s.pal.p : k === 'fest' ? (s.fest && s.fest.n ? s.fest : null) : s[k]), s.best, s.total])), markNow = () => markOf({ ...SAVE, best, total });   // 날짜만 바뀐 것은 달라진 것으로 치지 않는다
+const markOf = s => sumOf(JSON.stringify([...KEEP.filter(k => k !== 'rename' || s.rename).map(k => k === 'pal' ? s.pal.p : k === 'fest' ? (s.fest && s.fest.n ? s.fest : null) : s[k]), s.best, s.total])), markNow = () => markOf({ ...SAVE, best, total });   // 날짜만 바뀐 것은 달라진 것으로 치지 않는다
 const cloudMore = () => JSON.stringify({ asked: SAVE.asked, palGot: SAVE.palGot, palSent: SAVE.palSent, day: SAVE.day, week: SAVE.week, lastWeek: SAVE.lastWeek, weeks: SAVE.weeks });
 const isNew = () => !best && !total && !SAVE.wallet && !SAVE.home && !Object.keys(SAVE.items).length;
 const canAsk = () => S.mode === 'title' && !duel && $('modal').hidden && !$('panel').hidden && performance.now() - BORN > SPLASH + 300;
@@ -3705,7 +3724,21 @@ async function endGoogle(url = location.href) {   // 구글에서 돌아왔을 �
 function openGoogle() {
   const on = linked(), lost = lostLink();
   if (on && !lost) return modal(`<h4>구글 계정에 연결돼 있어요</h4>${cloudHold || !cloudOk ? '아직 서버와 맞추지 못했어요. 인터넷에 연결하고 게임을 다시 켜 주세요.' : '돈, 집, 아이템이 서버에 저장돼요. 다른 휴대폰에서도 같은 구글 계정으로 이어서 할 수 있어요.'}`, [['닫기', null], ['로그아웃', askLogout, 'white']]);
-  modal(`<h4>${lost ? '구글에 다시 로그인해 주세요' : '기록을 안전하게 보관하세요'}</h4>${lost ? '로그인이 풀려서 서버 저장을 쉬고 있어요. 기록은 그대로예요.' : '구글 계정에 연결하면 휴대폰을 바꿔도 이어서 할 수 있어요. 지금 돈, 아이템, 친구, 순위는 그대로예요.'}<p><small>구글 계정의 이름과 이메일은 로그인에만 쓰고 다른 사람에게 보이지 않아요.</small></p>`, [[G_LOGO + '<span>Google 계정으로 계속하기</span>', startGoogle, 'white'], ['닫기', null, 'white']]);
+  modal(`<h4>${lost ? '구글에 다시 로그인해 주세요' : '기록을 안전하게 보관하세요'}</h4>${lost ? '로그인이 풀려서 서버 저장을 쉬고 있어요. 기록은 그대로예요.' : '구글 계정에 연결하면 휴대폰을 바꿔도 이어서 할 수 있어요. 지금 돈, 아이템, 친구, 순위는 그대로예요.'}${lost || SAVE.mailGot.includes(LINK_GIFT) ? '' : '<p><b>처음 연결하면 뽑기권 5개를 드려요!</b></p>'}<p><small>구글 계정의 이름과 이메일은 로그인에만 쓰고 다른 사람에게 보이지 않아요.</small></p>`, [[G_LOGO + '<span>Google 계정으로 계속하기</span>', startGoogle, 'white'], ['닫기', null, 'white']]);
+}
+// 구글 연결 선물. 받은 우편 목록에 표시해 두면 기기를 바꾸거나 다시 로그인해도 합쳐져서 한 번만 받는다. 서버 기록과 맞춘 뒤에만 준다
+const LINK_GIFT = 'gift-google', LINK_TICKETS = 5;
+const linkGiftNow = () => linked() && !lostLink() && cloudOk && !cloudHold && !cloudAsk && !cloudJob && !loginBusy && !SAVE.mailGot.includes(LINK_GIFT);
+function linkGift() {
+  SAVE.mailGot = [...SAVE.mailGot, LINK_GIFT].slice(-500); SAVE.tickets += LINK_TICKETS; store(); refresh(); fanfare(); syncCloud();
+  say('뽑기권 5개를 받았어요!', '구글 계정을 연결해 주셔서 고마워요. 뽑기에서 쓸 수 있어요.');
+}
+// 10판쯤 하면 구글 연결을 한 번만 권한다. 이미 연결했거나 한 번 본 사람에게는 다시 뜨지 않는다
+const NUDGE_AT = 10; let nudged = false; try { nudged = !!localStorage.getItem('drawer-nudge'); } catch (e) {}
+const nudgeNow = () => !nudged && SAVE.stat.plays >= NUDGE_AT && online() && !linked() && !lostLink() && !loginBusy && !cloudAsk && $('outside').hidden;
+function nudge() {
+  nudged = true; try { localStorage.setItem('drawer-nudge', 1); } catch (e) {}
+  modal(`<h4>벌써 ${SAVE.stat.plays}판이나 정리했어요!</h4>모은 돈과 아이템을 잃어버리지 않게 구글 계정에 연결해 두세요. 휴대폰을 바꿔도 이어서 할 수 있어요.<p><b>처음 연결하면 뽑기권 5개를 드려요!</b></p><p><small>나중에 설정에서도 연결할 수 있어요.</small></p>`, [[G_LOGO + '<span>Google 계정으로 계속하기</span>', startGoogle, 'white'], ['나중에', null, 'white']]);
 }
 function askLogout() {
   modal('<h4>로그아웃할까요?</h4>기록을 서버에 저장한 뒤 이 기기에서 지워요. 다시 로그인하면 이어서 할 수 있어요.', [['로그아웃', async () => {
@@ -3722,6 +3755,24 @@ function openAttend() {
   const n = stamped(), can = canAttend(), check = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10" fill="${K}"/><path d="M-5 0-1 4 5-4" fill="none" stroke="#ffd43b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   modal(`<h4>출석 도장</h4>며칠 쉬어도 도장은 그대로 남아 있어요.<div class="stamps">${ATTEND.map((x, i) => `<div class="${i < n ? 'on' : i === n && can ? 'now' : ''}"><small>${i + 1}번째</small>${i < n ? check : x.ticket ? ticketIcon : coinIcon}${giftName(x)}</div>`).join('')}</div>`,
     can ? [['도장 찍기', () => { const x = attend(); if (!x) return; refresh(); fanfare(); modal(`<h4>${giftName(x)} 받았어요!</h4>${stamped() === 7 ? '도장 7개를 모두 채웠어요. 내일부터 새 도장판이에요.' : '내일 또 도장을 찍으러 오세요.'}`, [['좋아요', null]]); }, 'red'], ['닫기', null, 'white']] : [['닫기', null]]);
+}
+// 닉네임: 처음 한 번은 무료, 그다음부터는 변경권 1장을 쓴다
+function takeRename() { if (SAVE.wallet < RENAME_PRICE) return false; SAVE.wallet -= RENAME_PRICE; SAVE.rename++; store(); beep(780, .15); return true; }
+function buyRename() {
+  modal(`<h4>닉네임 변경권을 살까요?</h4>${won(SAVE.wallet)} → ${won(SAVE.wallet - RENAME_PRICE)}`, [['살게요', () => { if (!takeRename()) return; const y = $('page').scrollTop; refresh(); $('page').scrollTop = y; }, 'red'], ['취소', null, 'white']]);
+}
+function askNick(text = SAVE.nick) {
+  if (SAVE.nick && !SAVE.rename) {
+    const short = RENAME_PRICE - SAVE.wallet;
+    return modal(`<h4>닉네임 변경권이 필요해요</h4>처음 정한 뒤로는 변경권 1장으로 한 번씩 바꿀 수 있어요.${short > 0 ? `<p>${price(Math.ceil(short / 1e4) * 1e4)} 모자라요.</p>` : ''}`, short > 0 ? [['닫기', null, 'white']] : [[`${price(RENAME_PRICE)}에 사기`, () => { if (takeRename()) { refresh(); askNick(); } }, 'red'], ['닫기', null, 'white']]);
+  }
+  modal(`<h4>어떤 이름으로 할까요?</h4><div>${SAVE.nick ? `변경권 1장을 써요. 지금 ${SAVE.rename}장 있어요.` : '처음 한 번은 무료예요. 다음부터 바꾸려면 닉네임 변경권이 필요해요.'}</div><input id="nick" maxlength="${NICK_MAX}" placeholder="8글자까지" aria-label="닉네임" autocomplete="off" spellcheck="false" enterkeyhint="done">`, [['다음', () => {
+    const name = [...$('nick').value.trim()].slice(0, NICK_MAX).join(''); if (!name || name === SAVE.nick) return askNick(name);
+    modal('<h4>이렇게 정할까요?</h4><strong id="newNick" data-raw></strong>', [['정하기', () => {
+      if (SAVE.nick) { if (!SAVE.rename) return; SAVE.rename--; } SAVE.nick = name; store(); refresh(); fanfare(); say('닉네임을 정했어요!');
+    }, 'red'], ['다시 쓰기', () => askNick(name), 'white']]); $('newNick').textContent = name;
+  }, 'red'], ['취소', null, 'white']]);
+  const box = $('nick'); box.value = text; box.focus(); box.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) box.blur(); };
 }
 function askBuy(id) {
   const it = ITEMS[id], s = SERIES[it.series], was = setStage(s);
@@ -3782,6 +3833,8 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.thing) putThing(b.dataset.thing);
   else if (b.dataset.swatch) pickDeco(Number(b.dataset.swatch));
   else if (b.dataset.act === 'ask') start(false, guestAt);
+  else if (b.dataset.act === 'nick') { beep(300, .05); askNick(); }
+  else if (b.dataset.act === 'rename') buyRename();
   else if (b.dataset.act === 'dice') { for (const k in PARTS) { const can = PARTS[k][1].map((n, i) => i).filter(i => hasLook(k, i)); SAVE.me[k] = can[Math.floor(Math.random() * can.length)]; } changedMe(); }
   else if (b.dataset.part) { partAt = b.dataset.part; beep(300, .05); drawPanel(); }
   else if (b.dataset.wear) putOn(b.dataset.wear);
@@ -3859,7 +3912,7 @@ setInterval(() => {
   if (awake || !navigator.wakeLock || performance.now() - askedAt < 5000) return;
   askedAt = performance.now(); navigator.wakeLock.request('screen').then(l => { awake = l; l.addEventListener('release', () => { if (awake === l) awake = null; }); }).catch(() => {});
 }, 1000);
-setInterval(() => { homeFor = resting() ? homeFor + 1 : 0; if (newer && homeFor > 1) openNew(); else if (SAVE.away && !newer && homeFor > 1 && !(linked() && !cloudOk && performance.now() - BORN < 8000) && performance.now() - BORN > SPLASH + 600) welcomeBack(); }, 500);
+setInterval(() => { homeFor = resting() ? homeFor + 1 : 0; if (newer && homeFor > 1) openNew(); else if (SAVE.away && !newer && homeFor > 1 && !(linked() && !cloudOk && performance.now() - BORN < 8000) && performance.now() - BORN > SPLASH + 600) welcomeBack(); else if (!newer && !SAVE.away && homeFor > 1 && performance.now() - BORN > SPLASH + 600) { if (linkGiftNow()) linkGift(); else if (nudgeNow()) nudge(); } }, 500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNew(); }); addEventListener('pageshow', checkNew);
 let last = performance.now();
 let trips = 0;

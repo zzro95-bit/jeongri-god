@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>정리의 신</title>
 <meta name="description" content="같은 서랍 3개를 모아 착착착! 번 돈으로 집을 꾸미는 정리 퍼즐">
+<!-- 카카오톡 같은 곳에 주소를 보냈을 때 보이는 미리보기. 그림을 바꾸면 v 숫자도 올릴 것 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="정리의 신">
+<meta property="og:title" content="정리의 신">
+<meta property="og:description" content="서랍을 착착착 정리하고 더 좋은 집으로 이사 가요">
+<meta property="og:url" content="https://zzro95-bit.github.io/jeongri-god/">
+<meta property="og:image" content="https://zzro95-bit.github.io/jeongri-god/share.jpg?v=1">
+<meta property="og:image:width" content="1000">
+<meta property="og:image:height" content="500">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1d1b26">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="정리의 신">
@@ -44,6 +54,7 @@
   .chipbar{position:sticky;top:-8px;z-index:1;display:flex;gap:19px;margin:-8px -16px 14px;padding:6px 18px 0;overflow-x:auto;scrollbar-width:none;background:var(--ground)} .chipbar::-webkit-scrollbar{display:none}
   .chipbar button{flex:none;min-height:42px;padding:6px 1px 7px;border:0;border-bottom:3px solid transparent;background:none;color:#77717f;font-size:16px} .chipbar button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:900}
   .set{margin:0 0 14px;padding:16px 18px 17px;border-radius:22px;background:#fff;font-size:14px;line-height:1.5} .set b{display:flex;justify-content:space-between;gap:10px;font-weight:900;font-size:17px} .set .on{margin-top:4px;color:var(--mute)}
+  .mine{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin:12px 0 0} .mine div{min-width:0} .mine dt{color:var(--mute);font-size:13px} .mine dd{margin:0;font-weight:900;font-size:17px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
   .set.dark{background:var(--ink);color:#fff} .set.dark b span{color:var(--sun)} .segs{display:flex;gap:5px;margin:11px 0 9px} .segs i{flex:1;height:6px;border-radius:3px;background:#494657} .segs i.y{background:var(--sun)}
   .fx{display:flex;gap:9px;color:#b9b4c6} .fx span{flex:none;width:28px} .fx.y{color:var(--sun)}
   .bar{height:8px;margin-top:9px;border-radius:99px;background:var(--line);overflow:hidden} .bar span{display:block;height:100%;border-radius:99px;background:var(--ink)}
@@ -899,6 +910,13 @@ X서랍이 와요!|X drawers incoming!
 업적 보기|See goals
 이 업적을 깨면 받아요.|Reach this goal to get it.
 깬 업적|Goals reached
+지금까지 내 정리|My tidying so far
+정리한 판|Games played
+번 돈 모두|Total earned
+착착착 횟수|Matches
+최고 콤보|Best combo
+대청소 횟수|Sweeps
+비상금 연 횟수|Cash drawers opened
 내 칭호: {}|My title: {0}
 아직 없어요|None yet
 칭호 {}|Title: {0}
@@ -2985,9 +3003,14 @@ function drawPanel() {
 }
 let guestAt = 0;
 const heartIcon = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 9Q-13-1-9-7-4-11 0-5 4-11 9-7 13-1 0 9Z" fill="#ff6f91" stroke="${K}" stroke-width="1.800" stroke-linejoin="round"/></svg>`;
+function myStats() {   // 지금까지 센 것을 한눈에. 한 판도 안 했으면 안 보인다
+  const t = SAVE.stat; if (!t.plays) return '';
+  const rows = [['정리한 판', t.plays], ['번 돈 모두', price(total)], ['착착착 횟수', t.clears], ['최고 콤보', t.combo], ['대청소 횟수', t.broom], ['비상금 연 횟수', t.cash]];
+  return `<div class="set"><b>지금까지 내 정리</b><dl class="mine">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v.toLocaleString()}</dd></div>`).join('')}</dl></div>`;
+}
 function drawGoals(page) {
   const done = SAVE.goals.length, list = [...GOALS].sort((a, b) => goalReady(b) - goalReady(a) || SAVE.goals.includes(a.id) - SAVE.goals.includes(b.id));
-  page.innerHTML = `<div class="set"><b>깬 업적<span>${done} / ${GOALS.length}</span></b>${bar(done / GOALS.length, '#ffd43b')}<div class="on">내 칭호: ${titleNow() || '아직 없어요'}</div></div>` + list.map(q => {
+  page.innerHTML = `<div class="set"><b>깬 업적<span>${done} / ${GOALS.length}</span></b>${bar(done / GOALS.length, '#ffd43b')}<div class="on">내 칭호: ${titleNow() || '아직 없어요'}</div></div>` + myStats() + list.map(q => {
     const got = SAVE.goals.includes(q.id), n = Math.min(q.now(), q.need), d = q.deco && decoOf(q.id), show = v => q.money ? price(v) : v.toLocaleString(), prize = q.title ? `칭호 ${q.title}` : `${DECO_TABS[d.kind]} ${d.d.name}`, used = q.title ? SAVE.title === q.id : SAVE.room[d.kind] === d.i;
     return `<div class="row"><div>${q.name}${got ? '' : bar(n / q.need, '#3ecf8e')}<small style="display:flex;justify-content:space-between;gap:8px;margin-top:5px"><span style="margin:0">${prize}</span>${got ? '' : `<span style="margin:0;white-space:nowrap">${show(n)} / ${show(q.need)}</span>`}</small></div><button class="btn" data-goal="${q.id}" ${got ? (used && !q.title ? 'disabled' : '') : goalReady(q) ? '' : 'disabled'}>${got ? used ? (q.title ? '떼기' : '쓰는 중') : q.title ? '달기' : '쓰기' : goalReady(q) ? '받기' : '진행 중'}</button></div>`; }).join('');
 }

@@ -1402,6 +1402,56 @@ Google 계정으로 계속하기|Continue with Google
 반지|Ring
 보물 상자|Treasure Chest
 하트|Heart
+현관|Entrance
+주방 단장|Kitchen makeover
+현관 단장|Entrance makeover
+정원 단장|Garden makeover
+현관 단장할 수 있어요!|Ready for the entrance makeover!
+주방 단장할 수 있어요!|Ready for the kitchen makeover!
+정원 단장할 수 있어요!|Ready for the garden makeover!
+단장할 수 있어요!|Ready!
+다음은 {}|Next: {0}
+{}까지 {} 남았어요.|{1} to go for: {0}.
+집 단장|Home makeover
+하나마다 뽑기권 {n}장|{0} tickets each
+{} 단장|{0} makeover
+단장하면 집이 예뻐지고, 쓴 돈만큼 이사 값이 싸져요.|Each makeover brightens your home and lowers the price of your next move.
+단장을 모두 끝냈어요. 이제 이사할 수 있어요!|All done. You can move now!
+더 손볼 곳이 없는 완벽한 집이에요!|Your home is perfect!
+정리 수익 {} · 뽑기권 {n}장|Earnings {0} · {1} tickets
+{}할까요?|Start the {0}?
+단장할게요|Do it
+{} 완료!|{0} done!
+뽑기권 {n}장을 받았어요.|You got {0} tickets.
+단장 3개를 끝내면 이사할 수 있어요.|Finish all 3 makeovers to move.
+이번 주 목표|Weekly goals
+목표 도장|Goal stamps
+다 채우면 뽑기권 {n}장, 조각 {n}개|Finish all: {0} tickets, {1} shards
+한꺼번에 받기|Claim the big prize
+모두 받았어요|All claimed
+정리 15판 하기|Play 15 games
+착착착 200번 하기|Make 200 matches
+비상금 12번 열기|Open 12 cash drawers
+손님 부탁 6번 들어주기|Help 6 guests
+4일 동안 정리하기|Play on 4 days
+지난주에 안 받은 뽑기권 {n}장을 넣어 드렸어요.|We added {0} tickets you left unclaimed last week.
+이번 주 목표를 모두 채웠어요!|All weekly goals done!
+뽑기권 {n}장과 뽑기 조각 {n}개를 받았어요.|You got {0} tickets and {1} shards.
+뽑기 조각|Shards
+조각 {n}개|{0} shards
+같은 아이템이 또 나오면 모여요|You get these from duplicates
+골라 받기|Choose
+원하는 것을 골라요|Pick what you want
+이미 가진 것은 레벨이 1 올라요.|Items you own go up one level.
+최고|Max
+뽑기에서 이미 가진 것이 나오면 희귀 {n}개, 영웅 {n}개, 전설 {n}개를 받아요.|Duplicates give {0} (Rare), {1} (Epic) or {2} (Legendary) shards.
+이미 최고 레벨이에요.|Already at max level.
+조각 {n}개 → {n}개|Shards: {0} → {1}
+조각이 {n}개 더 필요해요.|You need {0} more shards.
+레벨 올리기|Level up
+이걸로 받기|Get this
+레벨 {n}이 됐어요!|Now level {0}!
+뽑기 조각 +{n}|Shards +{0}
 `;
 const toEnglish = (() => {
   if (!EN) return s => s;
@@ -1477,6 +1527,15 @@ const HOMES = [
   { name: '한옥 대저택', to: '한옥 대저택으로', price: 3000000000, bonus: .04, look: 7, wall: '#fbd0df', roof: '#4a5568' },
   { name: '神의 궁전', to: '神의 궁전으로', price: 8000000000, bonus: .05, look: 4, wall: '#ffeaa6', roof: '#ff9f1a' },
 ];
+// 집 단장: 이사 사이에 세 단계. 쓴 돈만큼 다음 집 값이 싸져서, 이사까지 드는 돈은 모두 합쳐 예전과 같다. 마지막 집은 다음 집이 없어 값이 따로 있다
+const FIX = [['현관', .15], ['주방', .2], ['정원', .25]], FIX_GIFT = 3, FIX_LAST = [3e9, 5e9, 8e9], FIX_LAST_BONUS = .005;
+const nextHome = () => HOMES[SAVE.home + 1], fixName = n => `${FIX[n][0]} 단장`, fixCost = (n = SAVE.fix) => nextHome() ? Math.round(nextHome().price * FIX[n][1]) : FIX_LAST[n];
+const moveCost = () => nextHome().price - FIX.reduce((a, x, i) => a + fixCost(i), 0);
+const homeBonus = (n = SAVE.fix) => { const h = HOMES[SAVE.home]; return h.bonus + (nextHome() ? (nextHome().bonus - h.bonus) * n / (FIX.length + 1) : FIX_LAST_BONUS * n); };
+function goalNow() {   // 돈을 모아서 다음에 할 일: 단장, 다 했으면 이사, 그것도 끝났으면 없음
+  if (SAVE.fix < FIX.length) return { fix: true, name: fixName(SAVE.fix), cost: fixCost(), can: `${fixName(SAVE.fix)}할 수 있어요!` };
+  const h = nextHome(); return h ? { name: h.name, cost: moveCost(), can: `${h.to} 이사할 수 있어요!` } : null;
+}
 const ROW = 38, COLW = 112, GAP = 6, LEFT = 6, BOARD = MAX_ROWS * ROW + 6;
 let TOP = 126, FLOOR = TOP + BOARD, ROOMY = 0;   // ROOMY: 긴 폰에서 남는 높이를 쓰는 정도(0~1)
 
@@ -1665,6 +1724,16 @@ const QUESTS = [
   { key: 'clears', name: '착착착 40번 하기', need: 40, gift: 1 },
   { key: 'combo', name: '한 판에서 5콤보 하기', need: 5, gift: 1 },
 ];
+// 이번 주 목표: 한국 시간 월요일마다 새로 시작. 하나마다 뽑기권 1장, 다섯 개를 다 채우면 WEEK_ALL
+const WEEKLY = [
+  { key: 'plays', name: '정리 15판 하기', need: 15 },
+  { key: 'clears', name: '착착착 200번 하기', need: 200 },
+  { key: 'cash', name: '비상금 12번 열기', need: 12 },
+  { key: 'guests', name: '손님 부탁 6번 들어주기', need: 6 },
+  { key: 'days', name: '4일 동안 정리하기', need: 4 },
+], WEEK_ALL = { ticket: 5, shard: 30 };
+// 뽑기 조각: 이미 가진 것이 또 나오면 등급마다 SHARD개. SHARD_COST개로 원하는 것을 고르거나 레벨을 올린다
+const SHARD = [1, 3, 10], SHARD_COST = [20, 60, 200];
 // 오늘의 손님: 날마다 3명이 부탁을 들고 온다. 생김새는 [성별, 머리, 머리색, 눈, 피부, 코, 입, 옷 색]
 const GUESTS = [
   ['하나', [0, 0, 5, 0, 0, 0, 0, '#ffb84d'], '양말이 산더미예요!', 'k0', 18], ['도윤', [1, 5, 1, 1, 3, 1, 1, '#e8623f'], '택배가 밀렸어요', 'clears', 18],
@@ -1714,7 +1783,7 @@ const isWorn = id => { const it = ITEMS[id]; return !!it.slot && WEARS[it.slot][
 // ---- 저장: 지갑, 집, 가진 아이템 ----
 const DEFAULT_ME = { sex: 0, hair: 13, color: 0, eye: 0, skin: 1, nose: 0, mouth: 0 }, NICK_MAX = 8;   // 내 캐릭터 생김새
 const NEW_STAT = { plays: 0, clears: 0, broom: 0, cash: 0, combo: 0, duel: 0, gift: 0 };   // 업적을 위해 세는 것
-const NEW_SAVE = { pal: { p: 0, day: 0, got: 0 }, palGot: {}, palSent: { day: 0, ids: [] }, goals: [], title: '', stat: NEW_STAT, looks: [], duels: [], blocked: [], reported: [], skin: 0, skins: [], rename: 0, homeSent: '', shake: null, fest: null, normal: null, modeSent: {}, endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], asked: [], mailGot: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
+const NEW_SAVE = { fix: 0, wk: null, shards: null, pal: { p: 0, day: 0, got: 0 }, palGot: {}, palSent: { day: 0, ids: [] }, goals: [], title: '', stat: NEW_STAT, looks: [], duels: [], blocked: [], reported: [], skin: 0, skins: [], rename: 0, homeSent: '', shake: null, fest: null, normal: null, modeSent: {}, endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], asked: [], mailGot: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
 const OLD_HOMES = [0, 1, 3, 5, 7];   // 집이 5단계이던 때의 저장을 지금 단계로 옮긴다. 살던 집은 그대로
 function loadSave() {
   try {
@@ -1728,6 +1797,9 @@ function loadSave() {
   return { ...NEW_SAVE, me: { ...DEFAULT_ME }, stat: { ...NEW_STAT }, wallet: total, home: OLD_HOMES[[0, 30000, 120000, 400000].filter(v => total >= v).length - 1], items: {} };
 }
 const SAVE = loadSave();
+const dupShards = items => Object.entries(items).reduce((a, [id, lv]) => a + (ITEMS[id] && ITEMS[id].grade !== undefined ? SHARD[ITEMS[id].grade] * Math.max(0, lv - 1) : 0), 0);
+if (!Number.isFinite(SAVE.shards)) SAVE.shards = dupShards(SAVE.items);   // 조각이 생기기 전에 겹친 것도 한 번 조각으로 쳐 준다
+if (!Number.isInteger(SAVE.fix) || SAVE.fix < 0 || SAVE.fix > FIX.length) SAVE.fix = 0;
 const store = () => save('drawer-save', JSON.stringify(SAVE));
 if (SAVE.unit !== 100) {   // 물가를 100배로 올렸다. 예전 지갑과 기록도 한 번만 똑같이 올린다
   SAVE.unit = 100; SAVE.wallet *= 100; SAVE.rank *= 100; best *= 100; total *= 100;
@@ -1740,7 +1812,7 @@ const setCount = s => s.items.filter(it => SAVE.items[it.id]).length;
 const setStage = s => { const n = setCount(s); return n >= SET_FULL ? 2 : n >= SET_HALF ? 1 : 0; };
 const setOpt = (s, stage) => [s.set[0], s.set[1] * (stage === 2 ? 1 : stage === 1 ? HALF_RATE : 0)];
 function bonuses() {   // 집 + 아이템 + 세트효과를 모두 더한다
-  const b = Object.fromEntries(Object.keys(OPT).map(k => [k, 0])); b.money += HOMES[SAVE.home].bonus;
+  const b = Object.fromEntries(Object.keys(OPT).map(k => [k, 0])); b.money += homeBonus();
   for (const id in SAVE.items) if (ITEMS[id] && (!ITEMS[id].slot || isWorn(id))) { const [k, v] = optOf(ITEMS[id]); b[k] += v; }
   for (const s of SERIES) { const [k, v] = setOpt(s, setStage(s)); b[k] += v; }
   return b;
@@ -1753,9 +1825,12 @@ function buyItem(id) {
   SAVE.wallet -= it.price; SAVE.items[id] = 1; changed(); return true;
 }
 function buyHome() {
-  const next = HOMES[SAVE.home + 1];
-  if (!next || SAVE.wallet < next.price) return false;
-  SAVE.wallet -= next.price; SAVE.home++; changed(); return true;
+  if (!nextHome() || SAVE.fix < FIX.length || SAVE.wallet < moveCost()) return false;
+  SAVE.wallet -= moveCost(); SAVE.home++; SAVE.fix = 0; changed(); return true;
+}
+function buyFix() {
+  if (SAVE.fix >= FIX.length || SAVE.wallet < fixCost()) return false;
+  SAVE.wallet -= fixCost(); SAVE.fix++; SAVE.tickets += FIX_GIFT; changed(); return true;
 }
 const AWAY_DAYS = 3, daysApart = (a, b) => { const n = t => { const [y, m, d] = String(t).split('-').map(Number); return Date.UTC(y, m - 1, d) / 864e5; }; return Math.round(n(b) - n(a)) || 0; };
 function today() {   // 날짜가 바뀌면 퀘스트와 구매 한도를 새로 시작한다
@@ -1775,6 +1850,17 @@ function week() {   // sent: 서버에 올라간 기록. 올린 적이 있는 �
   return SAVE.week;
 }
 const weekLeft = () => { const d = Math.ceil((WEEK - weekClock() % WEEK) / 864e5); return d > 1 ? `${d}일 남음` : '오늘까지'; };
+const weekTally = () => ({ plays: SAVE.stat.plays, clears: SAVE.stat.clears, cash: SAVE.stat.cash, guests: Object.values(SAVE.guests).reduce((a, b) => a + b, 0) });
+const weekDone = (q, w) => q.key === 'days' ? w.days : Math.max(0, weekTally()[q.key] - w.from[q.key]), weekReady = (q, w) => weekDone(q, w) >= q.need && !w.got.includes(q.key);
+function weekly() {   // from: 이번 주가 시작할 때까지의 횟수. 지난주에 받지 않은 보상은 넣어 주고 late에 적는다
+  const id = weekNow(), w = SAVE.wk; if (w && w.id === id) return w;
+  let late = 0;
+  if (w && w.id < id) { const left = WEEKLY.filter(q => weekReady(q, w)).length, all = !w.all && left + w.got.length === WEEKLY.length; late = left + (all ? WEEK_ALL.ticket : 0); SAVE.tickets += late; if (all) SAVE.shards += WEEK_ALL.shard; }
+  SAVE.wk = { id, from: weekTally(), days: 0, day: '', got: [], all: false, late }; store(); return SAVE.wk;
+}
+const weekDot = () => { const w = weekly(); return WEEKLY.some(q => weekReady(q, w)) || (!w.all && w.got.length === WEEKLY.length); };
+function claimWeek(key) { const w = weekly(), q = WEEKLY.find(x => x.key === key); if (!q || !weekReady(q, w)) return false; w.got.push(key); SAVE.tickets++; store(); return true; }
+function claimWeekAll() { const w = weekly(); if (w.all || w.got.length < WEEKLY.length) return false; w.all = true; SAVE.tickets += WEEK_ALL.ticket; SAVE.shards += WEEK_ALL.shard; store(); return true; }
 const claimable = q => today()[q.key] >= q.need && !today().claimed.includes(q.key);
 function claim(key) {
   const q = QUESTS.find(x => x.key === key);
@@ -1846,9 +1932,9 @@ function pull(times) {
   for (let i = 0; i < times; i++) {
     const r = Math.random(), grade = ++SAVE.pity >= PITY ? 2 : r < GRADES[2].rate ? 2 : r < GRADES[2].rate + GRADES[1].rate ? 1 : 0;
     if (grade === 2) SAVE.pity = 0;
-    const pool = SERIES.filter(s => s.grade === grade).flatMap(s => s.items), it = pool[Math.floor(Math.random() * pool.length)], lv = SAVE.items[it.id] || 0;
-    if (lv >= MAX_LV) { SAVE.wallet += GRADES[grade].back; got.push({ it, back: GRADES[grade].back }); }
-    else { SAVE.items[it.id] = lv + 1; got.push({ it, lv: lv + 1 }); }
+    const pool = SERIES.filter(s => s.grade === grade).flatMap(s => s.items), it = pool[Math.floor(Math.random() * pool.length)], lv = SAVE.items[it.id] || 0, shard = lv ? SHARD[grade] : 0; SAVE.shards += shard;
+    if (lv >= MAX_LV) { SAVE.wallet += GRADES[grade].back; got.push({ it, shard, back: GRADES[grade].back }); }
+    else { SAVE.items[it.id] = lv + 1; got.push({ it, shard, lv: lv + 1 }); }
   }
   changed(); return got;
 }
@@ -1860,7 +1946,7 @@ let S = { mode: 'title', cols: [[], [], []], fx: [], pops: [], shut: [], coins: 
 // ranked: 순위전. 아이템과 집 효과를 모두 끄고 실력만 겨룬다
 // endless: 무한모드. 시간 제한이 없고 서랍이 넘쳐야 끝난다. 손님은 오지 않고, 기록은 따로 남긴다
 function start(ranked = false, at, lesson = !ranked && !best && !SAVE.learned, endless = false) {
-  setSkin();
+  setSkin(); weekly();
   B = bonuses(); if (ranked) for (const k in B) B[k] = 0;
   cache.clear(); $('panel').hidden = true;
   S = { mode: 'play', ranked, endless, calm: 0, quest: ranked || endless ? null : takeAsk(at), cols: [[], [], []], sel: null, home: SAVE.home, score: 0, time: START_TIME + B.start, full: START_TIME + B.start, elapsed: 0,
@@ -2069,7 +2155,7 @@ function end(reason) {
   else { if (!S.ranked) SAVE.normal = Math.max(SAVE.normal, S.score); if (S.score > best) { best = S.score; save('drawer-best', best); } }
   total += S.score; save('drawer-total', total); SAVE.wallet += S.score;
   S.bags = festEarn(S.tidied);
-  const t = today(); if (S.elapsed >= 20) { t.plays++; SAVE.stat.plays++; } if (S.versus && S.versus.result > 0) SAVE.stat.duel++; t.clears += S.clears; t.combo = Math.max(t.combo, S.maxCombo);
+  const t = today(); if (S.elapsed >= 20) { t.plays++; SAVE.stat.plays++; const w = weekly(); if (w.day !== t.date) { w.day = t.date; w.days++; } } if (S.versus && S.versus.result > 0) SAVE.stat.duel++; t.clears += S.clears; t.combo = Math.max(t.combo, S.maxCombo);
   if (S.ranked) { SAVE.rank = Math.max(SAVE.rank, S.score); const w = week(); w.score = Math.max(w.score, S.score); }
   store(); report(); if (S.ranked || S.newBest) syncMe().catch(() => {});   // 기록이 바뀌었으면 순위는 다음에 열 때 다시 읽는다(openedRank)
   if (S.newBest) confetti();
@@ -2877,10 +2963,12 @@ let picked = -1, dragging = null, decoAt = 'things';
 function drawRoom() {
   const { T, floor, wy } = layout(), deco = tab === 'deco', wall = wallNow(), pane = (DECO.win[SAVE.room.win] || DECO.win[0]).p, auto = !SAVE.room.things;
   chrome(wall.c); spread('wall', wall, 0, floor); spread('floor', DECO.floor[SAVE.room.floor] || DECO.floor[0], floor, H - floor); line(`M-60 ${floor}H${W + 60}`, 3);
+  if (SAVE.fix > 0) { const y = SAFE_T + 92; line(`M-60 ${y - 4}` + [0, 1, 2, 3, 4, 5, 6].map(i => `Q${-20 + i * 70} ${y + 18} ${10 + i * 70} ${y}`).join(''), 2.2); for (let i = 0; i < 12; i++) oval(-4 + i * 35, y + (i % 2 ? 11 : 8), 4.6, 5.6, ['#ffd43b', '#ff8db5', '#7cc8ff'][i % 3], 2); }   // 현관 단장: 반짝이는 줄 전구
   const car = PLACES.car.includes(SAVE.room.car) && SAVE.items[SAVE.room.car] ? SAVE.room.car : own('car', 1)[0], asks = deco ? [] : guestsToday().filter(x => !x.done);
   g.save(); g.translate(74, wy); shape(pane, wall.dark ? '#7f8fe0' : '#fff6da', 0); g.save(); g.clip(pathOf(pane));
   if (asks.length) { g.fillStyle = '#c9e8f7'; g.fillRect(-60, 0, 120, 110); tenant(0, 106, 'normal', .92, GUESTS[asks[0].id].me); }
   else { if (car) { g.fillStyle = '#b9b3a6'; g.fillRect(-60, 88, 120, 20); item(car, 0, 70, 76); } line('M0 0V104M-60 52H60', 3); }
+  if (SAVE.fix > 2) { g.fillStyle = '#8fce6a'; g.fillRect(-60, 92, 120, 14); for (let i = 0; i < 7; i++) { const x = -45 + i * 15; line(`M${x} 96V88`, 2, '#4f9a45'); oval(x, 85 - i % 2 * 4, 4.6, 4.6, ['#ff6b6b', '#ffd43b', '#ff8db5', '#fff'][i % 4], 1.8); } }   // 정원 단장: 창밖의 꽃
   g.restore(); line(pane, 3.4);
   if (!deco) { rr(-46, 96, 92, 28, 14, asks.length ? INK : '#fff'); txt(asks.length ? `부탁 ${asks.length}개 ›` : '손님 수첩 ›', 0, 111, 13, asks.length ? SUN : INK); hit(24, wy - 4, 100, 136, () => openPanel('guest')); }
   g.restore();
@@ -2994,7 +3082,7 @@ function pickDeco(i) {
 }
 function renderTitle(t) {
   if (tab === 'deco') return renderDeco();
-  const h = HOMES[SAVE.home], next = HOMES[SAVE.home + 1], cardY = H - NAV_H - 72, T = cardY - 122, floor = T - 44, c = t % 6, yay = c > 1 && c < 2.6;
+  const h = HOMES[SAVE.home], goal = goalNow(), cardY = H - NAV_H - 72, T = cardY - 122, floor = T - 44, c = t % 6, yay = c > 1 && c < 2.6;
   drawRoom(); keepWall(); const ink = wallNow().dark ? '#fff' : INK;
   tenant(150, T, yay ? 'happy' : 'normal', 1.7); cat(262, T, yay ? 'happy' : 'normal', 1.42);
   if (!best) { const tip = ['맨 아래 서랍을 골라 옆줄로!', '같은 서랍 3개면 착착착', '검은 서랍은 옮기면 펑!'][Math.floor(t / 3.5) % 3]; bubble(168, T - 172, tip, 15); }
@@ -3005,8 +3093,8 @@ function renderTitle(t) {
   button(263, T + 27, 64, 58, '#fff', 0); txt('순위전', 295, T + 57, EN ? 14.5 : 16, INK); hit(263, T + 24, 64, 68, () => start(true));
   // 다음 집
   rr(14, cardY, W - 28, 60, 20, '#fff'); hit(14, cardY, W - 28, 60, () => openPanel('house'));
-  house(next ? SAVE.home + 1 : SAVE.home, 44, cardY + 50, .78);
-  if (next) { const left = next.price - SAVE.wallet; txt(`다음 집, ${next.name}`, 74, cardY + 21, 16, INK, 'left'); txt(left > 0 ? `${price(Math.ceil(left / 1e4) * 1e4)} 남음` : '이사할 수 있어요!', W - 30, cardY + 21, 13, left > 0 ? MUTE : '#c93a30', 'right'); gauge(74, cardY + 38, W - 104, 8, SAVE.wallet / next.price, INK); }
+  house(goal && !goal.fix ? SAVE.home + 1 : SAVE.home, 44, cardY + 50, .78);
+  if (goal) { const left = goal.cost - SAVE.wallet; txt(goal.fix ? `다음은 ${goal.name}` : `다음 집, ${goal.name}`, 74, cardY + 21, 16, INK, 'left'); txt(left > 0 ? `${price(Math.ceil(left / 1e4) * 1e4)} 남음` : goal.fix ? '단장할 수 있어요!' : '이사할 수 있어요!', W - 30, cardY + 21, 13, left > 0 ? MUTE : '#c93a30', 'right'); gauge(74, cardY + 38, W - 104, 8, SAVE.wallet / goal.cost, INK); }
   else txt('꿈의 집에 살고 있어요', 74, cardY + 31, 16, INK, 'left');
   // 위쪽: 나, 지갑, 진동
   const y = SAFE_T + 12, px = pillText(W - 14, y + 4, cash(SAVE.wallet));
@@ -3164,8 +3252,8 @@ function renderResult(t) {
   const money = Math.round(S.shown + (S.pot || 0) * (S.score ? Math.min(1, S.shown / S.score) : 1)).toLocaleString(), size = money.length > 10 ? 38 : money.length > 8 ? 42 : 52; txt(money, 24, 80, size, INK, 'left'); font(size, 'left'); const mw = g.measureText(money).width; txt('원', 28 + mw, 87, 25, INK, 'left');
   g.fillStyle = LANE; g.fillRect(26, 116, W - 52, 1.5);
   (S.versus && S.versus.duel && S.versus.duel.bet ? betRows(S.versus) : S.versus ? [['내가 정리한 블럭', `${S.tidied}개`], ['상대가 정리한 블럭', `${S.versus.foe.tidied}개`], ['보낸 공격 / 받은 공격', `${S.versus.sent}번 / ${S.versus.got}번`], ['걸린 시간', longText(S.elapsed)]] : [['정리한 블럭', `${S.tidied.toLocaleString()}개${S.bags ? ` · 복주머니 +${S.bags}` : ''}`], ['가장 긴 콤보', `${S.maxCombo}콤보`], [S.endless ? '버틴 시간' : '정리한 시간', S.endless ? longText(S.elapsed) : `${Math.floor(S.elapsed)}초`], S.endless ? ['가장 오래 버틴 시간', longText(SAVE.endless.time)] : ask ? [`${ask.name}의 부탁`, ask.done ? `완료 +${price(ask.pay)}${ask.bonus ? ' · 뽑기권 1장' : ''}` : `${askShort(ask)} ${ask.n} / ${ask.need}`] : ['그중 늘린 시간', `+${Math.round(S.gained)}초`]]).forEach(([k, v], i) => { txt(k, 26, 134 + i * 24, 15, MUTE, 'left'); txt(v, W - 26, 134 + i * 24, 17, INK, 'right'); });
-  const next = HOMES[SAVE.home + 1]; rr(20, 222, W - 40, 62, 18, GROUND);
-  if (next) { const now = Math.min(1, SAVE.wallet / next.price), was = Math.max(0, Math.min(1, (SAVE.wallet - S.score - (S.pot || 0)) / next.price)); txt(now >= 1 ? `${next.to} 이사할 수 있어요!` : `${next.name}까지 ${Math.floor(now * 100)}%`, 36, 243, 16, INK, 'left'); txt(`+${((now - was) * 100).toFixed(now - was < .1 ? 1 : 0)}%`, W - 36, 243, 14, MUTE, 'right'); gauge(36, 261, W - 72, 9, was + (now - was) * Math.min(1, Math.max(0, (since - 500) / 700)), SUN, '#ddd7ca'); gauge(36, 261, W - 72, 9, was, INK, 'transparent'); }
+  const goal = goalNow(); rr(20, 222, W - 40, 62, 18, GROUND);
+  if (goal) { const now = Math.min(1, SAVE.wallet / goal.cost), was = Math.max(0, Math.min(1, (SAVE.wallet - S.score - (S.pot || 0)) / goal.cost)); txt(now >= 1 ? goal.can : `${goal.name}까지 ${Math.floor(now * 100)}%`, 36, 243, 16, INK, 'left'); txt(`+${((now - was) * 100).toFixed(now - was < .1 ? 1 : 0)}%`, W - 36, 243, 14, MUTE, 'right'); gauge(36, 261, W - 72, 9, was + (now - was) * Math.min(1, Math.max(0, (since - 500) / 700)), SUN, '#ddd7ca'); gauge(36, 261, W - 72, 9, was, INK, 'transparent'); }
   else txt('꿈의 집에 살고 있어요', W / 2, 254, 16, INK);
   button(24, 300, W - 48, 56, SUN, 0); txt('한 판 더', W / 2, 329, 23, INK); txt('쇼핑하러 가기', 76, 390, 16, INK); rr(143, 374, 92, 32, 16, GROUND); txt('자랑하기', 189, 391, 16, INK); txt('홈으로', 291, 390, 16, MUTE); g.restore();
   if (ready()) { hit(24, still + 296, W - 48, 68, again); hit(16, still + 368, 122, 48, () => openPanel('shop')); hit(140, still + 368, 98, 48, openShot); hit(244, still + 368, 96, 48, showRoom); }
@@ -3179,10 +3267,31 @@ function showRoom() { S.mode = 'title'; tab = 'home'; $('panel').hidden = false;
 function openPanel(name) { if (name === 'guest') guestAt = Math.max(0, guestsToday().findIndex(x => !x.done)); if (name === 'home') return showRoom(); B = bonuses(); cache.clear(); S.mode = 'title'; tab = name; $('panel').hidden = false; $('modal').hidden = true; drawPanel(); $('page').scrollTop = 0; openedRank(); }
 function openedRank() { if (tab === 'rank' && online() && (!board || board.error || board.key !== boardKey() || Date.now() - board.at > BOARD_OLD)) refreshBoard(); }   // 5분 안에 다시 열면 그대로 보여 준다. 내 기록이 바뀌었으면 바로 다시 읽는다
 const BOARD_OLD = 300000, boardKey = () => { const w = week(); return JSON.stringify([w.id, w.score, SAVE.rank, SAVE.normal, SAVE.endless.score, SAVE.nick, SAVE.code, SAVE.me]); };
-$('close').onclick = () => { if (tab === 'pal') openPanel(palFrom); else if (tab === 'visit') openPanel('rank'); else showRoom(); beep(200, .05); };
+$('close').onclick = () => { if (tab === 'piece') openPanel('gacha'); else if (tab === 'pal') openPanel(palFrom); else if (tab === 'visit') openPanel('rank'); else showRoom(); beep(200, .05); };
 const TRUCK = `<svg viewBox="0 0 130 108" aria-hidden="true"><g stroke="${K}" stroke-width="4" stroke-linejoin="round"><path d="M84 46H106L122 64V84H84Z" fill="#ff6b6b"/><path d="M92 53H103L112 64H92Z" fill="#fff"/><rect x="8" y="30" width="78" height="54" rx="4" fill="#fffdf5"/><path d="M47 40 66 56H60V72H34V56H28Z" fill="#ffd43b"/><circle cx="30" cy="86" r="10" fill="${K}"/><circle cx="102" cy="86" r="10" fill="${K}"/></g></svg>`;
 const MACHINE = `<svg viewBox="0 0 170 190" aria-hidden="true"><g stroke="${K}" stroke-width="4.500" stroke-linejoin="round"><rect x="28" y="92" width="114" height="88" rx="14" fill="#ff6b6b"/><circle cx="85" cy="62" r="54" fill="#fffdf5"/>${[[58, 82, '#4d96ff'], [84, 92, '#ffd43b'], [111, 80, '#3ecf8e'], [70, 57, '#ff7eb6'], [99, 53, '#a27bff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="14" fill="${c}"/><path d="M${x - 14} ${y}H${x + 14}"/>`).join('')}<rect x="24" y="106" width="122" height="14" rx="7" fill="#ffd43b"/><circle cx="62" cy="146" r="14" fill="#fffdf5"/><path d="M53 146H71"/><rect x="92" y="134" width="36" height="32" rx="8" fill="${K}"/></g></svg>`;
 
+function houseFront(h, n, y) {   // 집의 맨 아래층. 단장할 때마다 현관, 주방, 정원이 차례로 예뻐진다
+  const r = (x, dy, w, hh, c, rx = 3) => `<rect x="${x}" y="${y + dy}" width="${w}" height="${hh}" rx="${rx}" fill="${c}"/>`, o = (x, dy, a, c) => `<circle cx="${x}" cy="${y + dy}" r="${a}" fill="${c}"/>`, p = (d, c = 'none') => `<path transform="translate(0 ${y})" d="${d}" fill="${c}"/>`;
+  const door = n > 0 ? r(48, 24, 40, 50, h.roof, 6) + r(56, 32, 24, 16, '#fff3c4') + o(80, 56, 2.5, '#ffd43b') + p('M38 26Q40 8 68 8T98 26Z', '#fffaf0') + p('M54 10V26M68 8V26M82 10V26') + o(106, 30, 6, '#ffe06a') + p('M106 36V74') + r(44, 70, 48, 7, '#ff8db5') : r(50, 26, 36, 48, '#cfc6b4') + o(79, 52, 2, '#fffaf0');
+  const cook = n > 1 ? r(136, 16, 92, 40, '#ffe28a', 5) + p('M136 16H164Q160 34 138 42ZM228 16H200Q204 34 226 42Z', '#ff6b6b') + r(168, 38, 28, 16, '#4d96ff', 4) + p('M164 42H168M196 42H200M174 32Q170 27 174 22M184 32Q180 27 184 22') + r(130, 54, 104, 8, '#fffaf0') : r(142, 20, 80, 34, '#e9e4d8', 4) + p('M182 20V54');
+  const yard = n > 2 ? r(298, 40, 9, 36, '#c9743a', 1) + o(290, 34, 15, '#3ecf8e') + o(315, 34, 15, '#3ecf8e') + o(302, 21, 17, '#58d68f') + o(292, 32, 3, '#ff6b6b') + o(312, 24, 3, '#ff6b6b') + o(318, 38, 3, '#ff6b6b') + [250, 264, 278, 326, 340].map(x => p(`M${x - 5} 76V58L${x} 52 ${x + 5} 58V76Z`, '#fffaf0')).join('') : '';
+  const lawn = n > 2 ? r(4, 74, 352, 20, '#8fce6a', 8) + [18, 34, 116, 132, 148, 164, 198, 214, 232, 262, 284, 322, 342].map((x, i) => o(x, 82 + i % 2 * 4, 4, ['#ff6b6b', '#ffd43b', '#ff8db5', '#fff'][i % 4])).join('') : r(4, 74, 352, 20, '#ddd3bd', 8);
+  return `<g stroke="${K}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${r(12, 0, 336, 76, h.wall, 0)}${door}${cook}${lawn}${yard}</g>`;
+}
+const fixPic = (h, n, done) => `<svg viewBox="${['34 2 82 82', '134 -4 96 82', '246 0 104 96'][n]}" width="52" height="52" style="flex:0 0 52px;border-radius:12px" aria-hidden="true">${houseFront(h, done ? 3 : 0, 0)}</svg>`;
+function fixBox() {
+  const h = HOMES[SAVE.home], n = SAVE.fix;
+  return `<div class="set dark"><b>${h.name} 단장<span>${n} / ${FIX.length}</span></b><div class="segs">${FIX.map((x, i) => `<i class="${i < n ? 'y' : ''}"></i>`).join('')}</div><div class="fx y">${n < FIX.length ? '단장하면 집이 예뻐지고, 쓴 돈만큼 이사 값이 싸져요.' : nextHome() ? '단장을 모두 끝냈어요. 이제 이사할 수 있어요!' : '더 손볼 곳이 없는 완벽한 집이에요!'}</div></div>`
+    + FIX.map((x, i) => `<div class="row" style="${i > n ? 'opacity:.55' : ''}">${fixPic(h, i, true)}<p style="flex:1;min-width:0;margin:0;font-size:15.5px">${fixName(i)}<span>정리 수익 ${pct(homeBonus(i + 1))} · 뽑기권 ${FIX_GIFT}장</span></p><button class="btn" data-act="fix" ${i === n && SAVE.wallet >= fixCost(i) ? '' : 'disabled'}>${i < n ? '완료' : price(fixCost(i))}</button></div>`).join('');
+}
+function askFix() {
+  const n = SAVE.fix; if (n >= FIX.length || SAVE.wallet < fixCost()) return; const h = HOMES[SAVE.home], big = done => fixPic(h, n, done).replace('width="52" height="52" style="flex:0 0 52px;border-radius:12px"', 'width="150" height="150" style="display:block;margin:0 auto 10px;border-radius:22px"');
+  modal(`<h4>${fixName(n)}할까요?</h4>${big(false)}${won(SAVE.wallet)} → ${won(SAVE.wallet - fixCost())}`, [['단장할게요', () => {
+    if (!buyFix()) return; const y = $('page').scrollTop; refresh(); $('page').scrollTop = y; fanfare();
+    modal(`<h4>${fixName(n)} 완료!</h4>${big(true)}뽑기권 ${FIX_GIFT}장을 받았어요.`, [['좋아요', null]]);
+  }, 'red'], ['다음에', null, 'white']]);
+}
 function houseView() {   // 집을 반으로 자른 단면. 가구가 있는 방만 층층이 쌓여서, 모을수록 집이 높아진다
   const h = HOMES[SAVE.home], furn = SERIES.filter(s => !s.wear), open = furn.filter(s => setCount(s)), rest = furn.filter(s => !setCount(s));
   while (rest.length && (open.length < 4 || open.length % 2)) open.push(rest.shift());
@@ -3190,7 +3299,7 @@ function houseView() {   // 집을 반으로 자른 단면. 가구가 있는 방
     const x = 12 + (i % 2) * 168, y = 58 + (i >> 1) * 100, n = setCount(s);
     return `<g transform="translate(${x} ${y})"><rect width="168" height="100" fill="${n ? s.color : '#e9e4d8'}" stroke="${K}" stroke-width="4"/><path d="M2 85H166V98H2Z" fill="${h.wall}"/><path d="M2 85H166" stroke="${K}" stroke-width="3"/><text x="9" y="19" font-size="13" fill="${K}">${s.name}</text><text x="160" y="19" text-anchor="end" font-size="13" fill="${K}">${n === SET_FULL ? '★' : n + '/6'}</text>${s.items.map((it, j) => `<svg x="${j < 3 ? 17 + j * 46 : 6 + (j - 3) * 54}" y="${j < 3 ? 22 : 49}" width="${j < 3 ? 32 : 42}" height="${j < 3 ? 32 : 42}" viewBox="-25 -25 50 50" ${SAVE.items[it.id] ? '' : 'opacity=".1"'}><g stroke="${K}" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round">${ART[it.id]}</g></svg>`).join('')}</g>`;
   }).join('');
-  return `<svg id="house" viewBox="0 0 360 ${64 + open.length / 2 * 100}" role="img" aria-label="${h.name}"><path d="M4 58 60 6H300L356 58Z" fill="${h.roof}" stroke="${K}" stroke-width="4.500" stroke-linejoin="round"/><text x="180" y="42" text-anchor="middle" font-size="25" fill="#fff" stroke="${K}" stroke-width="6" paint-order="stroke" stroke-linejoin="round">${h.name}</text>${rooms}</svg>${rest.length ? `<p class="note" style="text-align:center">아직 못 연 방이 ${rest.length}개 있어요</p>` : ''}`;
+  return `<svg id="house" viewBox="0 0 360 ${64 + open.length / 2 * 100 + 92}" role="img" aria-label="${h.name}"><path d="M4 58 60 6H300L356 58Z" fill="${h.roof}" stroke="${K}" stroke-width="4.500" stroke-linejoin="round"/><text x="180" y="42" text-anchor="middle" font-size="25" fill="#fff" stroke="${K}" stroke-width="6" paint-order="stroke" stroke-linejoin="round">${h.name}</text>${rooms}${houseFront(h, SAVE.fix, 58 + open.length / 2 * 100)}</svg>${rest.length ? `<p class="note" style="text-align:center">아직 못 연 방이 ${rest.length}개 있어요</p>` : ''}`;
 }
 // 화면 상태와 작은 조각들
 let shopAt = 0, bookAt = 'all', partAt = 'sex', cheer = 0;
@@ -3207,10 +3316,10 @@ const card = (it, extra = '', i = 0) => { const lv = SAVE.items[it.id], g = grad
 const setBox = s => { const n = setCount(s), st = setStage(s); return `<div class="set dark"><b>${s.name} 세트<span>${n} / 6</span></b><div class="segs">${s.items.map((it, i) => `<i class="${i < n ? 'y' : ''}"></i>`).join('')}</div>${[1, 2].map(k => `<div class="fx${st >= k ? ' y' : ''}"><span>${k === 1 ? SET_HALF : SET_FULL}개</span>${optText(setOpt(s, k))}${st === k ? ' 적용 중' : ''}</div>`).join('')}</div>`; };
 function drawPanel() {
   setSkin();
-  const sub = tab === 'me' || tab === 'house' || tab === 'guest' || tab === 'fest' || tab === 'goal' || tab === 'mail', far = tab === 'pal' || tab === 'visit'; $('panel').classList.toggle('room', tab === 'home' || tab === 'deco'); $('panel').classList.toggle('deco', tab === 'deco'); $('close').hidden = !sub && !far; if (tab !== 'home' && tab !== 'deco') chrome(GROUND); $('panel').style.setProperty('--wall', HOMES[SAVE.home].wall);
-  $('title').textContent = tab === 'mail' ? '우편함' : tab === 'goal' ? '업적' : tab === 'pal' ? '우정 상점' : tab === 'visit' ? '프로필' : tab === 'fest' ? (festNow() || FESTS[0]).name : tab === 'guest' ? '오늘의 손님' : tab === 'me' ? '내 캐릭터' : tab === 'house' ? (SAVE.nick ? SAVE.nick + '의 집' : '내 집') : TABS[tab]; $('wallet').hidden = tab === 'visit'; $('wallet').innerHTML = tab === 'pal' ? heartIcon + SAVE.pal.p.toLocaleString() + 'p' : coinIcon + cash(SAVE.wallet); $('tickets').innerHTML = ticketIcon + SAVE.tickets;
+  const sub = tab === 'me' || tab === 'house' || tab === 'guest' || tab === 'fest' || tab === 'goal' || tab === 'mail', far = tab === 'pal' || tab === 'visit' || tab === 'piece'; $('panel').classList.toggle('room', tab === 'home' || tab === 'deco'); $('panel').classList.toggle('deco', tab === 'deco'); $('close').hidden = !sub && !far; if (tab !== 'home' && tab !== 'deco') chrome(GROUND); $('panel').style.setProperty('--wall', HOMES[SAVE.home].wall);
+  $('title').textContent = tab === 'piece' ? '뽑기 조각' : tab === 'mail' ? '우편함' : tab === 'goal' ? '업적' : tab === 'pal' ? '우정 상점' : tab === 'visit' ? '프로필' : tab === 'fest' ? (festNow() || FESTS[0]).name : tab === 'guest' ? '오늘의 손님' : tab === 'me' ? '내 캐릭터' : tab === 'house' ? (SAVE.nick ? SAVE.nick + '의 집' : '내 집') : TABS[tab]; $('wallet').hidden = tab === 'visit'; $('wallet').innerHTML = tab === 'piece' ? shardIcon + SAVE.shards.toLocaleString() : tab === 'pal' ? heartIcon + SAVE.pal.p.toLocaleString() + 'p' : coinIcon + cash(SAVE.wallet); $('tickets').innerHTML = ticketIcon + SAVE.tickets;
   $('tickets').hidden = tab !== 'gacha';
-  $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab || (sub && k === 'home') || (far && k === (tab === 'pal' && palFrom === 'shop' ? 'shop' : 'rank'))}" class="${(k === 'gacha' && (SAVE.tickets || QUESTS.some(claimable))) || (k === 'rank' && week() && SAVE.lastWeek) || (k === 'home' && tab !== 'mail' && mailCount()) ? 'dot' : ''}"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="${NAV[k]}"/></svg>${n}</button>`).join('');
+  $('tabs').innerHTML = Object.entries(TABS).map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${k === tab || (sub && k === 'home') || (far && k === (tab === 'piece' ? 'gacha' : tab === 'pal' && palFrom === 'shop' ? 'shop' : 'rank'))}" class="${(k === 'gacha' && (SAVE.tickets || QUESTS.some(claimable) || weekDot())) || (k === 'rank' && week() && SAVE.lastWeek) || (k === 'home' && tab !== 'mail' && mailCount()) ? 'dot' : ''}"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="${NAV[k]}"/></svg>${n}</button>`).join('');
   const next = HOMES[SAVE.home + 1], owned = Object.keys(SAVE.items).filter(id => ITEMS[id] && !ITEMS[id].fest).length, page = $('page');
   if (tab === 'home') { page.innerHTML = ''; return; }
   if (tab === 'deco') { const y = page.scrollTop; drawDeco(page); page.scrollTop = y; return; }
@@ -3219,11 +3328,13 @@ function drawPanel() {
   if (tab === 'goal') drawGoals(page);
   if (tab === 'mail') drawMail(page);
   if (tab === 'pal') drawPal(page);
+  if (tab === 'piece') drawPiece(page);
   if (tab === 'visit') drawVisit(page);
   if (tab === 'house') {
-    const list = Object.entries(B).filter(([, v]) => v > 0).map(e => `<li>${optText(e)}</li>`).join(''), short = next && SAVE.wallet < next.price;
+    const list = Object.entries(B).filter(([, v]) => v > 0).map(e => `<li>${optText(e)}</li>`).join(''), done = SAVE.fix >= FIX.length, short = next && (!done || SAVE.wallet < moveCost());
     page.innerHTML = `<canvas id="me" width="360" height="276"></canvas>${houseView()}<button class="btn white dress" data-act="dress">캐릭터 꾸미기</button>
-      <div class="move">${next ? `<div><p>다음 집은 ${next.name}<small>정리 수익 ${pct(HOMES[SAVE.home].bonus)} → ${pct(next.bonus)}</small></p><button class="btn red" data-act="move" ${short ? 'disabled' : ''}>${short ? price(next.price) : '이사 가기'}</button></div>${bar(SAVE.wallet / next.price, '#ff6b6b')}` : '<div><p>더 이사 갈 곳이 없는 최고의 집이에요!</p></div>'}</div>
+      <h3>집 단장<small>하나마다 뽑기권 ${FIX_GIFT}장</small></h3>${fixBox()}
+      ${next ? `<div class="move"><div><p>다음 집은 ${next.name}<small>정리 수익 ${pct(homeBonus())} → ${pct(next.bonus)}</small></p><button class="btn red" data-act="move" ${short ? 'disabled' : ''}>${short ? price(moveCost()) : '이사 가기'}</button></div>${done ? bar(SAVE.wallet / moveCost(), '#ff6b6b') : '<p class="note">단장 3개를 끝내면 이사할 수 있어요.</p>'}</div>` : '<div class="move"><div><p>더 이사 갈 곳이 없는 최고의 집이에요!</p></div></div>'}
       <h3>지금 받는 효과</h3>${list ? `<ul class="chips">${list}</ul>` : '<p class="note">아직 없어요. 상점에서 첫 가구를 사보세요.</p>'}`;
   }
   if (tab === 'me') {
@@ -3244,6 +3355,8 @@ function drawPanel() {
     const d = today(), left = TICKET_DAILY - d.bought;
     page.innerHTML = `<div class="hero">${MACHINE}<div class="count">${PITY - SAVE.pity}번 안에 전설 확정</div><div class="pulls"><button class="btn red" data-pull="1" ${SAVE.tickets < 1 ? 'disabled' : ''}>1번 뽑기</button><button class="btn" data-pull="10" ${SAVE.tickets < 10 ? 'disabled' : ''}>10번 뽑기</button></div></div>
       <h3>오늘의 퀘스트<small>하나마다 뽑기권 1장</small></h3>${QUESTS.map(q => `<div class="row"><div>${q.name} <small>${Math.min(d[q.key], q.need)}/${q.need}</small>${bar(d[q.key] / q.need, '#3ecf8e')}</div><button class="btn" data-claim="${q.key}" ${claimable(q) ? '' : 'disabled'}>${d.claimed.includes(q.key) ? '받았어요' : claimable(q) ? '받기' : '진행 중'}</button></div>`).join('')}
+      ${weekBox()}
+      <h3>뽑기 조각</h3><div class="row"><p>조각 ${SAVE.shards.toLocaleString()}개<span>같은 아이템이 또 나오면 모여요</span></p><button class="btn" data-act="piece">골라 받기</button></div>
       <h3>뽑기권 구하기</h3><div class="row"><p>번 돈으로 사기<span>오늘 ${left}장 남음</span></p><button class="btn" data-act="ticket" ${left && SAVE.wallet >= TICKET_PRICE ? '' : 'disabled'}>${price(TICKET_PRICE)}</button></div><div class="row"><p>뽑기권 충전<span>나중에 열려요</span></p><button class="btn" disabled>준비 중</button></div>
       <h3>나올 확률</h3><table class="rates">${GRADES.map((x, i) => { const pool = GACHA.filter(s => s.grade === i), n = pool.length * 6; return `<tr><td><span class="grade" style="--g:${x.color}">${x.name}</span></td><td>${pool.map(s => s.name).join(', ')}</td><td>${trim(x.rate * 100)}%<br><small>각 ${+(x.rate * 100 / n).toFixed(3)}%</small></td></tr>`; }).join('')}</table>
       <p class="note">같은 아이템이 또 나오면 레벨이 올라 효과가 커져요. Lv.${MAX_LV}를 넘으면 ${GRADES.map(x => `${x.name} ${price(x.back)}`).join(', ')}을 돌려받아요.</p>`;
@@ -3251,6 +3364,26 @@ function drawPanel() {
   if (tab === 'rank') drawRank(page);
   if (tab === 'book') page.innerHTML = chips('book', [['all', '전체'], ['shop', '상점'], ...GRADES.map((g, i) => [String(i), g.name])], bookAt) + `<div class="set"><b>모은 아이템<span>${owned} / ${TOTAL}</span></b>${bar(owned / TOTAL, '#ffd43b')}</div>` + SERIES.filter(s => bookAt === 'all' || (bookAt === 'shop' ? s.grade === undefined : String(s.grade) === bookAt)).map(s => { const g = gradeOf(s); return `<h3><span>${s.name} <span class="grade" style="--g:${g.color}">${g.name}</span></span><small>${setCount(s)}/6</small></h3><div class="grid">${s.items.map(it => card(it)).join('')}</div>`; }).join('');
   const on = page.querySelector('.chipbar [aria-pressed=true]'); if (on) on.parentNode.scrollLeft = on.offsetLeft - 90;
+}
+function weekBox() {
+  const w = weekly(), n = w.got.length, full = n === WEEKLY.length;
+  return `<h3>이번 주 목표<small>${weekLeft()}</small></h3><div class="set dark"><b>목표 도장<span>${n} / ${WEEKLY.length}</span></b><div class="segs">${WEEKLY.map((q, i) => `<i class="${i < n ? 'y' : ''}"></i>`).join('')}</div><div class="fx y">다 채우면 뽑기권 ${WEEK_ALL.ticket}장, 조각 ${WEEK_ALL.shard}개</div><button class="btn red" data-act="weekall" style="width:100%;margin-top:10px" ${full && !w.all ? '' : 'disabled'}>${w.all ? '모두 받았어요' : '한꺼번에 받기'}</button></div>${WEEKLY.map(q => { const d = Math.min(q.need, weekDone(q, w)); return `<div class="row"><div>${q.name} <small>${d}/${q.need}</small>${bar(d / q.need, '#4d96ff')}</div><button class="btn" data-week="${q.key}" ${weekReady(q, w) ? '' : 'disabled'}>${w.got.includes(q.key) ? '받았어요' : weekReady(q, w) ? '받기' : '진행 중'}</button></div>`; }).join('')}${w.late ? `<p class="note">지난주에 안 받은 뽑기권 ${w.late}장을 넣어 드렸어요.</p>` : ''}`;
+}
+// ---- 뽑기 조각으로 골라 받기 ----
+const shardIcon = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-10 8-2 3 10H-4L-9-1Z" fill="#a27bff" stroke="${K}" stroke-width="1.800" stroke-linejoin="round"/><path d="M0-10-1 1M-9-1-1 1 8-2M-1 1 3 10" fill="none" stroke="${K}" stroke-width="1.400"/></svg>`;
+function drawPiece(page) {
+  page.innerHTML = `<div class="set"><b>원하는 것을 골라요</b><div class="on">이미 가진 것은 레벨이 1 올라요.</div></div>` + [2, 1, 0].map(gr => `<h3><span class="grade" style="--g:${GRADES[gr].color}">${GRADES[gr].name}</span><small>조각 ${SHARD_COST[gr]}개</small></h3><div class="grid">${GACHA.filter(s => s.grade === gr).flatMap(s => s.items).map(it => { const lv = SAVE.items[it.id] || 0; return card(it, `<span class="tag">${lv >= MAX_LV ? '최고' : lv ? 'Lv.' + lv : 'NEW'}</span>`).replace('data-item', 'data-piece'); }).join('')}</div>`).join('') + `<p class="note">뽑기에서 이미 가진 것이 나오면 희귀 ${SHARD[0]}개, 영웅 ${SHARD[1]}개, 전설 ${SHARD[2]}개를 받아요.</p>`;
+}
+function usePiece(id) {
+  const it = ITEMS[id], lv = SAVE.items[id] || 0; if (!it || it.grade === undefined || lv >= MAX_LV || SAVE.shards < SHARD_COST[it.grade]) return false;
+  SAVE.shards -= SHARD_COST[it.grade]; SAVE.items[id] = lv + 1; changed(); return true;
+}
+function askPiece(id) {
+  const it = ITEMS[id], s = SERIES[it.series], lv = SAVE.items[id] || 0, cost = SHARD_COST[it.grade], left = SAVE.shards - cost, top = lv >= MAX_LV, was = setStage(s);
+  modal(`<h4>${it.name}</h4><div class="card big" style="--c:${s.color}">${art(id)}</div>${top ? '이미 최고 레벨이에요.' : `${optText(optOf(it, lv + 1))}<br>${left >= 0 ? `조각 ${SAVE.shards.toLocaleString()}개 → ${left.toLocaleString()}개` : `조각이 ${(-left).toLocaleString()}개 더 필요해요.`}`}`, [...(top || left < 0 ? [] : [[lv ? '레벨 올리기' : '이걸로 받기', () => {
+    if (!usePiece(id)) return; const y = $('page').scrollTop; refresh(); $('page').scrollTop = y; fanfare();
+    modal(`<h4>${lv ? `레벨 ${lv + 1}이 됐어요!` : `${it.name} 받았어요!`}</h4><div class="card big" style="--c:${s.color}">${art(id)}</div>${setStage(s) > was ? setBox(s) : ''}`, [['좋아요', null]]);
+  }, 'red']]), ['닫기', null, 'white']]);
 }
 let guestAt = 0;
 const heartIcon = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 9Q-13-1-9-7-4-11 0-5 4-11 9-7 13-1 0 9Z" fill="#ff6f91" stroke="${K}" stroke-width="1.800" stroke-linejoin="round"/></svg>`;
@@ -3742,14 +3875,14 @@ function duelFinish(d, result) {
   if (d.final) return; d.snap = d.snap || duelSnap(); d.final = true; S.frozen = false; S.mode = 'play'; S.hold = 0; end(result > 0 ? 'win' : result < 0 ? 'lose' : 'draw');
 }
 // ---- 친구 집 구경: 순위에 참여한 사람은 방 모습을 서버에 올려 두고, 친구가 그 기록으로 방을 그려 본다 ----
-const homeCard = () => JSON.stringify({ h: SAVE.home, w: SAVE.room.wall, f: SAVE.room.floor, n: SAVE.room.win, c: SAVE.items[SAVE.room.car] ? SAVE.room.car : own('car', 1)[0] || '', t: titleNow() ? SAVE.title : '', i: ownItems(), th: thingsNow().slice(0, THINGS_MAX + 1).map(([id, x, y]) => [id, Math.round(x), Math.round(y)]) });
+const homeCard = () => JSON.stringify({ h: SAVE.home, ...(SAVE.fix ? { x: SAVE.fix } : {}), w: SAVE.room.wall, f: SAVE.room.floor, n: SAVE.room.win, c: SAVE.items[SAVE.room.car] ? SAVE.room.car : own('car', 1)[0] || '', t: titleNow() ? SAVE.title : '', i: ownItems(), th: thingsNow().slice(0, THINGS_MAX + 1).map(([id, x, y]) => [id, Math.round(x), Math.round(y)]) });
 async function sendHome(a) {
   const d = homeCard(), key = a.uid + d; if (key === SAVE.homeSent) return;
   try { await store1('/homes/' + a.uid, { fields: { d: str(d) } }, 'PATCH', a.id); SAVE.homeSent = key; store(); } catch (e) { if (e.status !== 403) throw e; }   // 서버에 새 규칙이 아직 없다
 }
 function readHome(text) {   // 아는 값만 골라 담는다
   const x = JSON.parse(text), pick = (v, list) => Number.isInteger(v) && list[v] ? v : 0, has = id => typeof id === 'string' && Object.hasOwn(ITEMS, id);
-  return { home: pick(x.h, HOMES), wall: pick(x.w, DECO.wall), floor: pick(x.f, DECO.floor), win: pick(x.n, DECO.win), car: has(x.c) ? x.c : '', title: (goalOf(x.t) || {}).title || '', count: count(x.i, TOTAL), things: (Array.isArray(x.th) ? x.th : []).filter(t => Array.isArray(t) && (t[0] === 'shelf' || has(t[0])) && t.slice(1).every(Number.isFinite)).slice(0, THINGS_MAX + 1) };
+  return { home: pick(x.h, HOMES), fix: Math.min(FIX.length, count(x.x)), wall: pick(x.w, DECO.wall), floor: pick(x.f, DECO.floor), win: pick(x.n, DECO.win), car: has(x.c) ? x.c : '', title: (goalOf(x.t) || {}).title || '', count: count(x.i, TOTAL), things: (Array.isArray(x.th) ? x.th : []).filter(t => Array.isArray(t) && (t[0] === 'shelf' || has(t[0])) && t.slice(1).every(Number.isFinite)).slice(0, THINGS_MAX + 1) };
 }
 const findPlayer = uid => [board, board && board.week, ...Object.values(board && board.modes || {})].flatMap(x => x ? [...(x.top || []), ...(x.friends || [])] : []).find(x => x.uid === uid);
 let visit = null;   // { p: 사람, mine, h: 집, pic: 그림, best: 모드별 최고, state }
@@ -3767,9 +3900,9 @@ async function openVisit(uid) {   // 프로필: 시상대나 순위에서 사람
   redo();
 }
 function friendRoom({ p, h }) {   // 내 방을 그리는 그림을 그대로 쓰려고, 그리는 동안만 친구의 집으로 바꿔 둔다. 이 사이에는 저장하지 않는다
-  const keep = { home: SAVE.home, room: SAVE.room, items: SAVE.items, nick: SAVE.nick, me: SAVE.me }, t = tab, at = picked;
+  const keep = { home: SAVE.home, fix: SAVE.fix, room: SAVE.room, items: SAVE.items, nick: SAVE.nick, me: SAVE.me }, t = tab, at = picked;
   try {
-    Object.assign(SAVE, { home: h.home, nick: p.nick, me: p.me, items: Object.fromEntries([...h.things.map(x => x[0]), h.car].filter(id => id && id !== 'shelf').map(id => [id, 1])), room: { wall: h.wall, floor: h.floor, win: h.win, own: [], things: h.things.length ? h.things : null, car: h.car } });
+    Object.assign(SAVE, { home: h.home, fix: h.fix, nick: p.nick, me: p.me, items: Object.fromEntries([...h.things.map(x => x[0]), h.car].filter(id => id && id !== 'shelf').map(id => [id, 1])), room: { wall: h.wall, floor: h.floor, win: h.win, own: [], things: h.things.length ? h.things : null, car: h.car } });
     tab = 'deco'; picked = -1; return roomPhoto().toDataURL('image/png');
   } finally { Object.assign(SAVE, keep); tab = t; picked = at; chrome(GROUND); }
 }
@@ -3873,7 +4006,7 @@ function refresh() { drawPanel(); const w = $('wallet'); w.classList.remove('bum
 function fanfare() { [523, 659, 784, 1046].forEach((f, i) => beep(f, .16, i * .1)); }
 const giftName = x => x.ticket ? `뽑기권 ${x.ticket}장` : price(x.money);
 // ---- 기록 보관: 기록을 글자 코드로 바꿔 두면 휴대폰을 바꾸거나 기록이 지워져도 되돌릴 수 있다. 순위 계정은 코드에 넣지 않는다 ----
-const KEEP = ['looks', 'skin', 'skins', 'pal', 'goals', 'title', 'stat', 'fest', 'wallet', 'home', 'items', 'pity', 'tickets', 'rank', 'normal', 'endless', 'room', 'guests', 'att', 'me', 'hairOf', 'nick', 'learned', 'tips', 'friends', 'mailGot', 'rename', 'blocked'];
+const KEEP = ['looks', 'skin', 'skins', 'pal', 'goals', 'title', 'stat', 'fest', 'wallet', 'home', 'items', 'pity', 'tickets', 'rank', 'normal', 'endless', 'room', 'guests', 'att', 'me', 'hairOf', 'nick', 'learned', 'tips', 'friends', 'mailGot', 'rename', 'blocked', 'fix', 'wk', 'shards'];
 const sumOf = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
 function keepCode() {
   const bytes = new TextEncoder().encode(JSON.stringify({ ...Object.fromEntries(KEEP.map(k => [k, SAVE[k]])), best, total }));
@@ -3882,6 +4015,7 @@ function keepCode() {
 }
 const count = (v, max = 1e15) => Number.isFinite(v) && v >= 0 ? Math.min(max, Math.floor(v)) : 0;
 const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const wkOf = v => isMap(v) && Number.isInteger(v.id) && isMap(v.from) ? { id: v.id, from: Object.fromEntries(['plays', 'clears', 'cash', 'guests'].map(k => [k, count(v.from[k])])), days: count(v.days, 7), day: typeof v.day === 'string' ? v.day.slice(0, 10) : '', got: Array.isArray(v.got) ? WEEKLY.map(q => q.key).filter(k => v.got.includes(k)) : [], all: !!v.all, late: count(v.late, 20) } : null;
 function readKeep(text) {   // 잘린 코드나 고친 코드는 받지 않고, 아는 값만 골라 담는다
   const m = text.replace(/\s/g, '').match(/JGOD1\.([\w-]+)\.([0-9a-z]+)/); if (!m || sumOf(m[1]) !== m[2]) return null;
   try {
@@ -3891,12 +4025,14 @@ function readKeep(text) {   // 잘린 코드나 고친 코드는 받지 않고, 
     const deco = k => Number.isInteger(r[k]) && DECO[k][r[k]] ? r[k] : 0;
     const pal = isMap(x.pal) ? x.pal : {}, stat = isMap(x.stat) ? x.stat : {}, goals = Array.isArray(x.goals) ? GOALS.map(q => q.id).filter(id => x.goals.includes(id)) : [];
     const skins = Array.isArray(x.skins) ? [...new Set(x.skins.filter(i => Number.isInteger(i) && i > 0 && THEMES[i]))] : [];
+    const items = Object.fromEntries(Object.entries(x.items).filter(([id, lv]) => Object.hasOwn(ITEMS, id) && count(lv, 99)).map(([id, lv]) => [id, count(lv, 99)]));
     return {
+      fix: Math.min(FIX.length, count(x.fix)), wk: wkOf(x.wk), shards: Number.isFinite(x.shards) ? count(x.shards, 1e7) : dupShards(items),
       skins, skin: skins.includes(x.skin) ? x.skin : 0,
       looks: Array.isArray(x.looks) ? [...new Set(x.looks.filter(v => { const m = typeof v === 'string' && v.match(/^([a-z]+)(\d+)$/); return m && Object.hasOwn(LOOK_PRICE, m[1]) && lookPrice(m[1], Number(m[2])) > 0; }))] : [],
       pal: { p: count(pal.p, 1e7), day: count(pal.day, 1e6), got: count(pal.got, PAL_DAILY) }, goals, title: goals.includes(x.title) ? x.title : '', stat: Object.fromEntries(Object.keys(NEW_STAT).map(k => [k, count(stat[k])])),
       fest: isMap(x.fest) && FESTS.some(f => f.id === x.fest.id) ? { id: x.fest.id, n: count(x.fest.n, 99999) } : null, wallet: count(x.wallet), home: Number(x.home), pity: count(x.pity, 999), tickets: count(x.tickets, 99999), rank: count(x.rank), normal: count(x.normal), best: count(x.best), total: count(x.total),
-      items: Object.fromEntries(Object.entries(x.items).filter(([id, lv]) => Object.hasOwn(ITEMS, id) && count(lv, 99)).map(([id, lv]) => [id, count(lv, 99)])),
+      items,
       endless: { score: count(e.score), time: Number.isFinite(e.time) ? Math.max(0, e.time) : 0 },
       room: { wall: deco('wall'), floor: deco('floor'), win: deco('win'), own, things: Array.isArray(r.things) ? r.things.filter(t => Array.isArray(t) && (t[0] === 'shelf' || Object.hasOwn(ITEMS, t[0])) && t.slice(1).every(Number.isFinite)) : null, car: Object.hasOwn(ITEMS, r.car) ? r.car : '' },
       guests: Object.fromEntries(Object.entries(isMap(x.guests) ? x.guests : {}).filter(([id, n]) => /^\d+$/.test(id) && GUESTS[id] && count(n)).map(([id, n]) => [id, count(n)])),
@@ -3931,12 +4067,12 @@ function loadKeep() {
 }
 // ---- 구글 계정 연결과 서버 저장: 지금 쓰는 익명 계정에 구글을 이어 붙여서 아이디(uid)가 바뀌지 않는다. 기록은 /saves/{uid}에 한 벌만 둔다 ----
 // n: 저장한 횟수. 서버 규칙이 1씩만 늘어나게 막아서, 두 기기가 서로의 기록을 모르고 덮어쓰지 못한다. dev: 마지막에 저장한 기기
-const CLOUD_V = 2, IDT = 'https://identitytoolkit.googleapis.com/v1/accounts', readBox = k => { try { const v = JSON.parse(localStorage.getItem(k)); return isMap(v) ? v : null; } catch (e) { return null; } };
+const CLOUD_V = 3, IDT = 'https://identitytoolkit.googleapis.com/v1/accounts', readBox = k => { try { const v = JSON.parse(localStorage.getItem(k)); return isMap(v) ? v : null; } catch (e) { return null; } };
 const authNow = () => { const a = readBox('drawer-auth'); return a && a.project === FB.project ? a : null; }, linked = () => !!(authNow() || {}).google, lostLink = () => !!(authNow() || {}).lost;
 const G_LOGO = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="vertical-align:-4px;margin-right:8px"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24s.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 let link = readBox('drawer-cloud'), cloudJob = false, cloudOk = false, cloudHold = false, cloudAsk = false, cloudAt = -99, cloudOff = 0, cloudHid = 0, loginBusy = false;   // cloudOk: 이번에 켠 뒤로 서버 기록과 견주어 보았다. cloudHold: 고르기를 미뤄서 다시 켤 때까지 저장을 쉰다
 const keepLink = () => save('drawer-cloud', JSON.stringify(link));
-const markOf = s => sumOf(JSON.stringify([...KEEP.filter(k => k === 'rename' ? s.rename : k === 'blocked' ? s.blocked.length : true).map(k => k === 'pal' ? s.pal.p : k === 'fest' ? (s.fest && s.fest.n ? s.fest : null) : s[k]), s.best, s.total])), markNow = () => markOf({ ...SAVE, best, total });   // 날짜만 바뀐 것은 달라진 것으로 치지 않는다
+const markOf = s => sumOf(JSON.stringify([...KEEP.filter(k => k === 'fix' || k === 'wk' || k === 'shards' ? false : k === 'rename' ? s.rename : k === 'blocked' ? s.blocked.length : true).map(k => k === 'pal' ? s.pal.p : k === 'fest' ? (s.fest && s.fest.n ? s.fest : null) : s[k]), s.best, s.total])), markNow = () => markOf({ ...SAVE, best, total });   // 날짜만 바뀐 것은 달라진 것으로 치지 않는다. 단장, 주간 목표, 조각은 돈이나 아이템과 늘 함께 바뀌어서 뺐다(새 버전으로 바뀐 것만으로 달라 보이지 않게)
 const cloudMore = () => JSON.stringify({ asked: SAVE.asked, palGot: SAVE.palGot, palSent: SAVE.palSent, day: SAVE.day, week: SAVE.week, lastWeek: SAVE.lastWeek, weeks: SAVE.weeks });
 const isNew = () => !best && !total && !SAVE.wallet && !SAVE.home && !Object.keys(SAVE.items).length;
 const canAsk = () => S.mode === 'title' && !duel && $('modal').hidden && !$('panel').hidden && performance.now() - BORN > SPLASH + 300;
@@ -4130,8 +4266,8 @@ function askLogout() {
   }, 'red'], ['취소', null, 'white']]);
 }
 function welcomeBack() {   // 오랜만에 온 사람에게 뽑기권 1장과 다음 목표를 보여 준다. 선물은 창을 띄울 때 이미 들어가 있어 놓칠 수 없다
-  const n = SAVE.away, next = HOMES[SAVE.home + 1], left = next ? next.price - SAVE.wallet : 0; SAVE.away = 0; SAVE.tickets++; store(); fanfare();
-  modal(`<h4>${n}일 만이에요, 반가워요!</h4>돈도 집도 그대로 있어요.<br>반가운 마음으로 <b>뽑기권 1장</b>을 드렸어요.${next ? `<p>${left > 0 ? `다음 집 ${next.name}까지 ${price(Math.ceil(left / 1e4) * 1e4)} 남았어요.` : `이제 다음 집, ${next.name}에 이사 갈 수 있어요!`}</p>` : ''}`, [['좋아요', null]]);
+  const n = SAVE.away, goal = goalNow(), left = goal ? goal.cost - SAVE.wallet : 0; SAVE.away = 0; SAVE.tickets++; store(); fanfare();
+  modal(`<h4>${n}일 만이에요, 반가워요!</h4>돈도 집도 그대로 있어요.<br>반가운 마음으로 <b>뽑기권 1장</b>을 드렸어요.${goal ? `<p>${left > 0 ? `${goal.name}까지 ${price(Math.ceil(left / 1e4) * 1e4)} 남았어요.` : goal.can}</p>` : ''}`, [['좋아요', null]]);
 }
 function openAttend() {
   const n = stamped(), can = canAttend(), check = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="10" fill="${K}"/><path d="M-5 0-1 4 5-4" fill="none" stroke="#ffd43b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -4168,7 +4304,7 @@ function askBuy(id) {
 }
 function askMove() {
   const next = HOMES[SAVE.home + 1];
-  modal(`<h4>${next.to} 이사할까요?</h4><p>정리 수익 ${pct(next.bonus)}<br>${won(SAVE.wallet)} → ${won(SAVE.wallet - next.price)}</p>`, [['이사 가자!', () => {
+  modal(`<h4>${next.to} 이사할까요?</h4><p>정리 수익 ${pct(next.bonus)}<br>${won(SAVE.wallet)} → ${won(SAVE.wallet - moveCost())}</p>`, [['이사 가자!', () => {
     if (!buyHome()) return;
     refresh(); fanfare(); $('page').scrollTop = 0;
     modal(`<h4>${next.name} 입주!</h4><div class="truck">${TRUCK}</div>가구도 전부 옮겨 왔어요`, [['들어가기', null]]);
@@ -4183,7 +4319,7 @@ function doPull(n) {
   setTimeout(() => {
     const top = Math.max(...got.map(x => x.it.grade)), done = SERIES.filter((s, i) => setStage(s) > before[i]);
     if (top > 0) fanfare(); else beep(700, .15);
-    modal(`<h4>${['뽑기 결과', '영웅 등장!', '전설 등장!'][top]}</h4><div class="${n === 1 ? '' : 'grid ten'}">${got.map((x, i) => card(x.it, `<span class="tag">${x.back ? '+' + price(x.back) : x.lv === 1 ? 'NEW' : 'Lv.' + x.lv}</span>`, i).replace('class="card', n === 1 ? 'class="card big' : 'class="card')).join('')}</div>${done.map(setBox).join('')}`, [['확인', null], ...(SAVE.tickets >= n ? [['한 번 더', () => doPull(n), 'white']] : [])]);
+    modal(`<h4>${['뽑기 결과', '영웅 등장!', '전설 등장!'][top]}</h4><div class="${n === 1 ? '' : 'grid ten'}">${got.map((x, i) => card(x.it, `<span class="tag">${x.back ? '+' + price(x.back) : x.lv === 1 ? 'NEW' : 'Lv.' + x.lv}</span>`, i).replace('class="card', n === 1 ? 'class="card big' : 'class="card')).join('')}</div>${got.some(x => x.shard) ? `<p>뽑기 조각 +${got.reduce((a, x) => a + x.shard, 0)}</p>` : ''}${done.map(setBox).join('')}`, [['확인', null], ...(SAVE.tickets >= n ? [['한 번 더', () => doPull(n), 'white']] : [])]);
   }, 900);
 }
 $('panel').addEventListener('click', e => {
@@ -4232,6 +4368,11 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.buy) askBuy(b.dataset.buy);
   else if (b.dataset.fest) askFest(b.dataset.fest);
   else if (b.dataset.act === 'move') askMove();
+  else if (b.dataset.act === 'fix') askFix();
+  else if (b.dataset.act === 'piece') { beep(300, .05); openPanel('piece'); }
+  else if (b.dataset.act === 'weekall') { if (claimWeekAll()) { const y = $('page').scrollTop; refresh(); $('page').scrollTop = y; fanfare(); say('이번 주 목표를 모두 채웠어요!', `뽑기권 ${WEEK_ALL.ticket}장과 뽑기 조각 ${WEEK_ALL.shard}개를 받았어요.`); } }
+  else if (b.dataset.week) { if (claimWeek(b.dataset.week)) { const y = $('page').scrollTop; refresh(); $('page').scrollTop = y; fanfare(); } }
+  else if (b.dataset.piece) askPiece(b.dataset.piece);
   else if (b.dataset.act === 'ticket') { if (buyTicket()) { refresh(); beep(780, .15); } }
   else if (b.dataset.claim) { if (claim(b.dataset.claim)) { refresh(); fanfare(); } }
   else if (b.dataset.pull) doPull(Number(b.dataset.pull));

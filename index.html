@@ -624,6 +624,8 @@ X서랍 깨기|Break an X
 내 정리수익|Your earnings
 상대 정리수익|Rival's earnings
 지난 대결|Past duels
+이 앱에서는 할 수 없는 경기예요|This match type isn't available in this app
+친선경기나 승자독식경기로 방을 다시 만들어 달라고 해 주세요.|Ask your friend to make a Friendly or Winner Takes All room instead.
 {n}월 {n}일|{0}/{1}
 최근 {n}번까지 이 휴대폰에 남아요.|Your last {0} duels are kept on this phone.
 아직 대결한 적이 없어요.|No duels yet.
@@ -3614,13 +3616,14 @@ const DUEL_BEAT = 1800, DUEL_QUIET = 10, SIGNS = { x: 'x', cash: 'm', clock: 'k'
 let duel = null;
 const nap = ms => new Promise(r => setTimeout(r, ms)), str = v => ({ stringValue: v }), sidePath = (d, uid) => `/rooms/${d.no}/sides/${uid}`;
 const meMap = () => ({ mapValue: { fields: Object.fromEntries(Object.entries(cleanMe(SAVE.me)).map(([k, v]) => [k, int(v)])) } });
+const STORE_APP = !!window.JEONGRI_APP;   // 앱스토어용 앱에서만 참(앱을 만들 때 ios-app/Sources/bridge.js가 window.JEONGRI_APP을 먼저 만든다). 판돈을 거는 환락경기를 숨긴다. 웹앱은 그대로
 const DUELS_MAX = 20, STAKES = [100, 500, 1000, 2000], stakeOf = bet => bet >= 100 ? bet * 10000 : 0;
 const duelName = bet => bet >= 100 ? `환락경기 · 판돈 ${price(stakeOf(bet))}` : bet ? '승자독식경기' : '친선경기';
 const duelRule = bet => bet >= 100 ? `각자 ${price(stakeOf(bet))}씩 걸고, 이긴 사람이 판돈 ${price(stakeOf(bet) * 2)}과 둘의 정리수익을 모두 가져가요. 지거나 그만두면 판돈과 정리수익을 잃어요.` : bet ? '이긴 사람이 둘의 정리수익을 모두 가져가요. 지면 이번 판의 정리수익은 못 받아요.' : '이기든 지든 정리수익은 각자 가져요.';
 function askDuel(pal) {   // pal: 친구 목록에서 고른 친구. 없으면 방 번호로 만난다
   if (!online()) return say('친구와 대결할 수 없어요', '서버에 연결되어 있지 않아요.');
   if (!SAVE.nick) return modal('<h4>닉네임을 먼저 정해요</h4>친구에게 보일 이름이 필요해요.', [['정하기', () => { openPanel('me'); askNick(); }], ['닫기', null, 'white']]);
-  modal((pal ? `<h4>${esc(pal.nick)}님과 대결</h4>어떤 경기를 신청할까요?` : '<h4>친구와 대결</h4>방을 만들고 번호를 친구에게 알려 주세요. 닉네임과 캐릭터가 상대에게 보여요.') + '<div class="toggles"><button data-bet="0" style="background:#fff">친선경기<small>수익은 각자</small></button><button data-bet="1" style="background:#fff">승자독식경기<small>수익을 모두</small></button><button data-bet="2" style="background:#fff">환락경기<small>판돈 걸기</small></button></div>' + (pal ? '' : '<form id="joinDuel" style="display:flex;gap:8px;margin-top:14px"><input id="roomNo" inputmode="numeric" maxlength="6" placeholder="받은 번호 6자리" aria-label="방 번호" autocomplete="off" style="flex:1;min-width:0;box-sizing:border-box;border:0;border-radius:14px;padding:10px 13px;background:#fff;color:inherit;font:inherit;font-size:17px"><button class="btn">참가</button></form>'), [['지난 대결', () => openDuels(pal), 'white'], ['닫기', null, 'white']]);
+  modal((pal ? `<h4>${esc(pal.nick)}님과 대결</h4>어떤 경기를 신청할까요?` : '<h4>친구와 대결</h4>방을 만들고 번호를 친구에게 알려 주세요. 닉네임과 캐릭터가 상대에게 보여요.') + '<div class="toggles"><button data-bet="0" style="background:#fff">친선경기<small>수익은 각자</small></button><button data-bet="1" style="background:#fff">승자독식경기<small>수익을 모두</small></button>' + (STORE_APP ? '' : '<button data-bet="2" style="background:#fff">환락경기<small>판돈 걸기</small></button>') + '</div>' + (pal ? '' : '<form id="joinDuel" style="display:flex;gap:8px;margin-top:14px"><input id="roomNo" inputmode="numeric" maxlength="6" placeholder="받은 번호 6자리" aria-label="방 번호" autocomplete="off" style="flex:1;min-width:0;box-sizing:border-box;border:0;border-radius:14px;padding:10px 13px;background:#fff;color:inherit;font:inherit;font-size:17px"><button class="btn">참가</button></form>'), [['지난 대결', () => openDuels(pal), 'white'], ['닫기', null, 'white']]);
   $('modal').querySelectorAll('[data-bet]').forEach(b => { b.onclick = () => b.dataset.bet === '2' ? askStake(pal) : makeRoom(Number(b.dataset.bet), pal); });
   if (!pal) $('joinDuel').onsubmit = e => { e.preventDefault(); findRoom($('roomNo').value.trim()); };
 }
@@ -3663,6 +3666,7 @@ async function findRoom(no) {
     if (f.host.stringValue === a.uid) return say('내가 만든 방이에요', '이 번호를 친구에게 알려 주세요.');
     if (f.guest) return say('이미 시작한 방이에요'); if (isBlocked(f.host.stringValue)) return say('차단한 사람의 방이에요', '차단을 풀면 들어갈 수 있어요.');
     const n = Number(f.bet && f.bet.integerValue), bet = n === 1 || STAKES.includes(n) ? n : 0, rival = readRival(f.host, f.nick, f.me);
+    if (STORE_APP && stakeOf(bet)) return say('이 앱에서는 할 수 없는 경기예요', '친선경기나 승자독식경기로 방을 다시 만들어 달라고 해 주세요.');
     if (SAVE.wallet < stakeOf(bet)) return say('판돈이 모자라요', `이 방은 ${price(stakeOf(bet))}씩 거는 환락경기예요.`);
     modal(`<h4>${esc(rival.name)}님의 방</h4><b>${duelName(bet)}</b><br>${duelRule(bet)}`, [['대결하기', () => joinRoom(no, bet, rival), 'red'], ['닫기', null, 'white']]);
   } catch (e) { if (e.status === 404) say('방을 찾지 못했어요', '번호가 맞는지, 친구가 기다리고 있는지 확인해 주세요.'); else duelFail(e); }
@@ -3849,6 +3853,7 @@ async function readCall(a) {
   if (!room || room.fields.guest || room.fields.host.stringValue !== from) return drop();
   if (S.mode !== 'title' || duel || !quietModal()) { callAt = -99; return; }
   const n = Number(room.fields.bet.integerValue), bet = n === 1 || STAKES.includes(n) ? n : 0, rival = readRival(room.fields.host, room.fields.nick, room.fields.me);
+  if (STORE_APP && stakeOf(bet)) return drop();
   if (SAVE.wallet < stakeOf(bet)) { modal(`<h4>${esc(rival.name)}님의 대결 신청!</h4>${duelName(bet)}인데, 판돈이 모자라서 받을 수 없어요.`, [['확인', null]]); return drop(); }
   ring('fresh'); buzz(60); modal(`<h4>${esc(rival.name)}님의 대결 신청!</h4><b>${duelName(bet)}</b><br>${duelRule(bet)}${isFriend(from) ? '' : '<br><small>아직 내 친구 목록에는 없는 사람이에요.</small>'}`, [['수락', () => joinRoom(no, bet, rival, drop), 'red'], ['거절', () => { if (!isFriend(from)) muted.add(from); drop(); }, 'white']]);
 }
@@ -4003,8 +4008,13 @@ function askCloud(x, pick, later) {   // 기록이 두 벌일 때. x가 없으�
   const sure = (take, text) => () => modal(`<h4>${text}</h4>고르지 않은 쪽의 돈과 아이템은 사라지고 되돌릴 수 없어요.`, [['이걸로 할게요', go(take), 'red'], ['다시 고르기', () => askCloud(x, pick, later), 'white']]);
   modal(`<h4>어느 기록으로 이어 할까요?</h4><div class="set"><b>구글에 저장된 기록</b><div class="on">${x ? line(x) : '기록을 읽지 못했어요.'}</div></div><div class="set"><b>이 기기의 기록</b><div class="on">${line(SAVE)}</div></div><p>친구 목록과 친구 코드는 구글 계정의 것을 써요.</p>`, [...(x ? [['구글 기록', sure('cloud', '구글 기록으로 이어 할까요?')]] : []), ['이 기기 기록', sure('phone', '이 기기 기록으로 이어 할까요?')], ['나중에', () => { cloudAsk = false; later(); }, 'white']]);
 }
-const backUrl = () => location.origin + location.pathname.replace(/[^/]*$/, '');
-let leaveTo = url => { location.href = url; };
+const backUrl = () => STORE_APP ? window.JEONGRI_APP.back : location.origin + location.pathname.replace(/[^/]*$/, '');
+let leaveTo = url => { if (STORE_APP) appLogin(url); else location.href = url; };
+async function appLogin(url) {   // 앱에서는 화면을 떠나지 않고 로그인 창을 띄운 뒤, 구글이 붙여 준 것을 받아 이어서 한다
+  let back = ''; try { back = await window.JEONGRI_APP.login(url); } catch (e) {}
+  if (!loginBusy) return; if (back) return endGoogle(`${backUrl()}?${back}`);
+  try { localStorage.removeItem('drawer-login'); } catch (e) {} loginBusy = false; say('구글 연결을 취소했어요', '기록은 그대로예요.');
+}
 const inApp = (ua = navigator.userAgent) => /KAKAOTALK|NAVER\(inapp|DaumApps|Instagram|FBAN|FBAV|\bLine\/|; wv\)/i.test(ua);   // 다른 앱 안에서 열린 화면. 구글이 이런 화면의 로그인을 막는다(disallowed_useragent)
 const onPhone = ua => /iPhone|iPad|iPod/i.test(ua) ? 'ios' : /Android/i.test(ua) ? 'android' : '';
 function outsideUrl(ua = navigator.userAgent, url = backUrl()) {   // 단추 하나로 바깥 브라우저를 여는 주소. 공식으로 보장된 방법이 아니라서 아래에 손으로 여는 방법도 늘 함께 보여 준다
@@ -4038,7 +4048,7 @@ async function startGoogle(wipe) {   // 구글 화면으로 갔다가 이 주소
 }
 async function endGoogle(url = location.href) {   // 구글에서 돌아왔을 때. 주소에 붙어 온 것은 한 번만 쓰고 바로 지운다
   const u = new URL(url), q = [u.searchParams, new URLSearchParams(u.hash.slice(1))], has = k => q.some(p => p.has(k)); if (!has('state') || !(has('code') || has('error'))) return;
-  const w = readBox('drawer-login'); try { history.replaceState(null, '', location.pathname); localStorage.removeItem('drawer-login'); } catch (e) {}
+  const w = readBox('drawer-login'); try { localStorage.removeItem('drawer-login'); history.replaceState(null, '', location.pathname); } catch (e) {}
   const shown = async () => { while (performance.now() - BORN < SPLASH + 400 || (S.mode === 'title' && $('panel').hidden)) await nap(100); }, fail = async (...t) => { await shown(); loginBusy = false; say(...t); };
   loginBusy = true; if (has('error')) return fail('구글 연결을 취소했어요', '기록은 그대로예요.');
   if (!w || typeof w.s !== 'string' || Date.now() - w.at > 600000) return fail('연결을 마치지 못했어요', '처음에 단추를 누른 곳에서 다시 해 주세요. 기록은 그대로예요.');

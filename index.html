@@ -910,6 +910,7 @@ X서랍이 와요!|X drawers incoming!
 업적 보기|See goals
 이 업적을 깨면 받아요.|Reach this goal to get it.
 깬 업적|Goals reached
+거의 다!|Almost!
 지금까지 내 정리|My tidying so far
 정리한 판|Games played
 번 돈 모두|Total earned
@@ -3008,11 +3009,12 @@ function myStats() {   // 지금까지 센 것을 한눈에. 한 판도 안 했�
   const rows = [['정리한 판', t.plays], ['번 돈 모두', price(total)], ['착착착 횟수', t.clears], ['최고 콤보', t.combo], ['대청소 횟수', t.broom], ['비상금 연 횟수', t.cash]];
   return `<div class="set"><b>지금까지 내 정리</b><dl class="mine">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v.toLocaleString()}</dd></div>`).join('')}</dl></div>`;
 }
+const ALMOST = .8, goalRate = q => SAVE.goals.includes(q.id) ? 0 : Math.min(1, q.now() / q.need);   // 얼마나 가까운지
 function drawGoals(page) {
-  const done = SAVE.goals.length, list = [...GOALS].sort((a, b) => goalReady(b) - goalReady(a) || SAVE.goals.includes(a.id) - SAVE.goals.includes(b.id));
+  const done = SAVE.goals.length, list = [...GOALS].sort((a, b) => goalReady(b) - goalReady(a) || SAVE.goals.includes(a.id) - SAVE.goals.includes(b.id) || goalRate(b) - goalRate(a));   // 받을 것, 가까운 것, 이미 받은 것 차례
   page.innerHTML = `<div class="set"><b>깬 업적<span>${done} / ${GOALS.length}</span></b>${bar(done / GOALS.length, '#ffd43b')}<div class="on">내 칭호: ${titleNow() || '아직 없어요'}</div></div>` + myStats() + list.map(q => {
     const got = SAVE.goals.includes(q.id), n = Math.min(q.now(), q.need), d = q.deco && decoOf(q.id), show = v => q.money ? price(v) : v.toLocaleString(), prize = q.title ? `칭호 ${q.title}` : `${DECO_TABS[d.kind]} ${d.d.name}`, used = q.title ? SAVE.title === q.id : SAVE.room[d.kind] === d.i;
-    return `<div class="row"><div>${q.name}${got ? '' : bar(n / q.need, '#3ecf8e')}<small style="display:flex;justify-content:space-between;gap:8px;margin-top:5px"><span style="margin:0">${prize}</span>${got ? '' : `<span style="margin:0;white-space:nowrap">${show(n)} / ${show(q.need)}</span>`}</small></div><button class="btn" data-goal="${q.id}" ${got ? (used && !q.title ? 'disabled' : '') : goalReady(q) ? '' : 'disabled'}>${got ? used ? (q.title ? '떼기' : '쓰는 중') : q.title ? '달기' : '쓰기' : goalReady(q) ? '받기' : '진행 중'}</button></div>`; }).join('');
+    return `<div class="row"><div>${q.name}${got ? '' : bar(n / q.need, '#3ecf8e')}<small style="display:flex;justify-content:space-between;gap:8px;margin-top:5px"><span style="margin:0">${prize}</span>${got ? '' : `<span style="margin:0;white-space:nowrap">${show(n)} / ${show(q.need)}</span>`}</small></div><button class="btn" data-goal="${q.id}" ${got ? (used && !q.title ? 'disabled' : '') : goalReady(q) ? '' : 'disabled'}>${got ? used ? (q.title ? '떼기' : '쓰는 중') : q.title ? '달기' : '쓰기' : goalReady(q) ? '받기' : goalRate(q) >= ALMOST ? '거의 다!' : '진행 중'}</button></div>`; }).join('');
 }
 function tapGoal(id) {   // 받기, 칭호 달고 떼기, 받은 것 바로 쓰기
   const q = goalOf(id), d = q.deco && decoOf(id), again = () => { store(); const y = $('page').scrollTop; drawPanel(); $('page').scrollTop = y; }, use = () => { if (q.title) SAVE.title = id; else SAVE.room[d.kind] = d.i; again(); beep(420, .06); };

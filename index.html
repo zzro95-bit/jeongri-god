@@ -2068,7 +2068,23 @@ const SFX = {
   over: n => { [76, 72, 69, 64].forEach((m, i) => mallet(sfxBus, hz(m), n + i * .15, .4, .2)); },
   best: n => { [72, 72, 72, 79, 76, 79, 84].forEach((m, i) => mallet(sfxBus, hz(m), n + [0, .1, .2, .3, .48, .6, .74][i], i > 5 ? .9 : .3, .2)); brush(sfxBus, 6000, n + .74, .9, .1); },
 };
-const ring = (name, ...a) => sound(n => SFX[name](n, ...a));
+// 효과음도 누를 때마다 소리 부품을 수십 개씩 새로 만들면, 한 판에 1만 개 넘게 쌓여 아이폰이 힘들어한다. 처음에 한 줄로 녹음해 두고 필요한 곳만 잘라 튼다
+const CLIPS = { pick: .12, back: .12, slide: .15, pull: .24, stuck: .28, coin: .62, cash: .53, clock: 1, broom: .97, time: .65, fever: 1.3, fresh: .93, start: .59, tick: .09, over: .9, best: 1.7 };   // 소리마다 길이(초)
+for (let i = 0; i < 12; i++) CLIPS['shut' + i] = .36;
+const SFX_RATE = 44100, clips = {}; let sheet;   // sheet: undefined 아직, 0 녹음 중이거나 못 함, 아니면 녹음한 소리
+function recordClips() {
+  sheet = 0; const old = [ac, sfxBus];
+  try {
+    const size = Object.values(CLIPS).reduce((a, b) => a + b + .05, .1), off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, Math.ceil(size * SFX_RATE), SFX_RATE); let at = .05;
+    try { ac = off; sfxBus = off.destination; for (const [name, len] of Object.entries(CLIPS)) { const k = name.startsWith('shut') ? Number(name.slice(4)) : -1, i = k % 3; if (k < 0) SFX[name](at); else SFX.shut(at - i * .085, i, k - i); clips[name] = [at, len]; at += len + .05; } } finally { [ac, sfxBus] = old; }
+    off.startRendering().then(b => { sheet = b; }).catch(() => {});
+  } catch (e) {}
+}
+function playClip(name, at) { const o = ac.createBufferSource(); o.buffer = sheet; o.connect(sfxBus); o.start(at, ...clips[name]); tidyUp(o); }
+const ring = (name, ...a) => sound(n => {
+  if (sheet === undefined) recordClips(); if (!sheet) return SFX[name](n, ...a);
+  if (name === 'shut') playClip('shut' + Math.min(LADDER.length - 1, a[0] % 3 + Math.min(a[1], 9)), n + a[0] * .085); else playClip(name, n);
+});
 // 곡: 한 칸이 8분음표, 8칸이 한 마디, 8마디를 되풀이한다. 0은 쉼표
 const TUNES = {
   home: { bpm: 82, chords: [[53, 60, 64, 69], [50, 60, 65, 69], [46, 62, 65, 69], [48, 60, 64, 67], [53, 60, 64, 69], [50, 60, 65, 69], [46, 62, 65, 69], [48, 60, 64, 70]],
@@ -2093,17 +2109,17 @@ function playStep(name, i, at, len, hot = false) {   // hot: 5콤보 2배 시간
   if (hot) mallet(musicBus, hz(c[1 + i % 3] + 24), at, len, .07);
 }
 // 음마다 소리 부품을 새로 만들면 1초에 100개 가까이 쌓여 아이폰이 힘들어한다. 여덟 마디를 한 번 녹음해 두고 마디씩 이어 튼다
-const REC_RATE = 22050, records = {};   // 값: undefined 아직, 0 녹음 중이거나 못 함, 아니면 녹음한 소리
-const stepLen = name => 30 / TUNES[name].bpm;
-function record(name, quiet) {
-  const key = name + (quiet ? '|q' : ''); if (records[key] !== undefined) return records[key];
-  records[key] = 0; const len = stepLen(name), old = [ac, musicBus];
+const REC_RATE = 22050, records = {}; let recording = false;   // 값: undefined 아직, 0 녹음 중이거나 못 함, 아니면 녹음한 소리
+const stepLen = (name, how) => 30 / TUNES[name].bpm / (how === 'fast' ? 1.22 : 1);
+function record(name, how = '') {   // how: '' 보통, 'quiet' 가락 쉼, 'hot' 2배 시간, 'fast' 시간이 얼마 안 남음
+  const key = name + '|' + how; if (records[key] !== undefined) return records[key]; if (recording) return 0;   // 한 번에 하나씩만 녹음한다
+  records[key] = 0; recording = true; const len = stepLen(name, how), old = [ac, musicBus];
   try {
     const off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, Math.ceil(len * 72 * REC_RATE), REC_RATE);
-    try { ac = off; musicBus = off.destination; for (let i = 0; i < 72; i++) playStep(name, (quiet ? 128 : 0) + (i + 56) % 64, i * len, len); } finally { [ac, musicBus] = old; }
-    const done = full => { const size = Math.round(len * 64 * REC_RATE), from = Math.round(len * 8 * REC_RATE), b = old[0].createBuffer(1, size, REC_RATE); b.getChannelData(0).set(full.getChannelData(0).subarray(from, from + size)); records[key] = b; };   // 마지막 마디를 앞에 한 번 더 녹음하고 잘라 낸다. 그 여운이 들어 있어 이음새가 없다
-    off.startRendering().then(done).catch(() => {});
-  } catch (e) {}
+    try { ac = off; musicBus = off.destination; for (let i = 0; i < 72; i++) playStep(name, (how === 'quiet' ? 128 : 0) + (i + 56) % 64, i * len, len, how === 'hot'); } finally { [ac, musicBus] = old; }
+    const done = full => { const size = Math.round(len * 64 * REC_RATE), from = Math.round(len * 8 * REC_RATE), b = old[0].createBuffer(1, size, REC_RATE); b.getChannelData(0).set(full.getChannelData(0).subarray(from, from + size)); records[key] = b; recording = false; };   // 마지막 마디를 앞에 한 번 더 녹음하고 잘라 낸다. 그 여운이 들어 있어 이음새가 없다
+    off.startRendering().then(done).catch(() => { recording = false; });
+  } catch (e) { recording = false; }
   return 0;
 }
 let barNow = null;
@@ -2118,9 +2134,10 @@ setInterval(() => {   // 조금 앞의 음까지 미리 적어 두어, 화면이
   if (want !== nowTune) { stopBar(n + .03); nowTune = want; stepNo = 0; stepAt = n + (S.mode === 'over' ? 2 : .45); }
   const loud = S.mode === 'pause' ? MUSIC_VOL * .35 : MUSIC_VOL; if (loud !== loudNow) { loudNow = loud; musicBus.gain.setTargetAtTime(loud, n, .12); }   // 바뀔 때만 적는다. 1초에 16번씩 적으면 아이폰에 명령이 쌓인다
   if (!want) return;
+  if (!recording && records[want + '|'] !== undefined) for (const how of ['', 'hot', 'fast', 'quiet']) if (records['play|' + how] === undefined) { record('play', how); break; }   // 쓸 것을 하나씩 미리 녹음해 둔다
   if (stepAt < n) stepAt = n + .05;
   while (stepAt < n + .24) {
-    const fast = want === 'play' && S.mode === 'play' && !S.endless && S.time < 10, len = stepLen(want) / (fast ? 1.22 : 1), bar = stepNo % 8 === 0 && !fast && !(want === 'play' && S.fever > 0) && record(want, Math.floor(stepNo / 64) % 3 === 2);   // 시간이 얼마 안 남으면 빨라진다
+    const fast = want === 'play' && S.mode === 'play' && !S.endless && S.time < 10, how = fast ? 'fast' : want === 'play' && S.fever > 0 ? 'hot' : Math.floor(stepNo / 64) % 3 === 2 ? 'quiet' : '', len = stepLen(want, how), bar = stepNo % 8 === 0 && record(want, how);   // 시간이 얼마 안 남으면 빨라진다
     if (bar) { playBar(bar, stepAt, len, stepNo); stepNo += 8; stepAt += len * 8; continue; }
     playStep(want, stepNo++, stepAt, len, S.fever > 0); stepAt += len;
   }

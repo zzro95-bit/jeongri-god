@@ -58,6 +58,7 @@
   .set.dark{background:var(--ink);color:#fff} .set.dark b span{color:var(--sun)} .segs{display:flex;gap:5px;margin:11px 0 9px} .segs i{flex:1;height:6px;border-radius:3px;background:#494657} .segs i.y{background:var(--sun)}
   .fx{display:flex;gap:9px;color:#b9b4c6} .fx span{flex:none;width:28px} .fx.y{color:var(--sun)}
   .bar{height:8px;margin-top:9px;border-radius:99px;background:var(--line);overflow:hidden} .bar span{display:block;height:100%;border-radius:99px;background:var(--ink)}
+  .skin{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:10px;padding:11px 12px;border-radius:22px;background:#fff} .skin.on{box-shadow:inset 0 0 0 3px var(--ink)} .skin canvas{display:block;width:100%;height:auto} .skin p{flex:1;margin:0;font-size:16.5px;font-weight:900}
   .goods{display:grid;grid-template-columns:1fr 1fr;gap:11px} .good{display:flex;flex-direction:column;padding:9px;border-radius:22px;background:#fff}
   .good .art{padding:10px 0;border-radius:16px;background:var(--c)} .good svg.i{display:block;width:84px;height:84px;margin:0 auto} .good p{flex:1;margin:0;padding:10px 4px 11px;font-size:15.5px;font-weight:900;line-height:1.35} .good p span,.row p span{display:block;font-size:13px;font-weight:700;color:var(--mute)}
   .row{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:13px 14px 13px 17px;border-radius:19px;background:#fff} .row>:first-child{flex:1;min-width:0;margin:0;font-size:15.5px;line-height:1.35} .row small{color:var(--mute)}
@@ -1281,6 +1282,50 @@ Google 계정으로 계속하기|Continue with Google
 결과 화면|Results
 연습|Practice
 보통모드|Normal
+블럭 테마|Themes
+기본 서랍|Classic Drawers
+사용하기|Use
+모양만 바뀌어요. 순위전과 대결에서도 쓸 수 있어요.|Looks only, no stat boosts. You can use them in Ranked and duels too.
+이 서랍을 눌러요|Tap this drawer
+같은 서랍이 있는 옆줄을 눌러요|Tap the column with the same drawer
+이번엔 서랍을 눌러요|Now tap this drawer
+과일 상자|Fruit Crate
+바닷속|Under the Sea
+우주여행|Space Trip
+보석함|Jewel Box
+딸기|Strawberry
+블루베리|Blueberry
+바나나|Banana
+수박|Watermelon
+포도|Grape
+키위|Kiwi
+컵케이크|Cupcake
+아이스크림|Ice Cream
+도넛|Donut
+머핀|Muffin
+사탕|Candy
+케이크|Cake
+꽃게|Crab
+고래|Whale
+불가사리|Starfish
+거북이|Turtle
+문어|Octopus
+소라|Conch
+조개|Shell
+로켓|Rocket
+지구|Earth
+별|Star
+우주선|Spaceship
+달|Moon
+소행성|Asteroid
+우주인|Astronaut
+다이아|Diamond
+물방울 보석|Teardrop Gem
+왕관|Crown
+에메랄드|Emerald
+반지|Ring
+보물 상자|Treasure Chest
+하트|Heart
 `;
 const toEnglish = (() => {
   if (!EN) return s => s;
@@ -1593,7 +1638,7 @@ const isWorn = id => { const it = ITEMS[id]; return !!it.slot && WEARS[it.slot][
 // ---- 저장: 지갑, 집, 가진 아이템 ----
 const DEFAULT_ME = { sex: 0, hair: 13, color: 0, eye: 0, skin: 1, nose: 0, mouth: 0 }, NICK_MAX = 8;   // 내 캐릭터 생김새
 const NEW_STAT = { plays: 0, clears: 0, broom: 0, cash: 0, combo: 0, duel: 0, gift: 0 };   // 업적을 위해 세는 것
-const NEW_SAVE = { pal: { p: 0, day: 0, got: 0 }, palGot: {}, palSent: { day: 0, ids: [] }, goals: [], title: '', stat: NEW_STAT, looks: [], rename: 0, homeSent: '', shake: null, fest: null, normal: null, modeSent: {}, endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], asked: [], mailGot: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
+const NEW_SAVE = { pal: { p: 0, day: 0, got: 0 }, palGot: {}, palSent: { day: 0, ids: [] }, goals: [], title: '', stat: NEW_STAT, looks: [], skin: 0, skins: [], rename: 0, homeSent: '', shake: null, fest: null, normal: null, modeSent: {}, endless: { score: 0, time: 0 }, week: null, lastWeek: null, weeks: [], learned: false, tips: null, music: true, sfx: true, room: { wall: 0, floor: 0, win: 0, own: [], things: null, car: '' }, guests: {}, att: { date: '', n: 0 }, hairOf: null, code: '', friends: [], asked: [], mailGot: [], sent: '', nick: '', me: DEFAULT_ME, v: 2, items: {}, pity: 0, tickets: 3, rank: 0, day: null, buzz: true };   // 처음 선물로 뽑기권 3장
 const OLD_HOMES = [0, 1, 3, 5, 7];   // 집이 5단계이던 때의 저장을 지금 단계로 옮긴다. 살던 집은 그대로
 function loadSave() {
   try {
@@ -1739,6 +1784,7 @@ let S = { mode: 'title', cols: [[], [], []], fx: [], pops: [], shut: [], coins: 
 // ranked: 순위전. 아이템과 집 효과를 모두 끄고 실력만 겨룬다
 // endless: 무한모드. 시간 제한이 없고 서랍이 넘쳐야 끝난다. 손님은 오지 않고, 기록은 따로 남긴다
 function start(ranked = false, at, lesson = !ranked && !best && !SAVE.learned, endless = false) {
+  setSkin();
   B = bonuses(); if (ranked) for (const k in B) B[k] = 0;
   cache.clear(); $('panel').hidden = true;
   S = { mode: 'play', ranked, endless, calm: 0, quest: ranked || endless ? null : takeAsk(at), cols: [[], [], []], sel: null, home: SAVE.home, score: 0, time: START_TIME + B.start, full: START_TIME + B.start, elapsed: 0,
@@ -1763,7 +1809,7 @@ function lessonTap(x, y) {
   if (c === at && y > TOP - 10 && y < FLOOR + 6) { tapCol(c); S.lesson++; }
 }
 function drawLesson(t, by, bh) {
-  const [text, at, row, rows, more] = LESSON[S.lesson], box = at < 0 ? [4, by - 4, W - 8, bh + 12] : [colX(at) - 5, rowY(row) - 6, COLW + 10, ROW * rows + 8], up = at >= 0;
+  const [words, at, row, rows, more] = LESSON[S.lesson], text = skinOn ? words.replace(/(양말|장갑)이 있는/, '같은 서랍이 있는').replace(/양말 서랍을|장갑을/, '서랍을') : words, box = at < 0 ? [4, by - 4, W - 8, bh + 12] : [colX(at) - 5, rowY(row) - 6, COLW + 10, ROW * rows + 8], up = at >= 0;
   g.beginPath(); g.rect(-60, TOP - 8, W + 120, H); g.roundRect ? g.roundRect(...box, 16) : g.rect(...box); g.fillStyle = '#1d1b26a8'; g.fill('evenodd');
   rr(...box, 16, null, SUN, 4);
   const bob = Math.abs(Math.sin(t * 4)) * 7, x = box[0] + box[2] / 2, tip = up ? box[1] + box[3] + 10 + bob : box[1] - 10 - bob, d = up ? 1 : -1;
@@ -1927,7 +1973,7 @@ function drawFoe(mood) {   // 상대의 서랍장을 작게 보여 준다
   const f = S.versus.foe, x = 302, h = 60, y = TOP - 18 - h, high = Math.max(...f.cols.map(c => c.length));
   tenant(254, TOP - 10, f.hurt > 0 || high >= MAX_ROWS - 2 ? 'panic' : 'normal', .74 + ROOMY * .1, f.me);
   g.save(); if (f.hurt > 0) g.translate((Math.random() - .5) * 5, 0); rr(x, y, 50, h + 3, 6, '#fff', f.hurt > 0 || high >= MAX_ROWS - 2 ? RED : INK, 2.4);
-  f.cols.forEach((col, c) => col.slice(0, MAX_ROWS).forEach((b, i) => { g.fillStyle = b.t === 'x' ? '#77727f' : KINDS[b.t] ? KINDS[b.t].c : INK; g.fillRect(x + 3.5 + c * 14.7, y + 2.5 + i * 4.85, 13.5, 4); if (b.t === 6) { g.strokeStyle = '#b9b2a4'; g.lineWidth = .7; g.strokeRect(x + 3.5 + c * 14.7, y + 2.5 + i * 4.85, 13.5, 4); } })); g.restore();
+  f.cols.forEach((col, c) => col.slice(0, MAX_ROWS).forEach((b, i) => { g.fillStyle = b.t === 'x' ? '#77727f' : KINDS[b.t] ? kindColor(b.t) : INK; g.fillRect(x + 3.5 + c * 14.7, y + 2.5 + i * 4.85, 13.5, 4); if (b.t === 6) { g.strokeStyle = '#b9b2a4'; g.lineWidth = .7; g.strokeRect(x + 3.5 + c * 14.7, y + 2.5 + i * 4.85, 13.5, 4); } })); g.restore();
   rr(229, TOP - 34, 50, 22, 11, INK); txt(`${f.tidied}개`, 254, TOP - 22.5, 13, '#fff');
 }
 function quit() {   // 중간에 그만두고 홈으로. 그때까지 번 돈은 지갑에 들어간다
@@ -2211,7 +2257,7 @@ function update(dt) {
     s.x += (s.tx - s.x) * k; s.y += (s.ty - s.y) * k;
     if ((s.wait -= dt) > 0) continue;
     if (!s.puffed) {
-      s.puffed = true; buzz(typeof s.t === 'number' ? 15 : 35); puff(s.tx + COLW / 2, s.ty + ROW / 2, typeof s.t === 'number' ? KINDS[s.t].c : '#ffd43b');
+      s.puffed = true; buzz(typeof s.t === 'number' ? 15 : 35); puff(s.tx + COLW / 2, s.ty + ROW / 2, typeof s.t === 'number' ? kindColor(s.t) : '#ffd43b');
       if (s.word) pop('착!', s.tx + COLW / 2 + (Math.random() - .5) * 46, s.ty + 14, '#fff', 24);
     }
     s.life -= dt * 4.5;
@@ -2322,9 +2368,90 @@ function garment(t) {   // 가운데가 (0,0). 흰 옷에 포인트 색 하나�
   if (t === 6) { shape('M-7-14L-3-9H3L7-14 9-5 5 0 13 13H-13L-5 0-9-5Z', c); shape('M-5.500-2H5.500L7 3H-7Z', '#fff', 2.2); }
   if (t === 5) { line('M-6-4V-8Q-6-14 0-14T6-8V-4', 3); rr(-14, -5, 28, 18, 4, '#fff', INK, 2.6); rr(-14, -5, 28, 7, 3, c, INK, 2.4); rr(-3, -1, 6, 6, 2, '#fff', INK, 2.2); }
 }
+// ---- 블럭 테마: 상점에서 사는 서랍 모양. 모양만 바뀌고 능력치는 없다. 색 자리(빨강은 빨강 계열)와 크기, 검은 특수 서랍은 어느 테마나 같다 ----
+// 번호는 저장에 쓰이니 뒤에만 더한다. 0번은 처음부터 있는 기본
+const SKIN_PRICE = 1e8, dotEye = (x, y, r = 1.5) => oval(x, y, r, r, INK);
+const THEMES = [{ name: '기본 서랍', kinds: [...KIND_NAMES], c: KINDS.map(k => k.c) },
+    { name: '과일 상자', kinds: ['딸기', '블루베리', '바나나', '수박', '포도', '키위', '복숭아'], c: ['#ec3323', '#1f62e0', '#f7b500', '#129a4b', '#8a3fe0', '#7d4522', '#fff6e6'],
+      back() { g.fillStyle = '#0000002b'; g.fillRect(0, 12.5, COLW, 2.4); g.fillRect(0, 23.5, COLW, 2.4); },
+      front() { rr(70, 8, 28, 9, 4.5, INK); oval(103, 29, 1.5, 1.5, INK); oval(66, 29, 1.5, 1.5, INK); },
+      icon: [
+        () => { shape('M0 14Q-13 6-12-3-10-9 0-7 10-9 12-3 13 6 0 14Z', '#fff'); shape('M-9-8L-3-9 0-14 3-9 9-8 3-3 0-5-3-3Z', '#3fae5a', 2.2); for (const [x, y] of [[-5, 1], [4, 1], [0, 7]]) oval(x, y, 1.3, 1.8, '#ff5a4f'); },
+        () => { oval(-6, 4, 7.5, 7.5, '#fff', 2.5); oval(7, 5, 7, 7, '#fff', 2.5); oval(1, -6, 7.5, 7.5, '#cfe0ff', 2.5); star(1, -6, 3.6, INK); },
+        () => { shape('M-13-7Q-9 7 9 6L14 1 15 7Q5 17-7 11-17 5-16-6Z', '#fff'); shape('M-16-6L-13-7-12-12-16-11Z', '#8a5a35', 2.2); },
+        () => { shape('M-15-5H15Q13 13 0 13T-15-5Z', '#ff6b6b'); line('M-14-3Q-11 12 0 12.500T14-3', 2.6, '#eafff0'); g.lineWidth = 2.5; line('M-15-5H15Q13 13 0 13T-15-5Z', 2.5); for (const [x, y] of [[-6, 0], [0, 4], [6, 0]]) oval(x, y, 1.2, 1.8, INK); },
+        () => { line('M0-8V-14', 2.8); for (const [x, y] of [[-7, -4], [0, -5], [7, -4], [-4, 3], [4, 3], [0, 10]]) oval(x, y, 4.6, 4.6, '#fff', 2.2); shape('M0-12Q7-17 11-11 5-8 0-12Z', '#3fae5a', 2); },
+        () => { oval(0, 0, 14, 12, '#c9975f', 2.6); oval(0, 0, 10.5, 8.6, '#a5dc5a'); oval(0, 0, 4, 3.2, '#fff'); for (let i = 0; i < 8; i++) { const a = i * PI2 / 8; oval(Math.cos(a) * 6.6, Math.sin(a) * 5.4, 1, 1, INK); } },
+        () => { shape('M0-8Q-15-13-14 2-12 13 0 13T14 2Q15-13 0-8Z', '#ff9dbb'); line('M0-8Q-4 2 0 8', 2.2); shape('M0-9Q4-17 12-13 8-7 0-9Z', '#3fae5a', 2.2); }] },
+    { name: '달콤 디저트', kinds: ['컵케이크', '아이스크림', '도넛', '머핀', '사탕', '초콜릿', '케이크'], c: ['#ee3f5c', '#1f86ee', '#fbb814', '#12a878', '#9148ea', '#74401f', '#fff1e4'],
+      back(c, t) { const pale = t === 6 ? '#ffb3cd' : '#fff'; shape('M-4-4H116V7Q110 15 104 7 98 1 92 8 85 18 78 8 72 2 66 7 60 13 54 7 48 2 42 6 35 11 28 6 22 2 16 7 9 14-4 7Z', pale, 2.2); },
+      front(c, t) { for (const [x, y, a, k] of [[64, 24, .6, 0], [76, 28, -.5, 1], [88, 22, .2, 2], [99, 27, -.8, 3]]) { g.save(); g.translate(x, y); g.rotate(a); rr(-4, -1.8, 8, 3.6, 1.8, [['#ffd43b', '#fff', '#58e0b0', '#fff'], ['#ff7eb6', '#ffd43b', '#58e0b0', '#a27bff']][t === 6 ? 1 : 0][k]); g.restore(); } },
+      icon: [
+        () => { shape('M-12-3H12L8 14H-8Z', '#fff'); line('M-4-2L-3 13M4-2L3 13', 2); shape('M-14-3Q-15-9-8-10-5-16 1-14 9-15 9-9 15-9 14-3Z', '#ffd1dc'); oval(1, -14, 3.2, 3.2, '#ff3d4f', 2.2); },
+        () => { shape('M-8 0L0 15 8 0Z', '#ffcf8a'); line('M-4 2L2 11M4 2L-2 11', 1.6); shape('M-10 1Q-13-6-8-9-6-15 0-15T8-9Q13-6 10 1 5 4 0 1T-10 1Z', '#fff'); },
+        () => { oval(0, 0, 14, 13, '#ffb35c', 2.6); oval(0, -.5, 11.5, 10.5, '#fff'); oval(0, 0, 4.4, 4, '#ffdc5e', 2.4); for (const [x, y, c] of [[-7, -4, '#ff6b6b'], [6, -6, '#4d96ff'], [8, 3, '#ff6b6b'], [-5, 6, '#4d96ff']]) oval(x, y, 1.5, 1.5, c); },
+        () => { shape('M-13 4Q-13-10 0-10T13 4Z', '#fff'); shape('M-15 4H15V9Q15 12 12 12H-12Q-15 12-15 9Z', '#ff8fb0'); oval(-5, -3, 1.4, 1.4, '#62d6a8'); oval(3, -5, 1.4, 1.4, '#62d6a8'); oval(7, 0, 1.4, 1.4, '#62d6a8'); },
+        () => { shape('M-8-3L-16-9V9L-8 3ZM8-3L16-9V9L8 3Z', '#ffd43b', 2.4); oval(0, 0, 9, 9, '#fff', 2.6); line('M-4-6Q2 0-4 6M3-7Q8 0 3 7', 2.4, '#8d5cf0'); },
+        () => { rr(-13, -13, 26, 26, 4, '#6b3f27', INK, 2.6); line('M0-12V12M-12 0H12', 2.2); rr(-9.5, -9.5, 6, 6, 1.5, '#a9714f'); rr(3.5, 3.5, 6, 6, 1.5, '#a9714f'); shape('M1 12V-4L13-7V9Q13 13 9 13Z', '#fff', 2.4); },
+        () => { shape('M-15 9L12-9Q16-5 15 9Z', '#fff'); shape('M-13 7L12-9Q16-6 15.500-1L-4 2Z', '#ff8fb0', 2.4); line('M-13 9H15', 2.6); oval(8, -11, 3.6, 3.6, '#ff3d4f', 2.2); }] },
+    { name: '바닷속', kinds: ['꽃게', '고래', '불가사리', '거북이', '문어', '소라', '조개'], c: ['#f03e2e', '#0f6be6', '#f9b208', '#0c9f72', '#8644ea', '#8a4f28', '#eef8ff'],
+      back(c, t) { g.fillStyle = t === 6 ? '#8fd0ff66' : '#ffffff2b'; g.fill(pathOf('M-2 25Q8 18 18 25T38 25 58 25 78 25 98 25 118 25V40H-2Z')); },
+      front(c, t) { for (const [x, y, r] of [[78, 12, 5], [90, 8, 3], [96, 18, 4]]) { oval(x, y, r, r, '#ffffffb0', 2); } },
+      icon: [
+        () => { line('M-9 4L-15 9M-7 8L-11 13M9 4L15 9M7 8L11 13', 2.6); shape('M-9-3L-15-8-12-14-8-10ZM9-3L15-8 12-14 8-10Z', '#fff', 2.4); oval(0, 3, 11, 8.5, '#fff', 2.6); dotEye(-4, 1); dotEye(4, 1); line('M-3 6Q0 8 3 6', 1.8); },
+        () => { shape('M-15 1Q-15-9-3-9 7-9 9 0 13 0 12-7L16-10 17-3Q16 11 0 11T-15 1Z', '#fff'); line('M-14 5Q-6 9 2 6', 1.8); dotEye(-8, 0); line('M-5-10Q-5-15-9-15M-5-10Q-5-15-1-15', 2.2); },
+        () => { star(0, 1, 16, '#fff', 0, 2.8); dotEye(-3, 0); dotEye(3, 0); line('M-2 4Q0 6 2 4', 1.6); },
+        () => { oval(-8, 9, 3.6, 3, '#d8ffe9', 2.2); oval(7, 9, 3.6, 3, '#d8ffe9', 2.2); oval(14, 0, 4.6, 4.2, '#d8ffe9', 2.4); shape('M-14 7Q-13-11 0-11T12 7Z', '#fff'); line('M-6-8L-3 1H5L7-7M-3 1L-5 7M5 1L6 7', 1.9); dotEye(15, -1, 1.2); },
+        () => { shape('M-10-2Q-10-14 0-14T10-2Q10 4 13 8 14 13 9 11 6 9 5 7 5 14 1 14T-2 8Q-4 14-8 13T-7 7Q-11 12-14 9-14 6-10 3Z', '#fff'); dotEye(-4, -4); dotEye(4, -4); line('M-2 0Q0 2 2 0', 1.7); },
+        () => { shape('M-14 9Q-15-2-5-3-5-12 4-13 15-11 14 1 13 12 2 12H-10Z', '#fff'); line('M10 1Q9-6 4-6-1-5 0 0 2 4 5 1', 2.4); line('M-5-3Q-2 4-6 11', 2); },
+        () => { shape('M0 12L-15-1Q-14-9-8-9-5-13 0-13T8-9Q14-9 15-1Z', '#ffb0cd'); line('M0 11V-11M0 11L-8-8M0 11L8-8', 2); oval(0, 9, 4, 4, '#fff', 2.3); }] },
+    { name: '우주여행', kinds: ['로켓', '지구', '별', '우주선', '달', '소행성', '우주인'], c: ['#e8244c', '#1b5fe8', '#f8ab00', '#0a9f78', '#7b35e6', '#8a4a22', '#e9ecff'],
+      back(c, t) { const q = t === 6 ? '#8f9be0' : '#ffffffa8'; for (const [x, y, r] of [[10, 8, 1.4], [14, 28, 1], [56, 9, 1.6], [64, 26, 1.2], [104, 12, 1.4], [72, 15, 1]]) { g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, PI2); g.fill(); } },
+      front(c, t) { g.save(); g.translate(87, 18); g.rotate(-.35); oval(0, 0, 7.5, 7.5, t === 6 ? '#b9a5ff' : '#fff', 2.2); g.strokeStyle = INK; g.lineWidth = 2.2; g.beginPath(); g.ellipse(0, 0, 14, 4, 0, -.45, Math.PI + .45); g.stroke(); g.restore(); },
+      icon: [
+        () => { shape('M-6 5L-12 12-5 11ZM6 5L12 12 5 11Z', '#ffd43b', 2.3); shape('M0-16Q9-8 6 9H-6Q-9-8 0-16Z', '#fff'); oval(0, -3, 3.4, 3.4, '#4a8cff', 2.2); shape('M-3 10H3L0 16Z', '#ffd43b', 2); },
+        () => { oval(0, 0, 13, 13, '#fff', 2.7); shape('M-11-6Q-4-4-2-9L2-12Q-8-15-11-6ZM2 3Q9-3 12 2 10 11 3 11-2 8 2 3Z', '#3ecf8e', 2); },
+        () => { star(0, 1, 16, '#fff', .12, 2.8); oval(-3, 0, 1.4, 1.8, INK); oval(3, 0, 1.4, 1.8, INK); },
+        () => { shape('M-8-2Q-8-13 0-13T8-2Z', '#d5fff1'); shape('M-16 3Q-15-3 0-3T16 3Q12 9 0 9T-16 3Z', '#fff'); for (const x of [-8, 0, 8]) oval(x, 3.4, 1.7, 1.7, '#ff5f7a'); line('M-6 10L-9 14M6 10L9 14', 2.4); },
+        () => { shape('M5-14Q-13-13-12 2-9 15 7 12-3 8-4-1-3-10 5-14Z', '#fff'); star(8, -3, 5.5, '#ffd43b', 0, 2); },
+        () => { shape('M-11-6L-3-13 8-11 13-2 10 9-1 13-12 7Z', '#e7c3a3'); oval(-3, -3, 3.4, 3, '#b5754a', 2); oval(5, 4, 2.8, 2.5, '#b5754a', 2); oval(-5, 6, 1.6, 1.5, '#b5754a'); },
+        () => { rr(-13, -13, 26, 25, 12, '#fff', INK, 2.7); rr(-9, -8, 18, 14, 6.5, '#7d6bff', INK, 2.3); line('M-5-3Q-3-5 0-5', 2, '#fff'); oval(-14, 0, 2.4, 4, '#ff5f7a', 2); oval(14, 0, 2.4, 4, '#ff5f7a', 2); }] },
+    { name: '보석함', kinds: ['다이아', '물방울 보석', '왕관', '에메랄드', '반지', '보물 상자', '하트'], c: ['#d3132f', '#1150d0', '#f0a300', '#05884f', '#7a2bd6', '#7a4217', '#fdf7ea'],
+      back(c, t) { g.fillStyle = t === 6 ? '#d9c9ff55' : '#ffffff1c'; g.fill(pathOf('M58 0H82L62 40H38Z')); g.fill(pathOf('M88 0H96L76 40H68Z')); },
+      front(c, t) { rr(4.5, 5.5, COLW - 9, 25, 7, null, t === 2 ? '#fff3b8' : t === 6 ? '#e0a92e' : '#ffe08a', 1.8); star(86, 15, 6, t === 6 ? '#ffc62e' : '#fff', .1, 2); star(97, 23, 3.6, t === 6 ? '#ffc62e' : '#fff', .3, 1.6); },
+      icon: [
+        () => { shape('M-9-11H9L15-3 0 14-15-3Z', '#fff'); shape('M-6-3L0 13 6-3 3-11H-3Z', '#ffc3cb', 2); line('M-15-3H15', 2.2); },
+        () => { shape('M0-15Q12-1 11 5 9 14 0 14T-11 5Q-12-1 0-15Z', '#fff'); shape('M0-7Q6 1 5 5 4 9 0 9T-5 5Q-6 1 0-7Z', '#a9c9ff', 2); },
+        () => { shape('M-15 9L-14-8-6 0 0-13 6 0 14-8 15 9Z', '#fff'); rr(-15, 7, 30, 6, 2, '#ff7e5f', INK, 2.3); oval(0, 2, 2.2, 2.8, '#f0475f', 1.8); },
+        () => { shape('M-7-14H7L13-8V8L7 14H-7L-13 8V-8Z', '#fff'); rr(-6.5, -7.5, 13, 15, 2, '#a6f0cc', INK, 2); line('M-7-14L-6-7M7-14L6-7M-7 14L-6 7M7 14L6 7', 1.8); },
+        () => { oval(0, 4, 10, 10, null); g.strokeStyle = INK; g.lineWidth = 7.5; g.beginPath(); g.arc(0, 5, 8, 0, PI2); g.stroke(); g.strokeStyle = '#ffe08a'; g.lineWidth = 3; g.stroke(); shape('M-6-14H6L9-9 0 0-9-9Z', '#fff', 2.4); line('M-9-9H9', 1.8); },
+        () => { shape('M-14-3Q-14-11-6-11H6Q14-11 14-3Z', '#fff'); rr(-14, -3, 28, 15, 2.5, '#ffe08a', INK, 2.6); rr(-3.5, -6, 7, 9, 2, '#fff', INK, 2.2); oval(0, -1, 1.2, 1.6, INK); },
+        () => { shape('M0 13Q-16 2-14-6-11-14 0-6 11-14 14-6 16 2 0 13Z', '#ff8fc0'); line('M-9-6Q-8-9-5-8', 2.4, '#fff'); }] }];
+let skinOn = 0;   // 지금 그리는 테마
+const skinNow = () => THEMES[SAVE.skin] && (!SAVE.skin || SAVE.skins.includes(SAVE.skin)) ? SAVE.skin : 0, kindColor = t => THEMES[skinOn].c[t];
+function setSkin(i = skinNow()) {   // 서랍 이름이 나오는 글도 테마에 맞춘다
+  if (i === skinOn) return; skinOn = i; cache.clear();
+  THEMES[i].kinds.forEach((n, t) => { KIND_NAMES[t] = n; OPT['kind' + t][0] = n + ' 수익'; });
+}
+function paintSkin(t, i) {
+  const T = THEMES[i], c = T.c[t]; rr(0, 1, COLW, 34, 11, c);
+  g.save(); g.clip(); T.back(c, t); g.restore();
+  T.front(c, t); rr(0, 1, COLW, 34, 11, null, INK, 2.8);
+  g.save(); g.translate(33, 18.5); g.rotate(-.06); g.scale(.96, .96); T.icon[t](); g.restore();
+}
+function drawSkins(page) {
+  page.innerHTML += `<p class="note" style="margin:0 2px 12px">모양만 바뀌어요. 순위전과 대결에서도 쓸 수 있어요.</p>${THEMES.map((s, i) => { const has = !i || SAVE.skins.includes(i), on = i === skinNow(); return `<div class="skin${on ? ' on' : ''}"><canvas width="954" height="186" data-paint="${i}" role="img" aria-label="${s.name}"></canvas><p>${s.name}</p><button class="btn${has ? '' : ' red'}" data-skin="${i}" ${on ? 'disabled' : ''}>${on ? '쓰는 중' : has ? '사용하기' : price(SKIN_PRICE)}</button></div>`; }).join('')}`;
+  const main = g; page.querySelectorAll('[data-paint]').forEach(c => { g = c.getContext('2d'); [0, 1, 2, 3, 4, 5, 6, 'cash'].forEach((t, n) => { g.setTransform(2, 0, 0, 2, 0, 0); g.translate(n % 4 * 118 + 1, Math.floor(n / 4) * 46 + 1); paintDrawer(t, 0, false, Number(c.dataset.paint)); }); }); g = main;
+}
+function pickSkin(i) {
+  const s = THEMES[i], use = () => { SAVE.skin = i; store(); setSkin(); beep(420, .06); refreshSkins(); }, refreshSkins = () => { const y = $('page').scrollTop; refresh(); $('page').scrollTop = y; };
+  if (!s) return; if (!i || SAVE.skins.includes(i)) return use();
+  if (SAVE.wallet < SKIN_PRICE) return modal(`<h4>${s.name}</h4>${won(SKIN_PRICE - SAVE.wallet)}이 더 필요해요.`, [['확인', null]]);
+  modal(`<h4>${s.name} 살까요?</h4>${won(SAVE.wallet)} → ${won(SAVE.wallet - SKIN_PRICE)}`, [['살게요', () => { if (SAVE.wallet < SKIN_PRICE || SAVE.skins.includes(i)) return; SAVE.wallet -= SKIN_PRICE; SAVE.skins = [...SAVE.skins, i]; use(); fanfare(); }, 'red'], ['다음에', null, 'white']]);
+}
 const PAD = 5;
 // 손잡이 대신 반달 홈이 파인 납작한 서랍. 특수 서랍만 검은색이라 바로 눈에 띈다
-function paintDrawer(t, home, shut) {
+function paintDrawer(t, home, shut, skin = skinOn) {
   g.translate(PAD, PAD);
   if (t === 'x') {   // 잠긴 서랍. 다른 어떤 서랍과도 겹치지 않는 돌 색
     rr(0, 1, COLW, 34, 11, '#8d8896', INK, 2.8); rr(5, 6, COLW - 10, 24, 6, null, '#6a6573', 2.2); line('M47 9L65 27M65 9L47 27', 9); line('M47 9L65 27M65 9L47 27', 4.4, '#fff'); return;
@@ -2335,6 +2462,7 @@ function paintDrawer(t, home, shut) {
     g.save(); g.translate(25, 18); g.scale(.86, .86); oval(0, 0, 15, 15, '#fff'); if (t === 'cash') coin(0, 0, 12); else if (t === 'clock') clockIcon(0, 1, 10); else { g.scale(.85, .85); broom(); } g.restore();
     txt(name, 70, 19, 20, color); return;
   }
+  if (skin) return paintSkin(t, skin);
   const k = KINDS[t];
   rr(0, 1, COLW, 34, 11, k.c, INK, 2.8);
   if (!shut) { g.beginPath(); g.arc(80, 2, 13, 0, Math.PI); g.closePath(); g.fillStyle = INK; g.fill(); }
@@ -2991,6 +3119,7 @@ const NAV = { home: 'M4 12 13 4l9 8v10H4Z', shop: 'M4 10H22L20 22H6ZM8 10Q8 4 13
 const card = (it, extra = '', i = 0) => { const lv = SAVE.items[it.id], g = gradeOf(it); return `<button class="card${lv ? '' : ' no'}" data-item="${it.id}" style="--c:${SERIES[it.series].color};--g:${it.grade ? g.color : 'var(--ink)'};--i:${i}">${art(it.id)}${it.name}${extra || (lv && !it.price ? `<span class="tag">Lv.${lv}</span>` : '')}</button>`; };
 const setBox = s => { const n = setCount(s), st = setStage(s); return `<div class="set dark"><b>${s.name} 세트<span>${n} / 6</span></b><div class="segs">${s.items.map((it, i) => `<i class="${i < n ? 'y' : ''}"></i>`).join('')}</div>${[1, 2].map(k => `<div class="fx${st >= k ? ' y' : ''}"><span>${k === 1 ? SET_HALF : SET_FULL}개</span>${optText(setOpt(s, k))}${st === k ? ' 적용 중' : ''}</div>`).join('')}</div>`; };
 function drawPanel() {
+  setSkin();
   const sub = tab === 'me' || tab === 'house' || tab === 'guest' || tab === 'fest' || tab === 'goal' || tab === 'mail', far = tab === 'pal' || tab === 'visit'; $('panel').classList.toggle('room', tab === 'home' || tab === 'deco'); $('panel').classList.toggle('deco', tab === 'deco'); $('close').hidden = !sub && !far; if (tab !== 'home' && tab !== 'deco') chrome(GROUND); $('panel').style.setProperty('--wall', HOMES[SAVE.home].wall);
   $('title').textContent = tab === 'mail' ? '우편함' : tab === 'goal' ? '업적' : tab === 'pal' ? '우정 상점' : tab === 'visit' ? '프로필' : tab === 'fest' ? (festNow() || FESTS[0]).name : tab === 'guest' ? '오늘의 손님' : tab === 'me' ? '내 캐릭터' : tab === 'house' ? (SAVE.nick ? SAVE.nick + '의 집' : '내 집') : TABS[tab]; $('wallet').hidden = tab === 'visit'; $('wallet').innerHTML = tab === 'pal' ? heartIcon + SAVE.pal.p.toLocaleString() + 'p' : coinIcon + cash(SAVE.wallet); $('tickets').innerHTML = ticketIcon + SAVE.tickets;
   $('tickets').hidden = tab !== 'gacha';
@@ -3020,8 +3149,9 @@ function drawPanel() {
     g = main;
   }
   if (tab === 'shop') {
-    const s = SHOP[shopAt];
-    page.innerHTML = chips('series', ['자취방', '주방', '거실', '욕실', '캠핑', '차고', '외출', '파티'].map((n, i) => [i, n]), shopAt) + `<div class="row"><p>우정 상점<span>친구에게 받은 우정포인트로 사요</span></p><button class="btn" data-act="pal">가기</button></div><div class="row"><p>닉네임 변경권<span>닉네임을 한 번 바꿀 수 있어요 · ${SAVE.rename}장 보유</span></p><button class="btn" data-act="rename" ${SAVE.wallet < RENAME_PRICE ? 'disabled' : ''}>${price(RENAME_PRICE)}</button></div>` + setBox(s) + `<div class="goods">${s.items.map(it => { const got = SAVE.items[it.id], short = SAVE.wallet < it.price; return `<div class="good${got ? ' got' : ''}" style="--c:${s.color}"><div class="art">${art(it.id).replace('<svg', '<svg class="i"')}</div><p>${it.name}<span>${optText(it.opt)}</span></p>${got ? it.slot ? `<button class="btn" data-wear="${it.id}">${isWorn(it.id) ? '벗기' : '착용하기'}</button>` : '<button class="btn" disabled>보유 중</button>' : `<button class="btn" data-buy="${it.id}" ${short ? 'disabled' : ''}>${price(it.price)}</button>`}</div>`; }).join('')}</div>${s.wear ? WEAR_NOTE : ''}`;
+    const s = SHOP[shopAt], top = chips('series', [[-1, '블럭 테마'], ...['자취방', '주방', '거실', '욕실', '캠핑', '차고', '외출', '파티'].map((n, i) => [i, n])], shopAt);
+    if (shopAt < 0) { page.innerHTML = top; return drawSkins(page); }
+    page.innerHTML = top + `<div class="row"><p>우정 상점<span>친구에게 받은 우정포인트로 사요</span></p><button class="btn" data-act="pal">가기</button></div><div class="row"><p>닉네임 변경권<span>닉네임을 한 번 바꿀 수 있어요 · ${SAVE.rename}장 보유</span></p><button class="btn" data-act="rename" ${SAVE.wallet < RENAME_PRICE ? 'disabled' : ''}>${price(RENAME_PRICE)}</button></div>` + setBox(s) + `<div class="goods">${s.items.map(it => { const got = SAVE.items[it.id], short = SAVE.wallet < it.price; return `<div class="good${got ? ' got' : ''}" style="--c:${s.color}"><div class="art">${art(it.id).replace('<svg', '<svg class="i"')}</div><p>${it.name}<span>${optText(it.opt)}</span></p>${got ? it.slot ? `<button class="btn" data-wear="${it.id}">${isWorn(it.id) ? '벗기' : '착용하기'}</button>` : '<button class="btn" disabled>보유 중</button>' : `<button class="btn" data-buy="${it.id}" ${short ? 'disabled' : ''}>${price(it.price)}</button>`}</div>`; }).join('')}</div>${s.wear ? WEAR_NOTE : ''}`;
   }
   if (tab === 'gacha') {
     const d = today(), left = TICKET_DAILY - d.bought;
@@ -3617,7 +3747,7 @@ function refresh() { drawPanel(); const w = $('wallet'); w.classList.remove('bum
 function fanfare() { [523, 659, 784, 1046].forEach((f, i) => beep(f, .16, i * .1)); }
 const giftName = x => x.ticket ? `뽑기권 ${x.ticket}장` : price(x.money);
 // ---- 기록 보관: 기록을 글자 코드로 바꿔 두면 휴대폰을 바꾸거나 기록이 지워져도 되돌릴 수 있다. 순위 계정은 코드에 넣지 않는다 ----
-const KEEP = ['looks', 'pal', 'goals', 'title', 'stat', 'fest', 'wallet', 'home', 'items', 'pity', 'tickets', 'rank', 'normal', 'endless', 'room', 'guests', 'att', 'me', 'hairOf', 'nick', 'learned', 'tips', 'friends', 'mailGot', 'rename'];
+const KEEP = ['looks', 'skin', 'skins', 'pal', 'goals', 'title', 'stat', 'fest', 'wallet', 'home', 'items', 'pity', 'tickets', 'rank', 'normal', 'endless', 'room', 'guests', 'att', 'me', 'hairOf', 'nick', 'learned', 'tips', 'friends', 'mailGot', 'rename'];
 const sumOf = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
 function keepCode() {
   const bytes = new TextEncoder().encode(JSON.stringify({ ...Object.fromEntries(KEEP.map(k => [k, SAVE[k]])), best, total }));
@@ -3634,7 +3764,9 @@ function readKeep(text) {   // 잘린 코드나 고친 코드는 받지 않고, 
     const r = isMap(x.room) ? x.room : {}, e = isMap(x.endless) ? x.endless : {}, a = isMap(x.att) ? x.att : {}, own = Array.isArray(r.own) ? r.own.filter(k => typeof k === 'string' && /^(wall|floor|win)\d+$/.test(k)) : [];
     const deco = k => Number.isInteger(r[k]) && DECO[k][r[k]] ? r[k] : 0;
     const pal = isMap(x.pal) ? x.pal : {}, stat = isMap(x.stat) ? x.stat : {}, goals = Array.isArray(x.goals) ? GOALS.map(q => q.id).filter(id => x.goals.includes(id)) : [];
+    const skins = Array.isArray(x.skins) ? [...new Set(x.skins.filter(i => Number.isInteger(i) && i > 0 && THEMES[i]))] : [];
     return {
+      skins, skin: skins.includes(x.skin) ? x.skin : 0,
       looks: Array.isArray(x.looks) ? [...new Set(x.looks.filter(v => { const m = typeof v === 'string' && v.match(/^([a-z]+)(\d+)$/); return m && Object.hasOwn(LOOK_PRICE, m[1]) && lookPrice(m[1], Number(m[2])) > 0; }))] : [],
       pal: { p: count(pal.p, 1e7), day: count(pal.day, 1e6), got: count(pal.got, PAL_DAILY) }, goals, title: goals.includes(x.title) ? x.title : '', stat: Object.fromEntries(Object.keys(NEW_STAT).map(k => [k, count(stat[k])])),
       fest: isMap(x.fest) && FESTS.some(f => f.id === x.fest.id) ? { id: x.fest.id, n: count(x.fest.n, 99999) } : null, wallet: count(x.wallet), home: Number(x.home), pity: count(x.pity, 999), tickets: count(x.tickets, 99999), rank: count(x.rank), normal: count(x.normal), best: count(x.best), total: count(x.total),
@@ -3672,7 +3804,7 @@ function loadKeep() {
 }
 // ---- 구글 계정 연결과 서버 저장: 지금 쓰는 익명 계정에 구글을 이어 붙여서 아이디(uid)가 바뀌지 않는다. 기록은 /saves/{uid}에 한 벌만 둔다 ----
 // n: 저장한 횟수. 서버 규칙이 1씩만 늘어나게 막아서, 두 기기가 서로의 기록을 모르고 덮어쓰지 못한다. dev: 마지막에 저장한 기기
-const CLOUD_V = 1, IDT = 'https://identitytoolkit.googleapis.com/v1/accounts', readBox = k => { try { const v = JSON.parse(localStorage.getItem(k)); return isMap(v) ? v : null; } catch (e) { return null; } };
+const CLOUD_V = 2, IDT = 'https://identitytoolkit.googleapis.com/v1/accounts', readBox = k => { try { const v = JSON.parse(localStorage.getItem(k)); return isMap(v) ? v : null; } catch (e) { return null; } };
 const authNow = () => { const a = readBox('drawer-auth'); return a && a.project === FB.project ? a : null; }, linked = () => !!(authNow() || {}).google, lostLink = () => !!(authNow() || {}).lost;
 const G_LOGO = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true" style="vertical-align:-4px;margin-right:8px"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24s.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 let link = readBox('drawer-cloud'), cloudJob = false, cloudOk = false, cloudHold = false, cloudAsk = false, cloudAt = -99, cloudOff = 0, cloudHid = 0, loginBusy = false;   // cloudOk: 이번에 켠 뒤로 서버 기록과 견주어 보았다. cloudHold: 고르기를 미뤄서 다시 켤 때까지 저장을 쉰다
@@ -3927,6 +4059,7 @@ $('panel').addEventListener('click', e => {
   else if (b.dataset.series) { shopAt = Number(b.dataset.series); beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
   else if (b.dataset.book) { bookAt = b.dataset.book; beep(300, .05); drawPanel(); $('page').scrollTop = 0; }
   else if (b.dataset.tab) { beep(300, .05); openPanel(b.dataset.tab); }
+  else if (b.dataset.skin) pickSkin(Number(b.dataset.skin));
   else if (b.dataset.buy) askBuy(b.dataset.buy);
   else if (b.dataset.fest) askFest(b.dataset.fest);
   else if (b.dataset.act === 'move') askMove();

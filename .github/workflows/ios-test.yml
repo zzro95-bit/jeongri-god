@@ -6,8 +6,8 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: macos-26
-    timeout-minutes: 30
+    runs-on: macos-26-intel
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - run: unzip -q ios-app.zip

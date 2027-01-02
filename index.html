@@ -1243,6 +1243,15 @@ Google 계정으로 계속하기|Continue with Google
 저장하는 중…|Saving…
 로그아웃하지 못했어요|Couldn't sign out
 기록을 서버에 저장하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.|Your progress couldn't be saved online. Check your connection and try again.
+끊긴 기록 보기|View crash log
+끊긴 기록|Crash log
+휴대폰이 게임을 갑자기 닫은 기록이에요. 이 화면을 찍어 보내 주시면 고치는 데 도움이 돼요.|Times your phone suddenly closed the game. A screenshot of this helps us fix it.
+오른쪽은 게임을 켠 뒤 지난 시간이에요.|On the right: how long the game had been open.
+첫 화면|Home screen
+메뉴 화면|Menu
+결과 화면|Results
+연습|Practice
+보통모드|Normal
 `;
 const toEnglish = (() => {
   if (!EN) return s => s;
@@ -1326,8 +1335,14 @@ let g = gMain;
 // 아이폰 홈 화면 앱은 innerHeight를 실제보다 크게 알려줄 때가 있어서, 화면에 꽉 찬 요소를 직접 잰다
 const probe = document.createElement('div');
 probe.style.cssText = 'position:fixed;inset:0;box-sizing:border-box;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)'; document.body.append(probe);
+// 끊김 기록: 게임이 켜져 있다는 표시를 2초마다 남긴다. '제대로 나감' 표시 없이 다시 열렸으면 휴대폰이 게임을 갑자기 닫은 것이다
+let trouble = [], beat = null; try { trouble = JSON.parse(localStorage.getItem('drawer-trouble')) || []; beat = JSON.parse(localStorage.getItem('drawer-beat')); } catch (e) {}
+if (!Array.isArray(trouble)) trouble = [];
+const cutNow = !!beat && beat.left === false && Date.now() - beat.at < 60000;   // 방금 갑자기 꺼졌다가 다시 열렸다
+if (cutNow) { trouble = [{ at: beat.at, where: beat.where, lived: beat.lived, gap: Math.round((Date.now() - beat.at) / 1000) }, ...trouble].slice(0, 10); try { localStorage.setItem('drawer-trouble', JSON.stringify(trouble)); } catch (e) {} }
+const SHARP = trouble.length ? 2 : 3;   // 꺼진 적이 있는 휴대폰에서는 화면을 조금 덜 촘촘하게 그려 메모리를 절반 넘게 아낀다
 function resize() {
-  const { width: vw, height: vh } = probe.getBoundingClientRect(), css = getComputedStyle(probe), st = parseFloat(css.paddingTop) || 0, sb = parseFloat(css.paddingBottom) || 0, d = window.devicePixelRatio || 1;
+  const { width: vw, height: vh } = probe.getBoundingClientRect(), css = getComputedStyle(probe), st = parseFloat(css.paddingTop) || 0, sb = parseFloat(css.paddingBottom) || 0, d = Math.min(SHARP, window.devicePixelRatio || 1);
   if (H && (vw < 1 || vh - st - sb < 1)) return;   // 가려지는 순간 크기가 0으로 나오면 그림을 지우지 않고 그대로 둔다
   const s = Math.min(vw / W, (vh - st - sb) / MIN_H);
   H = vh / s; EDGE = Math.min(40, Math.max(0, (vw / s - W) / 2)); const wide = W + EDGE * 2; SAFE_T = st / s; SAFE_B = sb / s; NAV_H = (66 + sb) / s; document.documentElement.style.setProperty('--sheet', (NAV_H + 194) * s + 'px');
@@ -1937,7 +1952,17 @@ function loadRun() {
     cols: r.cols.map(col => col.map((t, i) => ({ t, y: rowY(i) }))) });
   if (soon) keepRun();   // 방금 저절로 다시 열린 것이면 3초 세고 바로 이어 간다. 세 번 되풀이되면 멈춘 화면에서 기다린다
 }
-addEventListener('pagehide', () => keepRun(true));
+addEventListener('pagehide', () => { keepRun(true); keepBeat(true); });
+function keepBeat(left) {
+  const where = S.mode === 'title' ? (tab === 'home' ? '첫 화면' : '메뉴 화면') : S.mode === 'over' ? '결과 화면' : S.lesson ? '연습' : S.versus ? '대결' : S.endless ? '무한모드' : S.ranked ? '순위전' : '보통모드';
+  save('drawer-beat', JSON.stringify({ at: Date.now(), left: left === true, where, lived: Math.round(performance.now() / 1000) }));
+}
+setInterval(() => { if (!document.hidden) keepBeat(); }, 2000);
+document.addEventListener('visibilitychange', () => keepBeat(document.hidden));
+function openTrouble() {
+  const two = n => String(n).padStart(2, '0');
+  modal(`<h4>끊긴 기록</h4>휴대폰이 게임을 갑자기 닫은 기록이에요. 이 화면을 찍어 보내 주시면 고치는 데 도움이 돼요.<div style="margin-top:12px;text-align:left">${trouble.map(x => { const d = new Date(x.at); return `<p style="display:flex;justify-content:space-between;gap:8px;margin:6px 0"><span>${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}</span><span>${esc(x.where)}</span><span>${longText(Number(x.lived) || 0)}</span></p>`; }).join('')}</div><p><small>오른쪽은 게임을 켠 뒤 지난 시간이에요.</small></p>`, [['닫기', null]]);
+}
 const pauseFor = why => { S.mode = 'pause'; S.why = why; S.hold = 0; };   // why: 저절로 멈춘 이유. 멈춘 화면에 보여 준다
 // 아이폰은 화면 양 끝을 쓸면 뒤로 가기가 되어 번쩍하고 게임이 멈춘다. 게임 중에는 양 끝에서 시작한 손짓을 막는다(누르기는 그대로 된다)
 document.addEventListener('touchstart', e => { const x = e.touches[0].clientX; if (S.mode === 'play' && e.target === cv && e.cancelable && (x < 32 || x > innerWidth - 32)) e.preventDefault(); }, { passive: false });
@@ -1980,15 +2005,16 @@ function wake() {   // 휴대폰은 화면을 한 번 눌러야 소리를 낼 �
 }
 for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(type, wake, true);
 document.addEventListener('visibilitychange', () => { if (ac) (document.hidden ? ac.suspend() : ac.resume()).catch(() => {}); });
+function tidyUp(o, ...rest) { if (!ac.startRendering) o.onended = () => { for (const n of [o, ...rest]) n.disconnect(); }; }   // 끝난 소리 부품은 바로 떼어 낸다. 녹음할 때는 통째로 버려지므로 필요 없다
 function tone(bus, f, at, d, vol, type = 'sine', to = 0) {   // to: 끝날 때의 높이
   const o = ac.createOscillator(), v = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, at); if (to) o.frequency.exponentialRampToValueAtTime(to, at + d);
   v.gain.setValueAtTime(.0001, at); v.gain.exponentialRampToValueAtTime(vol, at + .004); v.gain.exponentialRampToValueAtTime(.0001, at + d);
-  o.connect(v).connect(bus); o.start(at); o.stop(at + d + .01);
+  o.connect(v).connect(bus); o.start(at); o.stop(at + d + .01); tidyUp(o, v);
 }
 function brush(bus, f, at, d, vol, to = 0, q = 1) {   // 솔로 쓰는 듯한 소리
   const o = ac.createBufferSource(), b = ac.createBiquadFilter(), v = ac.createGain(); o.buffer = hiss; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f, at); if (to) b.frequency.exponentialRampToValueAtTime(to, at + d);
   v.gain.setValueAtTime(vol, at); v.gain.exponentialRampToValueAtTime(.0001, at + d);
-  o.connect(b).connect(v).connect(bus); o.start(at, Math.random() * .4); o.stop(at + d);
+  o.connect(b).connect(v).connect(bus); o.start(at, Math.random() * .4); o.stop(at + d); tidyUp(o, b, v);
 }
 function mallet(bus, f, at, d, vol) { tone(bus, f, at, d, vol); tone(bus, f * 4, at, d * .22, vol * .22); }   // 실로폰
 const sound = play => { if (!SAVE.sfx) return; try { wake(); play(ac.currentTime); } catch (e) {} };
@@ -2044,9 +2070,9 @@ function record(name, quiet) {
   const key = name + (quiet ? '|q' : ''); if (records[key] !== undefined) return records[key];
   records[key] = 0; const len = stepLen(name), old = [ac, musicBus];
   try {
-    const off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, Math.ceil(len * 128 * REC_RATE), REC_RATE);
-    try { ac = off; musicBus = off.destination; for (let i = 0; i < 128; i++) playStep(name, (quiet ? 128 : 0) + i % 64, i * len, len); } finally { [ac, musicBus] = old; }
-    const done = full => { const half = Math.round(len * 64 * REC_RATE), b = old[0].createBuffer(1, half, REC_RATE); b.getChannelData(0).set(full.getChannelData(0).subarray(half, half * 2)); records[key] = b; };   // 두 번째 바퀴만 남긴다. 앞 바퀴의 여운이 들어 있어 이음새가 없다
+    const off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, Math.ceil(len * 72 * REC_RATE), REC_RATE);
+    try { ac = off; musicBus = off.destination; for (let i = 0; i < 72; i++) playStep(name, (quiet ? 128 : 0) + (i + 56) % 64, i * len, len); } finally { [ac, musicBus] = old; }
+    const done = full => { const size = Math.round(len * 64 * REC_RATE), from = Math.round(len * 8 * REC_RATE), b = old[0].createBuffer(1, size, REC_RATE); b.getChannelData(0).set(full.getChannelData(0).subarray(from, from + size)); records[key] = b; };   // 마지막 마디를 앞에 한 번 더 녹음하고 잘라 낸다. 그 여운이 들어 있어 이음새가 없다
     off.startRendering().then(done).catch(() => {});
   } catch (e) {}
   return 0;
@@ -2056,12 +2082,12 @@ function stopBar(at) { if (barNow) { try { barNow.stop(at); } catch (e) {} barNo
 function playBar(b, at, len, i) {
   const o = ac.createBufferSource(); o.buffer = b; o.connect(musicBus); o.start(at, i % 64 * len, len * 8); o.onended = () => { o.disconnect(); if (barNow === o) barNow = null; }; barNow = o;
 }
-let nowTune = '', stepAt = 0, stepNo = 0;
+let loudNow = MUSIC_VOL, nowTune = '', stepAt = 0, stepNo = 0;
 setInterval(() => {   // 조금 앞의 음까지 미리 적어 두어, 화면이 바빠도 박자가 밀리지 않는다
   if (!ac || ac.state !== 'running' || !(ac instanceof (window.AudioContext || window.webkitAudioContext))) return;
   const want = !SAVE.music ? '' : S.mode === 'play' || S.mode === 'pause' ? 'play' : 'home', n = ac.currentTime;
   if (want !== nowTune) { stopBar(n + .03); nowTune = want; stepNo = 0; stepAt = n + (S.mode === 'over' ? 2 : .45); }
-  musicBus.gain.setTargetAtTime(S.mode === 'pause' ? MUSIC_VOL * .35 : MUSIC_VOL, n, .12);
+  const loud = S.mode === 'pause' ? MUSIC_VOL * .35 : MUSIC_VOL; if (loud !== loudNow) { loudNow = loud; musicBus.gain.setTargetAtTime(loud, n, .12); }   // 바뀔 때만 적는다. 1초에 16번씩 적으면 아이폰에 명령이 쌓인다
   if (!want) return;
   if (stepAt < n) stepAt = n + .05;
   while (stepAt < n + .24) {
@@ -2074,10 +2100,10 @@ const shakes = () => SAVE.shake ?? !matchMedia('(prefers-reduced-motion:reduce)'
 const toggleSound = key => { SAVE[key] = key === 'shake' ? !shakes() : !SAVE[key]; store(); if (key === 'sfx') ring('start'); };
 function openSound() {
   const rows = [['music', '음악', SAVE.music], ['sfx', '효과음', SAVE.sfx], ['buzz', '진동', canBuzz && SAVE.buzz], ['shake', '화면 흔들림', shakes()]];
-  modal(`<h4>설정</h4><div class="toggles">${rows.map(([k, n, on]) => `<button data-sound="${k}" role="switch" aria-checked="${on}"${k === 'buzz' && !canBuzz ? ' disabled' : ''}>${n}<small>${k === 'buzz' && !canBuzz ? '이 기기는 안 돼요' : on ? '켬' : '끔'}</small><i></i></button>`).join('')}</div><div class="switch" style="margin-top:12px"><button data-lang="ko" lang="ko" translate="no" aria-pressed="${!EN}">한국어</button><button data-lang="en" lang="en" aria-pressed="${EN}">English</button></div><button class="quiet" id="google">${linked() && !lostLink() ? '구글 계정 연결됨' : '구글 계정 연결하기'}</button><button class="quiet" id="keep">기록 보관하고 옮기기</button>`, [['닫기', null], ['게임 방법 다시 보기', () => start(false, undefined, true), 'white']]);
+  modal(`<h4>설정</h4><div class="toggles">${rows.map(([k, n, on]) => `<button data-sound="${k}" role="switch" aria-checked="${on}"${k === 'buzz' && !canBuzz ? ' disabled' : ''}>${n}<small>${k === 'buzz' && !canBuzz ? '이 기기는 안 돼요' : on ? '켬' : '끔'}</small><i></i></button>`).join('')}</div><div class="switch" style="margin-top:12px"><button data-lang="ko" lang="ko" translate="no" aria-pressed="${!EN}">한국어</button><button data-lang="en" lang="en" aria-pressed="${EN}">English</button></div><button class="quiet" id="google">${linked() && !lostLink() ? '구글 계정 연결됨' : '구글 계정 연결하기'}</button><button class="quiet" id="keep">기록 보관하고 옮기기</button>${trouble.length ? '<button class="quiet" id="trouble">끊긴 기록 보기</button>' : ''}`, [['닫기', null], ['게임 방법 다시 보기', () => start(false, undefined, true), 'white']]);
   $('modal').querySelectorAll('[data-sound]').forEach(b => { b.onclick = () => { if (b.dataset.sound === 'buzz') toggleBuzz(); else toggleSound(b.dataset.sound); openSound(); }; });
   $('modal').querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => setLang(b.dataset.lang); });
-  $('keep').onclick = openKeep; $('google').onclick = openGoogle;
+  $('keep').onclick = openKeep; $('google').onclick = openGoogle; if (trouble.length) $('trouble').onclick = openTrouble;
 }
 
 // ---- 입력 ----
@@ -2440,7 +2466,7 @@ function wearArt(id) {
       else if (slot === 'ear') for (const d of [-1, 1]) { g.save(); g.translate(11 * d, 0); g.scale(1.9, 1.9); g.translate(0, -3); WEAR_DRAW[id](); g.restore(); }
       else { g.scale(z, z); g.translate(-x, -y); WEAR_DRAW[id](); }
     } finally { g = old; }
-    wearPics[id] = c.toDataURL();
+    wearPics[id] = c.toDataURL(); c.width = c.height = 0;
   }
   return `<svg viewBox="-25 -25 50 50" aria-hidden="true"><image href="${wearPics[id]}" x="-25" y="-25" width="50" height="50"/></svg>`;
 }
@@ -2740,7 +2766,7 @@ let size = 13.5, wide, pad; do { font(size -= .5, 'center'); wide = pills.map(p 
   const letters = mailCount(); if (letters) { oval(47, y + 49, 8, 8, RED); txt(Math.min(9, letters), 47, y + 49.500, 11, '#fff'); }
 }
 let justNew = false; try { justNew = !!sessionStorage.getItem('drawer-new'); sessionStorage.removeItem('drawer-new'); } catch (e) {}
-const BORN = performance.now(), SPLASH = justNew ? 2200 : 1500;   // 앱을 켜면 로고가 잠깐 나온다
+const BORN = performance.now(), SPLASH = justNew ? 2200 : cutNow ? 0 : 1500;   // 앱을 켜면 로고가 잠깐 나온다
 let wallKept = ''; const keepWall = () => { const c = wallNow().c; if (c !== wallKept) save('drawer-wall', wallKept = c); };
 function renderSplash(since) {
   const wall = wallNow(); chrome(wall.c); keepWall(); g.fillStyle = wall.c; g.fillRect(-60, 0, W + 120, H); g.save(); g.translate(0, H / 2 - 150); logo(.35 + since / 1000); g.restore();

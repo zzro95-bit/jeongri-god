@@ -100,6 +100,7 @@
   #panel.photo #tabs{display:none} #panel.room.deco{height:var(--sheet)} #panel.room.deco #page{display:block;pointer-events:auto;padding:4px 16px calc(24px + env(safe-area-inset-bottom));border-top:3px solid var(--ink);border-radius:26px 26px 0 0;background:var(--ground)} #panel.deco #tabs{display:none} #panel.deco .chipbar{top:-4px;margin-top:-4px} #panel.deco .note{margin:0 2px 11px}
   .thing svg{display:block;width:58px;height:58px;margin:4px auto 3px} .look small{display:block;font-size:12px;color:var(--mute)} .look[aria-pressed=true] small{color:var(--ink)} .swatch{padding:7px 6px 10px} .swatch canvas{width:100%;height:auto;border-radius:13px} .swatch.lock canvas{opacity:.6}
   .toggles{display:grid;gap:8px;margin-top:14px} .toggles button{display:flex;align-items:center;min-height:56px;padding:0 14px 0 18px;border:0;border-radius:16px;background:var(--ground);color:var(--ink);font:900 17px 'Noto Sans KR',sans-serif} .toggles small{margin-left:auto;font-size:14px;font-weight:700;color:var(--mute)} .toggles i{position:relative;width:50px;height:30px;margin-left:10px;border-radius:15px;background:#c9c3b6} .toggles i:after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s} .toggles [aria-checked=true] i{background:#22b573} .toggles [aria-checked=true] i:after{transform:translateX(20px)}
+  .know{display:grid;gap:6px;margin:12px 0 18px;text-align:left} .know:last-of-type{margin-bottom:0} .know div{display:flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:16px;background:#fff} .know canvas{flex:none;width:92px;height:36px} .know p{flex:1;min-width:0;margin:0;font-size:15.5px;font-weight:900;line-height:1.3} .know small{display:block;font-size:12.5px;color:var(--mute)} .know b{flex:none;font-weight:900;font-size:16px}
   #visit{display:block;width:calc(100% + 32px);margin:-8px -16px 0} .ask{position:relative;margin:-22px -16px 16px;padding:22px 22px 20px;border-radius:26px 26px 22px 22px} .ask b{font-size:21px} .ask .pay{display:flex;align-items:center;gap:6px;margin:12px 0 14px;font-size:17px;font-weight:900} .ask .pay svg{width:23px;height:23px} .ask .btn{width:100%;min-height:54px;font-size:19px}
   .book .look{text-align:center} .look.no{background:#e9e4d8;color:var(--mute)} .look.no i{display:grid;place-items:center;height:82px;font-style:normal;font-weight:900;font-size:30px;opacity:.5}
   .stamps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px} .stamps div{padding:9px 2px 10px;border-radius:16px;background:#fff;font-size:13px;line-height:1.3} .stamps div:last-child{grid-column:span 2} .stamps svg{display:block;width:34px;height:34px;margin:3px auto 4px}
@@ -398,6 +399,15 @@ X서랍 공격!|X attack!
 끔|Off
 기록 보관하고 옮기기|Back up or move my data
 게임 방법 다시 보기|How to play
+서랍별 값 보기|Drawer values
+서랍마다 값이 달라요|Every drawer has its own value
+3개 모으면 버는 돈이에요. 콤보면 더 벌어요.|Money for matching 3. Combos earn you more.
+처음부터 나와요|From the start
+{n}개 정리하면 나와요|Shows up after {0} tidied
+검은 서랍은 옆줄로 옮기면 터져요|Black drawers pop when moved to another column
+가끔 나와요|Shows up now and then
+{n}번 정리마다 나와요|After every {0} matches
+설정으로|Back to settings
 착!|Clack!
 {} 돌파!|{0} reached!
 내 최고 기록 넘었다!|New personal best!
@@ -2119,10 +2129,16 @@ const shakes = () => SAVE.shake ?? !matchMedia('(prefers-reduced-motion:reduce)'
 const toggleSound = key => { SAVE[key] = key === 'shake' ? !shakes() : !SAVE[key]; store(); if (key === 'sfx') ring('start'); };
 function openSound() {
   const rows = [['music', '음악', SAVE.music], ['sfx', '효과음', SAVE.sfx], ['buzz', '진동', canBuzz && SAVE.buzz], ['shake', '화면 흔들림', shakes()]];
-  modal(`<h4>설정</h4><div class="toggles">${rows.map(([k, n, on]) => `<button data-sound="${k}" role="switch" aria-checked="${on}"${k === 'buzz' && !canBuzz ? ' disabled' : ''}>${n}<small>${k === 'buzz' && !canBuzz ? '이 기기는 안 돼요' : on ? '켬' : '끔'}</small><i></i></button>`).join('')}</div><div class="switch" style="margin-top:12px"><button data-lang="ko" lang="ko" translate="no" aria-pressed="${!EN}">한국어</button><button data-lang="en" lang="en" aria-pressed="${EN}">English</button></div><button class="quiet" id="google">${linked() && !lostLink() ? '구글 계정 연결됨' : '구글 계정 연결하기'}</button><button class="quiet" id="keep">기록 보관하고 옮기기</button>${trouble.length ? '<button class="quiet" id="trouble">끊긴 기록 보기</button>' : ''}`, [['닫기', null], ['게임 방법 다시 보기', () => start(false, undefined, true), 'white']]);
+  modal(`<h4>설정</h4><div class="toggles">${rows.map(([k, n, on]) => `<button data-sound="${k}" role="switch" aria-checked="${on}"${k === 'buzz' && !canBuzz ? ' disabled' : ''}>${n}<small>${k === 'buzz' && !canBuzz ? '이 기기는 안 돼요' : on ? '켬' : '끔'}</small><i></i></button>`).join('')}</div><div class="switch" style="margin-top:12px"><button data-lang="ko" lang="ko" translate="no" aria-pressed="${!EN}">한국어</button><button data-lang="en" lang="en" aria-pressed="${EN}">English</button></div><button class="quiet" id="know">서랍별 값 보기</button><button class="quiet" id="google">${linked() && !lostLink() ? '구글 계정 연결됨' : '구글 계정 연결하기'}</button><button class="quiet" id="keep">기록 보관하고 옮기기</button>${trouble.length ? '<button class="quiet" id="trouble">끊긴 기록 보기</button>' : ''}`, [['닫기', null], ['게임 방법 다시 보기', () => start(false, undefined, true), 'white']]);
   $('modal').querySelectorAll('[data-sound]').forEach(b => { b.onclick = () => { if (b.dataset.sound === 'buzz') toggleBuzz(); else toggleSound(b.dataset.sound); openSound(); }; });
   $('modal').querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => setLang(b.dataset.lang); });
-  $('keep').onclick = openKeep; $('google').onclick = openGoogle; if (trouble.length) $('trouble').onclick = openTrouble;
+  $('know').onclick = openKnow; $('keep').onclick = openKeep; $('google').onclick = openGoogle; if (trouble.length) $('trouble').onclick = openTrouble;
+}
+
+function openKnow() {   // 서랍 종류마다 버는 돈과 나오는 때. 숫자는 게임이 쓰는 값을 그대로 읽는다
+  const row = (t, name, sub, val) => `<div><canvas data-know="${t}" width="366" height="144"></canvas><p>${name}<small>${sub}</small></p>${val ? `<b>${val}</b>` : ''}</div>`;
+  modal(`<h4>서랍마다 값이 달라요</h4><span>3개 모으면 버는 돈이에요. 콤보면 더 벌어요.</span><div class="know">${KINDS.map((k, t) => row(t, KIND_NAMES[t], KIND_AT[t] ? `${KIND_AT[t]}개 정리하면 나와요` : '처음부터 나와요', price(30000 * KIND_PAY[t]))).join('')}</div><span>검은 서랍은 옆줄로 옮기면 터져요</span><div class="know">${row('cash', '비상금', '가끔 나와요', price(CASH_MONEY))}${row('clock', '시계', `${CLOCK_NEED}번 정리마다 나와요`, `+${TIME_CLOCK}초`)}${row('broom', '대청소', `${BROOM_NEED}번 정리마다 나와요`, '')}</div>`, [['닫기', null], ['설정으로', openSound, 'white']]);
+  const main = g; $('modal').querySelectorAll('[data-know]').forEach(c => { const t = c.dataset.know; g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); paintDrawer(/\d/.test(t) ? Number(t) : t); }); g = main; $('modal').scrollTop = 0;
 }
 
 // ---- 입력 ----

@@ -624,6 +624,7 @@ X서랍 깨기|Break an X
 내 정리수익|Your earnings
 상대 정리수익|Rival's earnings
 지난 대결|Past duels
+순위 새로고침|Refresh rankings
 이 앱에서는 할 수 없는 경기예요|This match type isn't available in this app
 친선경기나 승자독식경기로 방을 다시 만들어 달라고 해 주세요.|Ask your friend to make a Friendly or Winner Takes All room instead.
 {n}월 {n}일|{0}/{1}
@@ -1683,7 +1684,7 @@ const GUEST_DAILY = 3;
 const askText = q => q.type[0] === 'k' ? `한 판에서 ${KIND_NAMES[q.type[1]]} 서랍 ${q.need}개를 정리해 주세요.` : { clears: `한 판에서 착착착을 ${q.need}번 해주세요.`, broom: `한 판에서 대청소를 ${q.need}번 해주세요.`, cash: `한 판에서 비상금 서랍을 ${q.need}번 열어주세요.`, clock: `한 판에서 시계 서랍을 ${q.need}번 열어주세요.`, combo: `한 판에서 ${q.need}콤보를 만들어 주세요.`, empty: `한 판에서 한 줄을 ${q.need}번 싹 비워주세요.`, time: `한 판에서 ${q.need}초 동안 버텨주세요.` }[q.type];
 const askShort = q => q.type[0] === 'k' ? KIND_NAMES[q.type[1]] : { clears: '착착착', broom: '대청소', cash: '비상금', clock: '시계', combo: '콤보', empty: '한 줄', time: '버티기' }[q.type];
 // 출석 도장. 하루에 하나, 7개를 채우면 처음부터 다시. 며칠 쉬어도 도장은 사라지지 않는다
-const ATTEND = [{ money: 4000000 }, { money: 6000000 }, { ticket: 5 }, { money: 10000000 }, { ticket: 5 }, { money: 16000000 }, { ticket: 15 }];
+const ATTEND = [{ money: 4000000 }, { money: 6000000 }, { ticket: 5 }, { money: 10000000 }, { ticket: 5 }, { money: 16000000 }, { ticket: 10 }];
 const ITEMS = {};
 SERIES.forEach((s, si) => { s.items = s.items.map(([id, name, kind, price]) => (ITEMS[id] = { id, name, opt: [kind, BASE[kind] * (s.grade === undefined ? 1 : GRADES[s.grade].mul)], price, series: si, grade: s.grade })); if (s.wear) s.items.forEach((it, j) => { it.slot = Object.keys(SLOTS)[j]; it.opt[1] *= WEAR_MUL; }); });
 
@@ -2070,7 +2071,7 @@ function end(reason) {
   S.bags = festEarn(S.tidied);
   const t = today(); if (S.elapsed >= 20) { t.plays++; SAVE.stat.plays++; } if (S.versus && S.versus.result > 0) SAVE.stat.duel++; t.clears += S.clears; t.combo = Math.max(t.combo, S.maxCombo);
   if (S.ranked) { SAVE.rank = Math.max(SAVE.rank, S.score); const w = week(); w.score = Math.max(w.score, S.score); }
-  store(); report(); if (S.ranked || S.newBest) { board = null; syncMe().catch(() => {}); }
+  store(); report(); if (S.ranked || S.newBest) syncMe().catch(() => {});   // 기록이 바뀌었으면 순위는 다음에 열 때 다시 읽는다(openedRank)
   if (S.newBest) confetti();
   ring((S.newBest && S.score) || (S.versus && S.versus.result > 0) ? 'best' : 'over');
 }
@@ -3176,7 +3177,8 @@ let tab = 'home';
 const panelOpen = () => !$('panel').hidden && !$('panel').classList.contains('room');   // room: 첫 화면 위에 아래쪽 메뉴만 보이는 상태
 function showRoom() { S.mode = 'title'; tab = 'home'; $('panel').hidden = false; $('modal').hidden = true; drawPanel(); }
 function openPanel(name) { if (name === 'guest') guestAt = Math.max(0, guestsToday().findIndex(x => !x.done)); if (name === 'home') return showRoom(); B = bonuses(); cache.clear(); S.mode = 'title'; tab = name; $('panel').hidden = false; $('modal').hidden = true; drawPanel(); $('page').scrollTop = 0; openedRank(); }
-function openedRank() { if (tab === 'rank' && online() && (!board || board.error || Date.now() - board.at > 30000)) refreshBoard(); }   // 30초 안에 다시 열면 그대로 보여 준다
+function openedRank() { if (tab === 'rank' && online() && (!board || board.error || board.key !== boardKey() || Date.now() - board.at > BOARD_OLD)) refreshBoard(); }   // 5분 안에 다시 열면 그대로 보여 준다. 내 기록이 바뀌었으면 바로 다시 읽는다
+const BOARD_OLD = 300000, boardKey = () => { const w = week(); return JSON.stringify([w.id, w.score, SAVE.rank, SAVE.normal, SAVE.endless.score, SAVE.nick, SAVE.code, SAVE.me]); };
 $('close').onclick = () => { if (tab === 'pal') openPanel(palFrom); else if (tab === 'visit') openPanel('rank'); else showRoom(); beep(200, .05); };
 const TRUCK = `<svg viewBox="0 0 130 108" aria-hidden="true"><g stroke="${K}" stroke-width="4" stroke-linejoin="round"><path d="M84 46H106L122 64V84H84Z" fill="#ff6b6b"/><path d="M92 53H103L112 64H92Z" fill="#fff"/><rect x="8" y="30" width="78" height="54" rx="4" fill="#fffdf5"/><path d="M47 40 66 56H60V72H34V56H28Z" fill="#ffd43b"/><circle cx="30" cy="86" r="10" fill="${K}"/><circle cx="102" cy="86" r="10" fill="${K}"/></g></svg>`;
 const MACHINE = `<svg viewBox="0 0 170 190" aria-hidden="true"><g stroke="${K}" stroke-width="4.500" stroke-linejoin="round"><rect x="28" y="92" width="114" height="88" rx="14" fill="#ff6b6b"/><circle cx="85" cy="62" r="54" fill="#fffdf5"/>${[[58, 82, '#4d96ff'], [84, 92, '#ffd43b'], [111, 80, '#3ecf8e'], [70, 57, '#ff7eb6'], [99, 53, '#a27bff']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="14" fill="${c}"/><path d="M${x - 14} ${y}H${x + 14}"/>`).join('')}<rect x="24" y="106" width="122" height="14" rx="7" fill="#ffd43b"/><circle cx="62" cy="146" r="14" fill="#fffdf5"/><path d="M53 146H71"/><rect x="92" y="134" width="36" height="32" rx="8" fill="${K}"/></g></svg>`;
@@ -3414,7 +3416,7 @@ function givePrize(p) {   // 지난주 보상은 한 번만
 }
 const where = (field, op, value) => ({ fieldFilter: { field: { fieldPath: field }, op, value } });
 async function loadBoard() {
-  await syncMe();
+  const key = boardKey(); await syncMe();
   const joined = SAVE.code && SAVE.sent, uid = joined ? (await signIn()).uid : '', ids = joined ? [uid, ...SAVE.friends] : [];
   const m = rankMode, [top, above, friends, week, extra] = await Promise.all([
     query({ orderBy: [{ field: { fieldPath: 'score' }, direction: 'DESCENDING' }], limit: RANK_TOP }),
@@ -3422,7 +3424,7 @@ async function loadBoard() {
     ids.length ? store1(':batchGet', { documents: ids.map(id => `${docs()}/players/${id}`) }) : [],
     loadWeek(), m === 'ranked' ? null : loadMode(m, uid, ids),
   ]);
-  return { uid, ids, top, week, modes: extra ? { [m]: extra } : {}, rank: above ? Number(above[0].result.aggregateFields.n.integerValue) + 1 : 0, friends: friends.filter(x => x.found).map(x => readPlayer(x.found)).sort((p, q) => q.score - p.score), at: Date.now() };
+  return { key, uid, ids, top, week, modes: extra ? { [m]: extra } : {}, rank: above ? Number(above[0].result.aggregateFields.n.integerValue) + 1 : 0, friends: friends.filter(x => x.found).map(x => readPlayer(x.found)).sort((p, q) => q.score - p.score), at: Date.now() };
 }
 let boardJob = 0;
 async function refreshBoard() {
@@ -3580,7 +3582,7 @@ function drawRank(page) {
   const gone = ok && at === 'friends' && !ranked && data ? board.friends.filter(p => p.uid !== board.uid && !list.some(q => q.uid === p.uid)) : [], restRows = gone.map((p, i) => `<div class="rank" data-visit="${esc(p.uid)}"><b>-</b><canvas width="156" height="144" data-rest="${i}"></canvas><span>${esc(p.nick)}<em>${liveText(p.uid) ? `<b style="all:unset;color:#12805a;font-weight:800">${liveText(p.uid)}</b> · ` : ''}기록 없음</em></span>${duelButton(p)}</div>`).join('');
   const many = ok && at === 'friends' && SAVE.code ? `<p class="note" style="margin:0 2px 10px">내 친구 ${board.friends.filter(p => p.uid !== board.uid).length}명 · 친구를 누르면 집을 구경해요. 접속 중인 친구에게 대결을 신청할 수 있어요. 내 접속 표시와 집은 다른 사람에게도 보여요.</p>` : '';
   const typed = $('friendCode') ? $('friendCode').value : '';
-  page.innerHTML = top + `<div class="row"><p>친구와 대결<span>친구 목록이나 방 번호로 만나요</span></p><button class="btn" data-act="duel">시작</button></div>` + join + `<div class="switch">${weekOff || !ranked ? '' : `<button data-rank="week" aria-pressed="${at === 'week'}">이번 주</button>`}<button data-rank="all" aria-pressed="${at === 'all'}">${weekOff || !ranked ? '전국 순위' : '역대 최고'}</button><button data-rank="friends" aria-pressed="${at === 'friends'}">${weekOff || !ranked ? '친구 순위' : '친구'}</button></div>` + (at === 'week' ? '<p class="note">월요일마다 새로 시작해요. 끝나면 3위까지 뽑기권 3장, 10위까지 2장, 참여한 모두에게 1장을 드려요.</p>' : '') + (at === 'friends' ? (ok && SAVE.code ? palCard() : '') + friendBox + many : '') + body + restRows + about + (SAVE.code ? '<button class="quiet" data-act="leave">순위에서 내 기록 지우기</button>' : '');
+  page.innerHTML = top + `<div class="row"><p>친구와 대결<span>친구 목록이나 방 번호로 만나요</span></p><button class="btn" data-act="duel">시작</button></div>` + join + `<div class="switch">${weekOff || !ranked ? '' : `<button data-rank="week" aria-pressed="${at === 'week'}">이번 주</button>`}<button data-rank="all" aria-pressed="${at === 'all'}">${weekOff || !ranked ? '전국 순위' : '역대 최고'}</button><button data-rank="friends" aria-pressed="${at === 'friends'}">${weekOff || !ranked ? '친구 순위' : '친구'}</button></div>` + (at === 'week' ? '<p class="note">월요일마다 새로 시작해요. 끝나면 3위까지 뽑기권 3장, 10위까지 2장, 참여한 모두에게 1장을 드려요.</p>' : '') + (at === 'friends' ? (ok && SAVE.code ? palCard() : '') + friendBox + many : '') + body + restRows + about + (ok && !data?.error ? '<button class="quiet" data-act="reload">순위 새로고침</button>' : '') + (SAVE.code ? '<button class="quiet" data-act="leave">순위에서 내 기록 지우기</button>' : '');
   if ($('friendCode')) { $('friendCode').value = typed; $('addFriend').onsubmit = e => { e.preventDefault(); addFriend($('friendCode').value); }; }
   const main = g; page.querySelectorAll('[data-face]').forEach(c => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(26, 50, 'still', .5, { ...list[c.dataset.face].me, still: true }); });
   page.querySelectorAll('[data-rest]').forEach(c => { g = c.getContext('2d'); g.setTransform(3, 0, 0, 3, 0, 0); tenant(26, 50, 'still', .5, { ...gone[c.dataset.rest].me, still: true }); });
@@ -3814,19 +3816,19 @@ function palCard() {   // 친구 순위 맨 위: 접속 중인 친구, 우정포
   return (asks.length ? `<div class="row"><p>받은 친구 신청 ${asks.length}명<span>우편함에서 수락할 수 있어요</span></p><button class="btn red" data-act="mail">우편함</button></div>` : '') + `<div class="set"><b>우정포인트<span>${t.p.toLocaleString()}p</span></b><div class="on">오늘 받은 포인트 ${t.got.toLocaleString()} / ${PAL_DAILY.toLocaleString()}p</div><div class="pulls"><button class="btn red" data-act="giftall" ${rest ? '' : 'disabled'}>${!pals.length || rest ? '모두에게 선물' : '오늘 다 보냈어요'}</button><button class="btn" data-act="pal">우정 상점</button></div></div>
     <div class="set"><b>접속 중인 친구 ${on.length}명<button class="again" data-act="seen" ${seenBusy ? 'disabled' : ''}>${seenBusy ? '확인 중…' : '새로고침'}</button></b>${on.length ? `<div class="pals">${on.map(p => `<button data-visit="${esc(p.uid)}"><i class="${liveOf[p.uid]}"></i><span translate="no">${esc(p.nick)}</span></button>`).join('')}</div>` : '<div class="on">지금은 아무도 없어요.</div>'}</div>`;
 }
-// ---- 접속 표시와 대결 신청: 순위에 참여한 사람만, 게임을 켜 둔 동안 1분쯤마다 "켜져 있음"을 서버에 적는다 ----
+// ---- 접속 표시와 대결 신청: 순위에 참여한 사람만, 게임을 켜 둔 동안 2분마다 "켜져 있음"을 서버에 적는다. 친구가 없으면 볼 사람도 신청할 사람도 없어서 쉰다(서버 사용량을 아낀다) ----
 // 신청은 상대가 나를 친구로 추가하지 않았어도 보인다. 친구가 아닌 사람을 거절하면 게임을 다시 켤 때까지 그 사람 신청은 안 보인다. 첫 화면과 메뉴에 있을 때만 받고, 게임 중에는 방해하지 않는다
-const LIVE_BEAT = 50, LIVE_OLD = 80, CALL_WAIT = 60, secs = () => performance.now() / 1000;
+const LIVE_BEAT = 120, LIVE_OLD = 200, CALL_EVERY = 15, CALL_WAIT = 60, secs = () => performance.now() / 1000;
 const muted = new Set(), quietModal = () => $('modal').hidden || $('modal').querySelectorAll('.acts button').length === 1 && !$('modal').querySelector('input,textarea');   // 단추가 하나뿐인 안내 창은 신청이 오면 바꿔 보여 준다
 let liveOff = 0, liveAt = -99, liveBusy = null, callAt = -99, seenAt = -99, liveJob = false, liveOf = {};   // liveOf: 친구마다 'on', 'busy', ''. liveOff: 서버가 막았을 때, 이 시각까지 쉬었다가 다시 해 본다
 const ageOf = r => (Date.parse(r.readTime) - Date.parse(r.found.updateTime)) / 1000;   // 기기 시계가 틀려도 되게 서버의 시각끼리 뺀다
 async function liveTick() {
-  const busy = S.mode !== 'title', now = secs();
+  const busy = S.mode !== 'title', now = secs(), pals = SAVE.friends.length > 0;
   if (leaving || now < liveOff || liveJob || !online() || !SAVE.code || !SAVE.sent || document.hidden) return; liveJob = true;
   try {
     const a = await signIn();
-    if ((now - liveAt > LIVE_BEAT || (busy !== liveBusy && now - liveAt > 5))) { liveAt = now; liveBusy = busy; await store1('/live/' + a.uid, { fields: { n: int(Math.floor(Math.random() * 1e9)), busy: { booleanValue: busy } } }, 'PATCH', a.id); }
-    if (!busy && !duel && quietModal() && now - callAt > 8) { callAt = now; await readCall(a); }
+    if (pals && (now - liveAt > LIVE_BEAT || (busy !== liveBusy && now - liveAt > 5))) { liveAt = now; liveBusy = busy; await store1('/live/' + a.uid, { fields: { n: int(Math.floor(Math.random() * 1e9)), busy: { booleanValue: busy } } }, 'PATCH', a.id); }
+    if (pals && !busy && !duel && quietModal() && now - callAt > CALL_EVERY) { callAt = now; await readCall(a); }
     if (((tab === 'rank' && rankAt === 'friends' && SAVE.friends.length) || tab === 'visit') && panelOpen() && now - seenAt > 20) { seenAt = now; await readLive(a); }
     if (!busy && !duel && now - askAt > (panelOpen() && (tab === 'mail' || (tab === 'rank' && rankAt === 'friends')) ? 20 : 60)) { askAt = now; await readPals(a).catch(e => { if (e.status !== 403) throw e; askAt = now + 600; }); }
     if (!busy && !duel && $('modal').hidden && !SAVE.away && now - palAt > 600) { palAt = now; await sendHome(a).catch(() => {}); await takeGifts(a).catch(e => { if (e.status !== 403) throw e; }); }
